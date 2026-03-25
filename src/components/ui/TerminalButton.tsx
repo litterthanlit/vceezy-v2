@@ -21,7 +21,7 @@ export function TerminalButton({
   ...props
 }: TerminalButtonProps) {
   const baseStyles =
-    "border font-body text-[9px] uppercase tracking-[2px] transition-colors duration-150 inline-flex items-center justify-center";
+    "border font-body text-[9px] uppercase tracking-[2px] transition-colors duration-150 inline-flex items-center justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2";
 
   const variantStyles = {
     default:

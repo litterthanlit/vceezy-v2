@@ -41,7 +41,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
   }, [dropdownOpen]);
 
   const baseButtonClass =
-    "text-[9px] border px-3 py-1.5 uppercase tracking-[2px] font-body transition-colors cursor-pointer";
+    "text-[9px] border px-3 py-1.5 uppercase tracking-[2px] font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2";
 
   if (isConnecting) {
     return (
@@ -63,6 +63,8 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
       <div ref={containerRef} className="relative">
         <button
           onClick={() => setDropdownOpen((prev) => !prev)}
+          aria-label={`Wallet: ${accountId}. Click to open wallet menu`}
+          aria-expanded={dropdownOpen}
           className={cn(
             baseButtonClass,
             "border-accent/30 text-accent/60 hover:border-accent/50 hover:text-accent/80",
@@ -79,7 +81,8 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
               <span className="text-[10px] text-text-secondary font-body">{accountId}</span>
               <button
                 onClick={() => void navigator.clipboard.writeText(accountId)}
-                className="text-[9px] text-text-muted hover:text-text-secondary ml-2 font-body cursor-pointer"
+                aria-label="Copy account ID"
+                className="text-[9px] text-text-muted hover:text-text-secondary ml-2 font-body cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
               >
                 [copy]
               </button>
@@ -99,7 +102,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
                 void disconnect();
                 setDropdownOpen(false);
               }}
-              className="text-error text-[9px] font-body hover:underline cursor-pointer"
+              className="text-error text-[9px] font-body hover:underline cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               disconnect
             </button>

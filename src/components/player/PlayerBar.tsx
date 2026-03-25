@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { usePlayer } from "@/hooks/usePlayer";
 import { StatusText } from "@/components/ui/StatusText";
 
@@ -13,6 +13,7 @@ export default function PlayerBar() {
     next,
     previous,
   } = usePlayer();
+  const reduceMotion = useReducedMotion();
 
   if (!currentTrack) return null;
 
@@ -27,9 +28,9 @@ export default function PlayerBar() {
         key="player-bar"
         role="region"
         aria-label="Music player"
-        initial={{ y: 56, opacity: 0 }}
+        initial={{ y: reduceMotion ? 0 : 56, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 56, opacity: 0 }}
+        exit={{ y: reduceMotion ? 0 : 56, opacity: 0 }}
         transition={{ type: "spring", stiffness: 340, damping: 32 }}
         className="fixed bottom-0 left-0 right-0 z-40 bg-bg border-t border-border"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -51,7 +52,7 @@ export default function PlayerBar() {
               type="button"
               onClick={previous}
               aria-label="Previous track"
-              className="hover:text-text-secondary transition-colors"
+              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               ⟨⟨
             </button>
@@ -59,7 +60,7 @@ export default function PlayerBar() {
               type="button"
               onClick={toggle}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="hover:text-text-secondary transition-colors"
+              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               {isPlaying ? "▮▮" : "▶"}
             </button>
@@ -67,7 +68,7 @@ export default function PlayerBar() {
               type="button"
               onClick={next}
               aria-label="Next track"
-              className="hover:text-text-secondary transition-colors"
+              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               ⟩⟩
             </button>

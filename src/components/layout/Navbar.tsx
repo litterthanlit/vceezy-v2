@@ -36,7 +36,7 @@ export default function Navbar() {
               key={href}
               href={href}
               className={cn(
-                "text-[9px] uppercase tracking-[2px] transition-colors",
+                "text-[9px] uppercase tracking-[2px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                 pathname === href
                   ? "text-text-secondary"
                   : "text-text-muted hover:text-text-secondary"
@@ -57,7 +57,7 @@ export default function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden text-text-muted hover:text-text-secondary transition-colors text-base leading-none"
+            className="md:hidden text-text-muted hover:text-text-secondary transition-colors text-base leading-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
           >
             ☰
           </button>
@@ -73,7 +73,7 @@ export default function Navbar() {
               href={href}
               onClick={() => setMenuOpen(false)}
               className={cn(
-                "text-[9px] uppercase tracking-[2px] transition-colors",
+                "text-[9px] uppercase tracking-[2px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                 pathname === href
                   ? "text-text-secondary"
                   : "text-text-muted hover:text-text-secondary"

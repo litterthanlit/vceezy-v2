@@ -152,7 +152,7 @@ export default function Portal() {
                 </div>
 
                 {/* Right panel — About Project */}
-                <div className="bg-bg p-4 border-l border-border">
+                <div className="bg-bg p-4 border-t md:border-t-0 md:border-l border-border">
                   <div className="text-[10px] font-body text-text-muted uppercase tracking-[2px] mb-2">
                     › ABOUT PROJECT
                   </div>

@@ -42,8 +42,9 @@ export default function NFTGrid({ nfts }: NFTGridProps) {
           <button
             key={option}
             onClick={() => setFilter(option)}
+            aria-pressed={filter === option}
             className={cn(
-              "text-[9px] uppercase tracking-[1px] px-2.5 py-1 border font-body transition-colors cursor-pointer",
+              "text-[9px] uppercase tracking-[1px] px-2.5 py-1 border font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
               filter === option
                 ? "border-accent/30 text-accent"
                 : "border-border text-text-muted hover:text-text-secondary"

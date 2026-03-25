@@ -39,8 +39,10 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
               key={track.id}
               type="button"
               onClick={() => play(track)}
+              aria-label={`Play ${track.title}`}
+              aria-pressed={isActive}
               className={cn(
-                "px-3 py-2 border text-[10px] whitespace-nowrap transition-colors",
+                "px-3 py-2 border text-[10px] whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                 isActive
                   ? "border-accent/30 text-accent"
                   : "border-border text-text-muted hover:text-text-secondary"
@@ -66,8 +68,10 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
             key={track.id}
             type="button"
             onClick={() => play(track)}
+            aria-label={`Play ${track.title}`}
+            aria-pressed={isActive}
             className={cn(
-              "flex items-center gap-3 px-4 py-3 border-b border-border/50 cursor-pointer hover:bg-accent/[0.03] transition-colors w-full text-left",
+              "flex items-center gap-3 px-4 py-3 border-b border-border/50 cursor-pointer hover:bg-accent/[0.03] transition-colors w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-[-2px]",
               isActive && "bg-accent/[0.05]"
             )}
           >

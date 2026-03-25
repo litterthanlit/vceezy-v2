@@ -85,7 +85,7 @@ export default function NowPlaying() {
           aria-valuemax={Math.round(duration)}
           tabIndex={0}
           onClick={handleSeek}
-          className="relative flex-1 h-[1px] bg-border cursor-pointer"
+          className="relative flex-1 h-[1px] bg-border cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-4"
         >
           <div
             className="absolute inset-y-0 left-0 bg-accent/40"
@@ -107,7 +107,7 @@ export default function NowPlaying() {
           type="button"
           onClick={previous}
           aria-label="Previous track"
-          className="text-text-muted hover:text-text-secondary transition-colors text-sm"
+          className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
           ⟨⟨
         </button>
@@ -116,7 +116,7 @@ export default function NowPlaying() {
           onClick={toggle}
           aria-label={isPlaying ? "Pause" : "Play"}
           className={cn(
-            "flex items-center justify-center w-[44px] h-[44px] border border-border-active rounded-full text-accent hover:text-text-secondary transition-colors"
+            "flex items-center justify-center w-[44px] h-[44px] border border-border-active rounded-full text-accent hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
           )}
         >
           {isPlaying ? "▮▮" : "▶"}
@@ -125,7 +125,7 @@ export default function NowPlaying() {
           type="button"
           onClick={next}
           aria-label="Next track"
-          className="text-text-muted hover:text-text-secondary transition-colors text-sm"
+          className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
           ⟩⟩
         </button>

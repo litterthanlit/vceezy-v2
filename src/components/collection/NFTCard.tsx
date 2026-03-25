@@ -13,7 +13,7 @@ export default function NFTCard({ nft }: NFTCardProps) {
     nft.title.length > 18 ? nft.title.slice(0, 16) + "…" : nft.title;
 
   return (
-    <Link href={`/nft/${nft.id}`} className="block">
+    <Link href={`/nft/${nft.id}`} className="block focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2">
       <TerminalPanel className="hover:border-border-active transition-colors">
         {/* Album art placeholder */}
         <div className="aspect-square bg-accent/[0.03] border border-border flex items-center justify-center text-[8px] text-text-muted font-body -mx-4 -mt-4 mb-0">
