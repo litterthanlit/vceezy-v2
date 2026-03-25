@@ -1,0 +1,79 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import NFTCard from "@/components/collection/NFTCard";
+import { cn } from "@/lib/cn";
+import type { MusicNFT } from "@/lib/types";
+
+type RarityFilter = "ALL" | "COMMON" | "RARE" | "LEGENDARY" | "COSMIC";
+type SortOption = "price-asc" | "price-desc" | "name-asc";
+
+const RARITY_OPTIONS: RarityFilter[] = ["ALL", "COMMON", "RARE", "LEGENDARY", "COSMIC"];
+
+interface NFTGridProps {
+  nfts: MusicNFT[];
+}
+
+export default function NFTGrid({ nfts }: NFTGridProps) {
+  const [filter, setFilter] = useState<RarityFilter>("ALL");
+  const [sort, setSort] = useState<SortOption>("price-asc");
+
+  const filtered = useMemo(() => {
+    let result = filter === "ALL"
+      ? nfts
+      : nfts.filter((n) => n.nft.rarity.toUpperCase() === filter);
+
+    if (sort === "price-asc") {
+      result = [...result].sort((a, b) => a.nft.price - b.nft.price);
+    } else if (sort === "price-desc") {
+      result = [...result].sort((a, b) => b.nft.price - a.nft.price);
+    } else if (sort === "name-asc") {
+      result = [...result].sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return result;
+  }, [nfts, filter, sort]);
+
+  return (
+    <div>
+      {/* Filter + Sort bar */}
+      <div className="flex gap-2 mb-6 flex-wrap items-center">
+        {RARITY_OPTIONS.map((option) => (
+          <button
+            key={option}
+            onClick={() => setFilter(option)}
+            className={cn(
+              "text-[9px] uppercase tracking-[1px] px-2.5 py-1 border font-body transition-colors cursor-pointer",
+              filter === option
+                ? "border-accent/30 text-accent"
+                : "border-border text-text-muted hover:text-text-secondary"
+            )}
+          >
+            {option}
+          </button>
+        ))}
+
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortOption)}
+          className="bg-bg border border-border text-text-muted text-[9px] p-1 font-body ml-auto cursor-pointer"
+        >
+          <option value="price-asc">Price: Low</option>
+          <option value="price-desc">Price: High</option>
+          <option value="name-asc">Name: A-Z</option>
+        </select>
+      </div>
+
+      {/* Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {filtered.map((nft) => (
+          <NFTCard key={nft.id} nft={nft} />
+        ))}
+      </div>
+
+      {filtered.length === 0 && (
+        <p className="text-text-muted text-[10px] font-body mt-8">No NFTs found for this filter.</p>
+      )}
+    </div>
+  );
+}

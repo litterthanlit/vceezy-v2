@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
+import ConnectButton from "@/components/wallet/ConnectButton";
 
 const NAV_LINKS = [
   { label: "PLAYER", href: "/player" },
@@ -48,9 +49,7 @@ export default function Navbar() {
 
         {/* Right: Wallet placeholder + mobile hamburger */}
         <div className="flex items-center gap-3">
-          <span className="text-[9px] text-text-muted border border-border px-3 py-1">
-            [ connect ]
-          </span>
+          <ConnectButton />
 
           {/* Hamburger — mobile only */}
           <button
