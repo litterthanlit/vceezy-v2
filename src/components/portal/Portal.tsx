@@ -20,10 +20,10 @@ const atOrAfter = (current: Phase, target: Phase): boolean => {
 
 const systemLogRows = [
   { key: "Project", value: "VCEEZY" },
-  { key: "Genre", value: "digital" },
-  { key: "Type", value: "NFT" },
-  { key: "Music", value: "LIVE AUCTION ORGANISM" },
-  { key: "Net", value: "HEDERA" },
+  { key: "Founded", value: "2021" },
+  { key: "Founder", value: "VCENTE!" },
+  { key: "Network", value: "HEDERA" },
+  { key: "Collection", value: "1,111 NFTs" },
   { key: "Status", value: "ACTIVE" },
 ];
 
@@ -114,7 +114,7 @@ export default function Portal() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
             >
-              a limitless music experience
+              where music lives
             </motion.p>
           )}
 
@@ -158,9 +158,10 @@ export default function Portal() {
                   </div>
                   <p className="text-[10px] text-text-muted leading-relaxed font-body">
                     VCEEZY is not just music—it&apos;s a living, breathing digital
-                    organism. Built from the intersection of sound design, visual
-                    art, and code, this project pushes the boundaries of what a
-                    music experience can be.
+                    organism. Founded in 2021 as the first music NFT community on Hedera,
+                    VCEEZY pushes the boundaries of what a music experience can be.
+                    From 111 genesis pieces to LOST TAPES—the first dynamic Web3 music
+                    experience—every release evolves the ecosystem.
                   </p>
                 </div>
               </div>

@@ -7,8 +7,8 @@ const vt323 = VT323({ variable: "--font-vt323", subsets: ["latin"], weight: "400
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["300","400","500","700"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: "VCEEZY — Own the Music",
-  description: "A new form of music. Alive, evolving, and connected. Own music NFTs on the Hedera network.",
+  title: "VCEEZY — Where Music Lives",
+  description: "A Universe of Sound. VCEEZY is a new form of music. Alive, evolving and connected. Own music NFTs on the Hedera network.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
