@@ -1,3 +1,5 @@
-export default function Home() {
-  return <div className="flex items-center justify-center min-h-dvh">VCEEZY — rebuilding</div>;
+import Portal from "@/components/portal/Portal";
+
+export default function PortalPage() {
+  return <Portal />;
 }
