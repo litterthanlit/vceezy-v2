@@ -9,6 +9,7 @@ import ConnectButton from "@/components/wallet/ConnectButton";
 const NAV_LINKS = [
   { label: "PLAYER", href: "/player" },
   { label: "COLLECTION", href: "/collection" },
+  { label: "ARCHIVE", href: "/archive" },
 ];
 
 export default function Navbar() {
