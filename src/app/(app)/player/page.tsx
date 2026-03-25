@@ -1,0 +1,24 @@
+"use client";
+
+import TrackList from "@/components/player/TrackList";
+import NowPlaying from "@/components/player/NowPlaying";
+import MetadataPanel from "@/components/player/MetadataPanel";
+
+export default function PlayerPage() {
+  return (
+    <div className="flex min-h-dvh pt-12">
+      <aside className="hidden lg:block w-[260px] border-r border-border overflow-y-auto">
+        <TrackList />
+      </aside>
+      <main className="flex-1 flex flex-col">
+        <div className="lg:hidden border-b border-border overflow-x-auto">
+          <TrackList layout="horizontal" />
+        </div>
+        <NowPlaying />
+      </main>
+      <aside className="hidden lg:block w-[240px] border-l border-border overflow-y-auto">
+        <MetadataPanel />
+      </aside>
+    </div>
+  );
+}

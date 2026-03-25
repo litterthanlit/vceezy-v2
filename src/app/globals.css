@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* ============================================================
+   VCEEZY V2 — TERMINAL DESIGN SYSTEM
+   Tailwind CSS 4 — @theme inline syntax
+   ============================================================ */
+
+@theme inline {
+  /* Color tokens */
+  --color-bg:              #f4f1ec;
+  --color-surface:         #ebe8e2;
+  --color-accent:          #2b6940;
+  --color-text-primary:    #1a1a1a;
+  --color-text-secondary:  #3d7a52;
+  --color-text-muted:      rgba(55, 131, 80, 0.55);
+  --color-border:          rgba(55, 131, 80, 0.12);
+  --color-border-active:   rgba(55, 131, 80, 0.25);
+  --color-error:           #c4003a;
+
+  /* Typography */
+  --font-display: var(--font-press-start);
+  --font-heading: var(--font-vt323);
+  --font-body:    var(--font-jetbrains);
+
+  /* Animation */
+  --animate-blink: blink 1.4s step-end infinite;
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+}
+
+/* ============================================================
+   LIGHT MODE — DEFAULT
+   ============================================================ */
+
+:root {
+  --color-bg:             #f4f1ec;
+  --color-surface:        #ebe8e2;
+  --color-accent:         #2b6940;
+  --color-text-primary:   #1a1a1a;
+  --color-text-secondary: #3d7a52;
+  --color-text-muted:     rgba(55, 131, 80, 0.55);
+  --color-border:         rgba(55, 131, 80, 0.12);
+  --color-border-active:  rgba(55, 131, 80, 0.25);
+  --color-error:          #c4003a;
+}
+
+/* ============================================================
+   DARK MODE
+   ============================================================ */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:             #0c0c0f;
+    --color-surface:        #111116;
+    --color-accent:         #85FF89;
+    --color-text-primary:   #85FF89;
+    --color-text-secondary: rgba(133, 255, 137, 0.6);
+    --color-text-muted:     rgba(133, 255, 137, 0.35);
+    --color-border:         rgba(133, 255, 137, 0.08);
+    --color-border-active:  rgba(133, 255, 137, 0.18);
+    --color-error:          #FF006E;
+  }
+}
+
+/* ============================================================
+   BLINK UTILITY
+   ============================================================ */
+
+.blink {
+  animation: var(--animate-blink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blink,
+  [class*="animate-"] {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   BASE TYPOGRAPHY
+   ============================================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* ============================================================
+   HTML / BODY BASE
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light dark;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body, monospace);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-active);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-active) var(--color-bg);
+}
+
+/* ============================================================
+   CRT SCAN LINES — DARK MODE ONLY
+   ============================================================ */
+
+@media (prefers-color-scheme: dark) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(133, 255, 137, 0.006) 3px,
+      rgba(133, 255, 137, 0.006) 6px
+    );
+  }
+
+  /* ============================================================
+     SOFT VIGNETTE — DARK MODE ONLY
+     ============================================================ */
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at center,
+      transparent 65%,
+      rgba(0, 0, 0, 0.4) 100%
+    );
+  }
+}
+
+/* Keep content above pseudo-elements */
+body > * {
+  position: relative;
+  z-index: 1;
+}
