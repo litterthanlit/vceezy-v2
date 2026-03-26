@@ -5,22 +5,25 @@ import { motion } from "framer-motion";
 import NFTGrid from "@/components/collection/NFTGrid";
 import NFTCard from "@/components/collection/NFTCard";
 import { useWallet } from "@/hooks/useWallet";
-import { useOwnedNFTs } from "@/hooks/useNFTs";
+import { useOwnedNFTs, useOwnedV1NFTs } from "@/hooks/useNFTs";
 import { COLLECTION } from "@/data/collection";
 
 export default function CollectionClient() {
   const { isConnected } = useWallet();
-  const { nfts: ownedNfts, isLoading } = useOwnedNFTs();
+  const { nfts: ownedV2Nfts, isLoading: v2Loading } = useOwnedNFTs();
+  const { nfts: ownedV1Nfts, isLoading: v1Loading } = useOwnedV1NFTs();
 
-  // Match owned serials against the full collection to get proper images/metadata
-  const ownedSerials = useMemo(
-    () => new Set(ownedNfts.map((n) => n.serialNumber)),
-    [ownedNfts]
+  const isLoading = v1Loading || v2Loading;
+
+  // Match V2 owned serials against the full collection for proper images
+  const ownedV2Serials = useMemo(
+    () => new Set(ownedV2Nfts.map((n) => n.serialNumber)),
+    [ownedV2Nfts]
   );
 
-  const ownedFromCollection = useMemo(
-    () => COLLECTION.filter((nft) => ownedSerials.has(nft.serialNumber)),
-    [ownedSerials]
+  const ownedV2FromCollection = useMemo(
+    () => COLLECTION.filter((nft) => ownedV2Serials.has(nft.serialNumber)),
+    [ownedV2Serials]
   );
 
   const fadeUp = {
@@ -29,6 +32,8 @@ export default function CollectionClient() {
     viewport: { once: true, margin: "-80px" },
     transition: { type: "spring" as const, stiffness: 100, damping: 30 },
   };
+
+  const totalOwned = ownedV1Nfts.length + ownedV2FromCollection.length;
 
   return (
     <>
@@ -44,21 +49,39 @@ export default function CollectionClient() {
             <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase">
               Loading your collection...
             </p>
-          ) : ownedFromCollection.length === 0 ? (
+          ) : totalOwned === 0 ? (
             <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase">
               No VCEEZYs found in this wallet
             </p>
           ) : (
             <>
-              <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase mb-6">
-                {ownedFromCollection.length} VCEEZY{ownedFromCollection.length !== 1 ? "s" : ""} in
-                your wallet
-              </p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {ownedFromCollection.map((nft) => (
-                  <NFTCard key={nft.serialNumber} nft={nft} isOwned />
-                ))}
-              </div>
+              {/* V1 owned */}
+              {ownedV1Nfts.length > 0 && (
+                <div className="mb-8">
+                  <p className="text-text-muted text-xs uppercase tracking-widest mb-4">
+                    V1 Collection — {ownedV1Nfts.length} owned
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {ownedV1Nfts.map((nft) => (
+                      <NFTCard key={`v1-${nft.serialNumber}`} nft={nft} isOwned />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* V2 owned */}
+              {ownedV2FromCollection.length > 0 && (
+                <div>
+                  <p className="text-text-muted text-xs uppercase tracking-widest mb-4">
+                    V2 Collection — {ownedV2FromCollection.length} owned
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    {ownedV2FromCollection.map((nft) => (
+                      <NFTCard key={`v2-${nft.serialNumber}`} nft={nft} isOwned />
+                    ))}
+                  </div>
+                </div>
+              )}
             </>
           )}
 
@@ -66,7 +89,7 @@ export default function CollectionClient() {
         </motion.section>
       )}
 
-      {/* Page heading — "Collection" when disconnected, "Full Collection" when connected */}
+      {/* Page heading */}
       <h1 className="font-heading text-3xl sm:text-4xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[4px] mb-2">
         {isConnected ? (
           <>
@@ -85,7 +108,7 @@ export default function CollectionClient() {
       </p>
       <NFTGrid
         nfts={COLLECTION}
-        ownedSerials={isConnected ? ownedSerials : undefined}
+        ownedSerials={isConnected ? ownedV2Serials : undefined}
       />
     </>
   );

@@ -118,31 +118,37 @@ function LightHomePage() {
       name: "BATTY HATTIE",
       role: "V1 Artist",
       bio: "OG day one. Peak British energy. Makes unhinged GIFs and talks spotted dick like it's a personality trait.",
+      image: "/images/team-batty-hattie.jpg",
     },
     {
       name: "FISHWALLET",
       role: "Community Manager",
       bio: "Meme engine, audiophile carpenter, backyard farmer. If he's not building something, he's dropping a pun no one asked for.",
+      image: "/images/team-fishwallet.jpg",
     },
     {
       name: "R3N_LY!",
       role: "Mod / Collaborator",
       bio: "OG, music fiend, HGraph Punk co-founder, Philly cat whisperer. GO BIRDS!",
+      image: "/images/team-r3n-ly.jpg",
     },
     {
       name: "LITT",
       role: "Mod / Visual Artist",
       bio: "Website architect, Discord guardian, LOST TAPES font mastermind. Mention Clipse or Kanye and he breaks from the matrix.",
+      image: "/images/team-litt.jpg",
     },
     {
       name: "FRESH",
       role: "Moderator",
       bio: "VCEEZY OG, sushi and crypto obsessive. Posts stickers like an Olympic sport.",
+      image: "/images/team-fresh.jpg",
     },
     {
       name: "ANN",
       role: "3D Artist",
       bio: "Mysterious wizard behind V2 and LOST TAPES. No one really knows her… which only makes her art hit harder.",
+      image: "/images/team-ann.jpg",
     },
   ];
 
@@ -457,7 +463,88 @@ function LightHomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          4. LOST TAPES — Feature section
+          4. V1 COLLECTION
+      ───────────────────────────────────────────── */}
+      <section
+        aria-labelledby="v1-heading"
+        className="w-full py-24 px-6 sm:px-8"
+      >
+        <div className="max-w-5xl mx-auto">
+          <motion.div className="mb-14" {...fadeUp}>
+            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
+              2021 Collection
+            </span>
+            <div className="overflow-hidden">
+              <motion.h2
+                id="v1-heading"
+                initial={{ clipPath: "inset(100% 0 0 0)" }}
+                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
+              >
+                The V1 Collection
+              </motion.h2>
+            </div>
+            <p className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed">
+              The First Transmission. Released November 12, 2021, V1 was one of
+              the first NFT collections minted on Hedera. 111 pieces featuring
+              10 &ldquo;Classic&rdquo; designs with 10 editions each, 10
+              animated &ldquo;Ultra Rare&rdquo; 1/1s, and &ldquo;The
+              One,&rdquo; the ultimate fusion of every design. With no
+              launchpads or NFT infrastructure on Hedera, the drop launched
+              entirely on Discord and sold out instantly. 25 numbered VIP
+              Membership CDs in silver and green granted exclusive access to
+              private channels and insider perks. The YGMI airdrop followed,
+              with only 15 ever minted — a rare token of the earliest
+              believers. V1 marked the birth of the VCEEZY universe.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────
+          5. V2 COLLECTION
+      ───────────────────────────────────────────── */}
+      <section
+        aria-labelledby="v2-heading"
+        className="w-full py-24 px-6 sm:px-8"
+      >
+        <div className="max-w-5xl mx-auto">
+          <motion.div className="mb-14" {...fadeUp}>
+            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
+              2022 Collection
+            </span>
+            <div className="overflow-hidden">
+              <motion.h2
+                id="v2-heading"
+                initial={{ clipPath: "inset(100% 0 0 0)" }}
+                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
+              >
+                The V2 Collection
+              </motion.h2>
+            </div>
+            <p className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed">
+              Expansion of the Universe. Released October 26, 2022, V2 launched
+              the next evolution of the VCEEZY universe. The first 500 of a
+              1,000-piece collection, each 3D handcrafted NFT combined clean
+              design with bold storytelling, expanding the universe and
+              deepening its lore. Every piece was built to stand the test of
+              time while pushing the limits of visual artistry. Even through an
+              unexpected Hedera network outage, V2 sold out within minutes,
+              proving that vision and community cannot be stalled. V2
+              didn&apos;t just expand the universe. It proved the signal could
+              not be stopped.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────
+          6. LOST TAPES — Feature section
       ───────────────────────────────────────────── */}
       <section
         id="lost-tapes"
@@ -499,7 +586,8 @@ function LightHomePage() {
                 key={stem.num}
                 {...fadeUp}
                 transition={{ ...fadeUp.transition, delay: i * 0.06 }}
-                className="rounded-2xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] p-6"
+                whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+                className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-8"
               >
                 <div className="text-xs font-medium tracking-widest uppercase mb-3 text-[--color-text-muted]">
                   {stem.num}
@@ -517,7 +605,53 @@ function LightHomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          5. ARTIST — Vcente!
+          7. THE LIFTOFF
+      ───────────────────────────────────────────── */}
+      <section
+        aria-labelledby="liftoff-heading"
+        className="w-full py-24 px-6 sm:px-8"
+      >
+        <div className="max-w-5xl mx-auto">
+          <motion.div className="mb-14" {...fadeUp}>
+            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
+              Live Events
+            </span>
+            <div className="overflow-hidden">
+              <motion.h2
+                id="liftoff-heading"
+                initial={{ clipPath: "inset(100% 0 0 0)" }}
+                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
+              >
+                The Liftoff
+              </motion.h2>
+            </div>
+            <p className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed">
+              Live Frequencies. The first ever token-gated concert series on
+              Hedera, hosted in person by Vcente! in collaboration with VCEEZY
+              and Hgraph Punks.
+            </p>
+          </motion.div>
+
+          <motion.div
+            {...fadeUp}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-8"
+          >
+            <p className="text-sm text-[--color-text-secondary] leading-relaxed">
+              Exclusive access, live music, and next generation experiences for
+              holders only. Early shows set the standard. Future transmissions
+              will push music, technology and community even further with hints
+              of LOST TAPES coming to life.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────────
+          8. ARTIST — Vcente!
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="artist-heading"
@@ -535,46 +669,31 @@ function LightHomePage() {
                 transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
-                Meet the Artist
+                Founder
               </motion.h2>
             </div>
           </motion.div>
 
           <motion.div
             {...fadeUp}
-            className="rounded-2xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] overflow-hidden"
           >
-            {/* Artist header bar */}
-            <div className="px-8 pt-8 pb-6 border-b border-[--color-border]">
-              <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-                <div>
-                  <h3 className="text-2xl font-medium text-[--color-text-primary] mb-1">
-                    Vcente!
-                  </h3>
-                  <p className="text-sm font-medium text-[--color-text-muted]">
-                    Founder &nbsp;·&nbsp; Artist &nbsp;·&nbsp; Producer
-                  </p>
-                </div>
+            <div className="p-8">
+              <div className="w-48 rounded-2xl overflow-hidden mb-2">
+                <img
+                  src="/images/vcente.png"
+                  alt="Vcente!"
+                  className="w-full h-auto"
+                />
               </div>
-            </div>
-
-            {/* Stats row */}
-            <div className="px-8 py-5 border-b border-[--color-border] grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {artistStats.map((stat) => (
-                <div key={stat.label}>
-                  <div className="text-sm font-medium text-[--color-text-primary]">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs text-[--color-text-muted] mt-0.5">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Bio */}
-            <div className="px-8 py-7">
-              <p className="text-sm text-[--color-text-secondary] leading-relaxed max-w-2xl">
+              <h3 className="text-lg font-medium text-[--color-text-primary] mb-1">
+                Vcente!
+              </h3>
+              <p className="text-sm text-[--color-text-muted] mb-5">
+                Founder · Artist · Producer
+              </p>
+              <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-6">
                 Vcente! is a multi-platinum, #1 Billboard-winning artist,
                 songwriter and producer whose work includes some of the
                 world&apos;s most influential artists, including Rihanna. After
@@ -589,13 +708,25 @@ function LightHomePage() {
                 boundaries of music, blending technology, sound and story into
                 a living archive that grows over time.
               </p>
+              <div className="flex flex-wrap gap-6">
+                {artistStats.map((stat) => (
+                  <div key={stat.label}>
+                    <div className="text-sm font-medium text-[--color-text-primary]">
+                      {stat.value}
+                    </div>
+                    <div className="text-xs text-[--color-text-muted] mt-0.5">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* ─────────────────────────────────────────────
-          6. TEAM
+          9. TEAM
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="team-heading"
@@ -632,6 +763,7 @@ function LightHomePage() {
                   name={member.name}
                   role={member.role}
                   bio={member.bio}
+                  image={member.image}
                 />
               </motion.div>
             ))}
@@ -640,7 +772,7 @@ function LightHomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          7. COLLABORATORS
+          10. COLLABORATORS
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="collaborators-heading"
@@ -690,14 +822,14 @@ function LightHomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          8. CTA
+          11. FOOTER CTA
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="cta-heading"
-        className="w-full py-24 px-6 sm:px-8 bg-[--color-accent-soft]"
+        className="w-full py-32 px-6 sm:px-8"
       >
         <motion.div
-          className="max-w-5xl mx-auto"
+          className="max-w-5xl mx-auto text-center"
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}
@@ -710,20 +842,20 @@ function LightHomePage() {
               whileInView={{ clipPath: "inset(0% 0 0 0)" }}
               viewport={{ once: true, margin: "-80px" }}
               transition={{ type: "spring", stiffness: 80, damping: 30, delay: 0.05 }}
-              className="font-heading text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-[--color-text-primary]"
+              className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[--color-text-primary]"
             >
-              Ready to enter the universe?
+              Enter The Universe
             </motion.h2>
           </div>
-          <p className="text-base text-[--color-text-secondary] mb-10 leading-relaxed">
-            The signal is live. Join the community shaping the future of music.
+          <p className="text-lg text-[--color-text-secondary] mb-10 leading-relaxed">
+            Experience the future of music. Join the sonic journey.
           </p>
           <Link
             href="/player"
-            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-medium text-sm text-white shadow-[--shadow-card] transition-all duration-150 ease-out hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-[0.97] active:shadow-[0_1px_2px_rgba(0,0,0,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--color-accent]"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-medium text-base text-white shadow-[--shadow-card] transition-all duration-150 ease-out hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-[0.97] active:shadow-[0_1px_2px_rgba(0,0,0,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--color-accent]"
             style={{ background: "var(--color-accent)" }}
           >
-            Start Listening
+            Tap In
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
