@@ -19,6 +19,7 @@ import CrewCard from "@/components/archive/CrewCard";
 import TerminalButton from "@/components/ui/TerminalButton";
 import Link from "next/link";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
+import { COLLECTION } from "@/data/collection";
 
 // ---------------------------------------------------------------------------
 // Fade-in-up animation variant for light mode sections
@@ -500,6 +501,49 @@ function LightHomePage() {
               believers. V1 marked the birth of the VCEEZY universe.
             </p>
           </motion.div>
+
+          {/* 5 V1 NFT showcase — staggered reveal */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {[
+              { image: "/images/v1/classics/college-bear.png", name: "College Bear", desc: "Classic · 10 editions" },
+              { image: "/images/v1/classics/808-bear.png", name: "808 Bear", desc: "Classic · 10 editions" },
+              { image: "/images/v1/ultra-rare/veezus-bear-ur.gif", name: "Veezus Bear UR", desc: "Ultra Rare · 1/1" },
+              { image: "/images/v1/classics/yay-bear.png", name: "Yay Bear", desc: "Classic · 10 editions" },
+              { image: "/images/v1/special/the-one.gif", name: "The One", desc: "Special · 1/1" },
+            ].map((item, i) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{
+                  type: "spring",
+                  stiffness: 100,
+                  damping: 25,
+                  delay: i * 0.1,
+                }}
+                whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+                className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+              >
+                <div className="aspect-square overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-3">
+                  <p className="text-xs font-medium text-[--color-text-primary] truncate">
+                    {item.name}
+                  </p>
+                  <p className="text-[10px] text-[--color-text-muted]">
+                    {item.desc}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -540,6 +584,47 @@ function LightHomePage() {
               not be stopped.
             </p>
           </motion.div>
+
+          {/* 5 V2 NFT showcase — staggered reveal */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {[7, 42, 128, 263, 401].map((serial, i) => {
+              const nft = COLLECTION.find((n) => n.serialNumber === serial);
+              if (!nft) return null;
+              return (
+                <motion.div
+                  key={serial}
+                  initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 25,
+                    delay: i * 0.1,
+                  }}
+                  whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+                  className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+                >
+                  <div className="aspect-square overflow-hidden">
+                    <img
+                      src={nft.image}
+                      alt={nft.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-3">
+                    <p className="text-xs font-medium text-[--color-text-primary] truncate">
+                      {nft.name}
+                    </p>
+                    <p className="text-[10px] text-[--color-text-muted]">
+                      #{nft.serialNumber} of 500
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -631,20 +716,10 @@ function LightHomePage() {
             <p className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed">
               Live Frequencies. The first ever token-gated concert series on
               Hedera, hosted in person by Vcente! in collaboration with VCEEZY
-              and Hgraph Punks.
-            </p>
-          </motion.div>
-
-          <motion.div
-            {...fadeUp}
-            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-8"
-          >
-            <p className="text-sm text-[--color-text-secondary] leading-relaxed">
-              Exclusive access, live music, and next generation experiences for
-              holders only. Early shows set the standard. Future transmissions
-              will push music, technology and community even further with hints
-              of LOST TAPES coming to life.
+              and Hgraph Punks. Exclusive access, live music, and next
+              generation experiences for holders only. Early shows set the
+              standard. Future transmissions will push music, technology and
+              community even further with hints of LOST TAPES coming to life.
             </p>
           </motion.div>
         </div>

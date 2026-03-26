@@ -17,8 +17,8 @@ export const VCEEZY_V1_TOKEN_ID = "0.0.1465786"; // Main V1 (111 pieces)
 export const V1_SERIAL_MAP: { range: [number, number]; title: string; image: string }[] = [
   // Ultra Rares (1-10)
   { range: [1, 1], title: "College Bear UR", image: "/images/v1/ultra-rare/college-bear-ur.gif" },
-  { range: [2, 2], title: "Lote Bear UR", image: "/images/v1/ultra-rare/lote-bear-ur.gif" },
-  { range: [3, 3], title: "Grod Bear UR", image: "/images/v1/ultra-rare/grod-bear-ur.gif" },
+  { range: [2, 2], title: "Late Bear UR", image: "/images/v1/ultra-rare/lote-bear-ur.gif" },
+  { range: [3, 3], title: "Grad Bear UR", image: "/images/v1/ultra-rare/grod-bear-ur.gif" },
   { range: [4, 4], title: "808 Bear UR", image: "/images/v1/ultra-rare/808-bear-ur.gif" },
   { range: [5, 5], title: "Fantasy Bear UR", image: "/images/v1/ultra-rare/fantasy-bear-ur.gif" },
   { range: [6, 6], title: "Veezus Bear UR", image: "/images/v1/ultra-rare/veezus-bear-ur.gif" },
@@ -30,8 +30,8 @@ export const V1_SERIAL_MAP: { range: [number, number]; title: string; image: str
   { range: [11, 11], title: "The One", image: "/images/v1/special/the-one.gif" },
   // Classics (12-111, 10 editions each)
   { range: [12, 21], title: "College Bear", image: "/images/v1/classics/college-bear.png" },
-  { range: [22, 31], title: "Lote Bear", image: "/images/v1/classics/lote-bear.png" },
-  { range: [32, 41], title: "Grod Bear", image: "/images/v1/classics/grod-bear.png" },
+  { range: [22, 31], title: "Late Bear", image: "/images/v1/classics/lote-bear.png" },
+  { range: [32, 41], title: "Grad Bear", image: "/images/v1/classics/grod-bear.png" },
   { range: [42, 51], title: "808 Bear", image: "/images/v1/classics/808-bear.png" },
   { range: [52, 61], title: "Fantasy Bear", image: "/images/v1/classics/fantasy-bear.png" },
   { range: [62, 71], title: "Veezus Bear", image: "/images/v1/classics/veezus-bear.png" },
@@ -48,8 +48,8 @@ export function getV1SerialInfo(serial: number): { title: string; image: string 
 
 export const VCEEZY_V1_CLASSIC_TOKENS = [
   { id: "0.0.577866", title: "College Bear", mint: 10, image: "/images/v1/classics/college-bear.png" },
-  { id: "0.0.577877", title: "Lote Bear", mint: 10, image: "/images/v1/classics/lote-bear.png" },
-  { id: "0.0.577882", title: "Grod Bear", mint: 10, image: "/images/v1/classics/grod-bear.png" },
+  { id: "0.0.577877", title: "Late Bear", mint: 10, image: "/images/v1/classics/lote-bear.png" },
+  { id: "0.0.577882", title: "Grad Bear", mint: 10, image: "/images/v1/classics/grod-bear.png" },
   { id: "0.0.577884", title: "808 Bear", mint: 10, image: "/images/v1/classics/808-bear.png" },
   { id: "0.0.577887", title: "Fantasy Bear", mint: 10, image: "/images/v1/classics/fantasy-bear.png" },
   { id: "0.0.577897", title: "Veezus Bear", mint: 10, image: "/images/v1/classics/veezus-bear.png" },
@@ -61,8 +61,8 @@ export const VCEEZY_V1_CLASSIC_TOKENS = [
 
 export const VCEEZY_V1_ULTRA_RARE_TOKENS = [
   { id: "0.0.577926", title: "College Bear UR", mint: 1, image: "/images/v1/ultra-rare/college-bear-ur.gif" },
-  { id: "0.0.577930", title: "Lote Bear UR", mint: 1, image: "/images/v1/ultra-rare/lote-bear-ur.gif" },
-  { id: "0.0.577939", title: "Grod Bear UR", mint: 1, image: "/images/v1/ultra-rare/grod-bear-ur.gif" },
+  { id: "0.0.577930", title: "Late Bear UR", mint: 1, image: "/images/v1/ultra-rare/lote-bear-ur.gif" },
+  { id: "0.0.577939", title: "Grad Bear UR", mint: 1, image: "/images/v1/ultra-rare/grod-bear-ur.gif" },
   { id: "0.0.577946", title: "808 Bear UR", mint: 1, image: "/images/v1/ultra-rare/808-bear-ur.gif" },
   { id: "0.0.577948", title: "Fantasy Bear UR", mint: 1, image: "/images/v1/ultra-rare/fantasy-bear-ur.gif" },
   { id: "0.0.577950", title: "Veezus Bear UR", mint: 1, image: "/images/v1/ultra-rare/veezus-bear-ur.gif" },

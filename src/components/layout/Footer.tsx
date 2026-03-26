@@ -16,7 +16,7 @@ export default function Footer() {
         </p>
         <div className="flex items-center gap-6">
           <Link
-            href="https://discord.gg/vceezy"
+            href="https://discord.gg/mTTGvTYKaQ"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs text-[--color-text-muted] hover:text-[--color-text-primary] dark:text-[9px] dark:uppercase dark:tracking-[2px] transition-colors duration-150"
@@ -24,7 +24,7 @@ export default function Footer() {
             Discord
           </Link>
           <Link
-            href="https://x.com/vceezy"
+            href="https://x.com/VceezyNFT"
             target="_blank"
             rel="noopener noreferrer"
             className="text-xs text-[--color-text-muted] hover:text-[--color-text-primary] dark:text-[9px] dark:uppercase dark:tracking-[2px] transition-colors duration-150"
