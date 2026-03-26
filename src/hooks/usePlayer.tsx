@@ -16,15 +16,13 @@ import type { MusicNFT } from "@/lib/types";
 // Generate a musical tone as a WAV data URI when real audio files are absent.
 // Each track gets a unique note based on its index in the playlist.
 
-const NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25]; // C4-C5
+// ─── WAV builder helper ─────────────────────────────────────────────────────
 
-function generateToneWav(frequency: number, durationSec: number = 30, sampleRate: number = 44100): string {
-  const numSamples = Math.floor(sampleRate * durationSec);
-  const dataSize = numSamples * 2; // 16-bit = 2 bytes per sample
+function buildWav(samples: Float32Array, sampleRate: number): string {
+  const numSamples = samples.length;
+  const dataSize = numSamples * 2;
   const buffer = new ArrayBuffer(44 + dataSize);
   const view = new DataView(buffer);
-
-  // WAV header
   const writeStr = (offset: number, str: string) => {
     for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
   };
@@ -33,47 +31,133 @@ function generateToneWav(frequency: number, durationSec: number = 30, sampleRate
   writeStr(8, "WAVE");
   writeStr(12, "fmt ");
   view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // mono
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * 2, true);
   view.setUint16(32, 2, true);
   view.setUint16(34, 16, true);
   writeStr(36, "data");
   view.setUint32(40, dataSize, true);
-
-  // Generate sine wave with fade in/out
   for (let i = 0; i < numSamples; i++) {
-    const t = i / sampleRate;
-    let amp = Math.sin(2 * Math.PI * frequency * t) * 0.3;
-    // Fade in first 0.05s, fade out last 0.05s
-    const fadeIn = Math.min(1, (i / sampleRate) / 0.05);
-    const fadeOut = Math.min(1, ((numSamples - i) / sampleRate) / 0.05);
-    amp *= fadeIn * fadeOut;
-    view.setInt16(44 + i * 2, Math.floor(amp * 32767), true);
+    view.setInt16(44 + i * 2, Math.floor(Math.max(-1, Math.min(1, samples[i])) * 32767), true);
   }
-
-  // Convert to base64 data URI
   const bytes = new Uint8Array(buffer);
   let binary = "";
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
   return "data:audio/wav;base64," + btoa(binary);
 }
 
-const toneCache = new Map<number, string>();
+// ─── Drum synthesizer ───────────────────────────────────────────────────────
+// Generates a looping drum pattern: kick, hi-hat, snare, hi-hat at 132 BPM
+
+function generateDrumLoop(durationSec: number, sampleRate: number = 44100): string {
+  const numSamples = Math.floor(sampleRate * durationSec);
+  const samples = new Float32Array(numSamples);
+  const bpm = 132;
+  const beatDuration = 60 / bpm; // ~0.4545s per beat
+  const stepDuration = beatDuration / 2; // 8th notes
+
+  // Synthesize a kick drum: low sine with pitch drop + distortion
+  function kick(t: number): number {
+    if (t < 0 || t > 0.3) return 0;
+    const env = Math.exp(-t * 12);
+    const pitch = 55 * Math.exp(-t * 30) + 40;
+    return Math.tanh(Math.sin(2 * Math.PI * pitch * t) * 2.5) * env * 0.7;
+  }
+
+  // Synthesize a snare: noise burst + body tone
+  function snare(t: number): number {
+    if (t < 0 || t > 0.2) return 0;
+    const env = Math.exp(-t * 20);
+    const noise = (Math.random() * 2 - 1) * env * 0.4;
+    const body = Math.sin(2 * Math.PI * 180 * t) * Math.exp(-t * 30) * 0.3;
+    return noise + body;
+  }
+
+  // Synthesize a hi-hat: filtered noise burst
+  function hihat(t: number, open: boolean): number {
+    if (t < 0) return 0;
+    const dur = open ? 0.15 : 0.05;
+    if (t > dur) return 0;
+    const env = Math.exp(-t * (open ? 15 : 60));
+    // High-frequency noise (simulate with fast random)
+    const noise = (Math.sin(t * 12345.6789) * Math.cos(t * 23456.789) + Math.sin(t * 34567.89)) / 3;
+    return noise * env * 0.25;
+  }
+
+  // Pattern per bar (8 steps): K=kick, S=snare, H=closed hat, O=open hat
+  // Step:  1  2  3  4  5  6  7  8
+  // Kick:  X  .  .  .  X  .  .  .
+  // Snare: .  .  X  .  .  .  X  .
+  // HiHat: X  X  X  X  X  X  X  O
+  const pattern = [
+    { k: true,  s: false, h: "closed" },
+    { k: false, s: false, h: "closed" },
+    { k: false, s: true,  h: "closed" },
+    { k: false, s: false, h: "closed" },
+    { k: true,  s: false, h: "closed" },
+    { k: false, s: false, h: "closed" },
+    { k: false, s: true,  h: "closed" },
+    { k: false, s: false, h: "open" },
+  ] as const;
+
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    const stepIndex = Math.floor(t / stepDuration) % 8;
+    const stepTime = t - Math.floor(t / stepDuration) * stepDuration;
+    const step = pattern[stepIndex];
+
+    let sample = 0;
+    if (step.k) sample += kick(stepTime);
+    if (step.s) sample += snare(stepTime);
+    sample += hihat(stepTime, step.h === "open");
+
+    samples[i] = sample;
+  }
+
+  return buildWav(samples, sampleRate);
+}
+
+// ─── Tone generator (for non-drum tracks) ───────────────────────────────────
+
+const NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25];
+
+function generateToneWav(frequency: number, durationSec: number, sampleRate: number = 44100): string {
+  const numSamples = Math.floor(sampleRate * durationSec);
+  const samples = new Float32Array(numSamples);
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let amp = Math.sin(2 * Math.PI * frequency * t) * 0.3;
+    const fadeIn = Math.min(1, t / 0.05);
+    const fadeOut = Math.min(1, (numSamples - i) / sampleRate / 0.05);
+    samples[i] = amp * fadeIn * fadeOut;
+  }
+  return buildWav(samples, sampleRate);
+}
+
+// ─── Audio URL resolver ─────────────────────────────────────────────────────
+
+const audioCache = new Map<string, string>();
 
 function resolveAudioUrl(track: MusicNFT, playlist: MusicNFT[]): string {
-  // If it's a real URL (not /audio/ placeholder), use it
   if (track.audioUrl && !track.audioUrl.startsWith("/audio/")) {
     return track.audioUrl;
   }
-  // Generate a tone for this track
-  const idx = playlist.findIndex((t) => t.id === track.id);
-  const noteIdx = (idx >= 0 ? idx : 0) % NOTES.length;
-  if (!toneCache.has(noteIdx)) {
-    toneCache.set(noteIdx, generateToneWav(NOTES[noteIdx], Math.min(track.duration, 30)));
+
+  if (audioCache.has(track.id)) return audioCache.get(track.id)!;
+
+  let url: string;
+  if (track.stem === "drums") {
+    url = generateDrumLoop(Math.min(track.duration, 30));
+  } else {
+    const idx = playlist.findIndex((t) => t.id === track.id);
+    const noteIdx = (idx >= 0 ? idx : 0) % NOTES.length;
+    url = generateToneWav(NOTES[noteIdx], Math.min(track.duration, 30));
   }
-  return toneCache.get(noteIdx)!;
+
+  audioCache.set(track.id, url);
+  return url;
 }
 
 // ─── State / context types ────────────────────────────────────────────────────

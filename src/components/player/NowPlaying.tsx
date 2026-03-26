@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef } from "react";
+import { motion } from "framer-motion";
 import { usePlayer } from "@/hooks/usePlayer";
 import { useWallet } from "@/hooks/useWallet";
 import { useOwnsLostTape } from "@/hooks/useOwnsLostTape";
-import Waveform from "@/components/player/Waveform";
 import CassetteTape from "@/components/player/CassetteTape";
-import { cn } from "@/lib/cn";
+import Waveform from "@/components/player/Waveform";
 
 function formatTime(seconds: number): string {
   if (!isFinite(seconds) || isNaN(seconds)) return "0:00";
@@ -32,16 +32,11 @@ export default function NowPlaying() {
 
   const barRef = useRef<HTMLDivElement>(null);
 
-  // Show the animated cassette when:
-  //   1. Wallet is connected
-  //   2. User owns at least one Lost Tape NFT
-  //   3. The current track is from the Lost Tapes collection
   const isLostTapesTrack =
     currentTrack?.attributes.some(
       (a) => a.trait === "Collection" && a.value === "Lost Tapes"
     ) ?? false;
 
-  // Show cassette for any Lost Tapes track (wallet check comes later with real token ID)
   const showCassette = isLostTapesTrack;
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -54,9 +49,8 @@ export default function NowPlaying() {
   if (!currentTrack) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 p-8">
-        <span className="text-text-muted text-sm dark:text-[11px] tracking-normal dark:tracking-[2px] dark:uppercase">
-          <span className="dark:hidden">Select a track to play</span>
-          <span className="hidden dark:inline">select a track from the archive</span>
+        <span className="text-text-muted text-sm">
+          Select a track to play
         </span>
       </div>
     );
@@ -68,46 +62,40 @@ export default function NowPlaying() {
     <div className="flex flex-col items-center justify-center flex-1 p-8">
       {/* Album art / cassette */}
       {showCassette ? (
-        // Lost Tapes: animated SVG cassette with per-stem color
-        <div className="mb-4">
+        <div className="mb-6">
           <CassetteTape
             stem={currentTrack.stem ?? "full-stack"}
             isPlaying={isPlaying}
-            size={200}
+            size={220}
           />
         </div>
       ) : (
-        // Standard album art placeholder (non-Lost-Tapes tracks)
-        <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-2xl dark:rounded-none flex items-center justify-center mb-4">
-          {/* Light mode: track title placeholder */}
-          <span className="text-text-muted text-sm dark:hidden">{currentTrack.title}</span>
-          {/* Dark mode: ASCII cassette art */}
-          <pre className="text-[8px] text-text-muted leading-tight select-none hidden dark:block">
-{`  ╔══════╗
-  ║ ◉    ║
-  ║   ♫  ║
-  ║    ◉ ║
-  ╚══════╝`}
-          </pre>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ type: "spring", stiffness: 100, damping: 30 }}
+          className="w-[220px] h-[220px] border border-black/[0.04] bg-white rounded-3xl flex items-center justify-center mb-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+        >
+          <span className="text-text-muted text-sm">{currentTrack.title}</span>
+        </motion.div>
       )}
 
       {/* Waveform */}
-      <Waveform isPlaying={isPlaying} className="my-6 h-10 w-60" />
+      <Waveform isPlaying={isPlaying} className="my-4 h-10 w-60" />
 
       {/* Title */}
-      <h2 className="font-heading text-2xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">
+      <h2 className="font-heading text-xl font-medium text-text-primary tracking-tight text-center">
         {currentTrack.title}
       </h2>
 
       {/* Artist */}
-      <p className="text-sm dark:text-[9px] text-text-muted tracking-normal dark:tracking-[4px] dark:uppercase mt-1 mb-8">
+      <p className="text-sm text-text-muted mt-1 mb-8">
         {currentTrack.artist}
       </p>
 
       {/* Progress bar */}
       <div className="flex items-center gap-3 w-full max-w-xs">
-        <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted">
+        <span className="tabular-nums text-xs font-mono text-text-muted w-8 text-right">
           {formatTime(currentTime)}
         </span>
         <div
@@ -119,61 +107,65 @@ export default function NowPlaying() {
           aria-valuemax={Math.round(duration)}
           tabIndex={0}
           onClick={handleSeek}
-          className="relative flex-1 h-1 dark:h-[1px] bg-border cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-4"
+          className="relative flex-1 h-1 bg-black/[0.06] rounded-full cursor-pointer group"
         >
           <div
-            className="absolute inset-y-0 left-0 bg-text-primary dark:bg-accent/40 rounded-full dark:rounded-none"
+            className="absolute inset-y-0 left-0 bg-text-primary rounded-full"
             style={{ width: `${progress * 100}%` }}
           />
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 dark:w-[6px] dark:h-[6px] bg-text-primary dark:bg-accent rounded-full -translate-x-1/2"
+            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-text-primary rounded-full -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
             style={{ left: `${progress * 100}%` }}
           />
         </div>
-        <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted">
+        <span className="tabular-nums text-xs font-mono text-text-muted w-8">
           {formatTime(duration)}
         </span>
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-6 mt-8">
+      <div className="flex items-center gap-8 mt-8">
+        {/* Previous */}
         <button
           type="button"
           onClick={previous}
           aria-label="Previous track"
-          className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+          className="p-2 text-text-muted hover:text-text-primary transition-colors"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M4 4h2v12H4V4zm12 6L8 16V4l8 6z" /></svg>
-          <span className="hidden dark:inline">⟨⟨</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 18l-8.5-6L18 6zm-10 0h-2V6h2z" />
+          </svg>
         </button>
+
+        {/* Play/Pause */}
         <button
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? "Pause" : "Play"}
-          className={cn(
-            "flex items-center justify-center w-12 h-12 dark:w-[44px] dark:h-[44px] rounded-full bg-text-primary text-bg dark:bg-transparent dark:text-accent dark:border dark:border-border-active hover:opacity-80 dark:hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
-          )}
+          className="flex items-center justify-center w-12 h-12 rounded-full bg-text-primary text-white hover:bg-text-primary/85 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 focus-visible:ring-offset-2"
         >
           {isPlaying ? (
-            <>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><rect x="3" y="2" width="4" height="12" rx="1" /><rect x="9" y="2" width="4" height="12" rx="1" /></svg>
-              <span className="hidden dark:inline">▮▮</span>
-            </>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
           ) : (
-            <>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><path d="M4 2l10 6-10 6V2z" /></svg>
-              <span className="hidden dark:inline">▶</span>
-            </>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7L8 5z" />
+            </svg>
           )}
         </button>
+
+        {/* Next */}
         <button
           type="button"
           onClick={next}
           aria-label="Next track"
-          className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+          className="p-2 text-text-muted hover:text-text-primary transition-colors"
         >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M14 4h2v12h-2V4zM4 10l8-6v12l-8-6z" /></svg>
-          <span className="hidden dark:inline">⟩⟩</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6l8.5 6L6 18zm10 0h2v12h-2z" />
+          </svg>
         </button>
       </div>
     </div>

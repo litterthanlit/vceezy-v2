@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
+import VceezyLogo from "@/components/layout/VceezyLogo";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
@@ -74,15 +74,8 @@ export default function Navbar() {
       <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
         {/* Brand */}
         <Link href="/" className="flex items-center group">
-          {/* Light mode: SVG logo */}
-          <Image
-            src="/vceezy-logo.svg"
-            alt="VCEEZY"
-            width={90}
-            height={40}
-            priority
-            className="dark:hidden transition-opacity duration-150 group-hover:opacity-70"
-          />
+          {/* Light mode: inline SVG logo with pulse animation */}
+          <VceezyLogo className="dark:hidden text-text-primary" />
           {/* Dark mode: text treatment */}
           <span
             className={cn(
