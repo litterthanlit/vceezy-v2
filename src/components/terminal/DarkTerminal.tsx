@@ -11,7 +11,6 @@ import NoiseSeparator from "@/components/archive/NoiseSeparator";
 import StemFlow from "@/components/archive/StemFlow";
 import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
-import TerminalButton from "@/components/ui/TerminalButton";
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
@@ -55,7 +54,7 @@ export default function DarkTerminal() {
       <DataGutter />
       <FrequencyBars />
 
-      <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-20 pb-16">
+      <div className={`max-w-3xl mx-auto px-6 sm:px-8 pb-16 ${activeSection ? "pt-20" : "min-h-dvh flex flex-col justify-center pt-16"}`}>
         {/* Boot sequence */}
         {phase === "boot" && (
           <TerminalBoot onComplete={handleBootComplete} />
@@ -208,23 +207,6 @@ export default function DarkTerminal() {
           )}
         </AnimatePresence>
 
-        {/* Footer CTA — always visible after boot */}
-        {phase === "ready" && (
-          <div className="text-center pt-16 pb-8 border-t border-border mt-12">
-            <h2 className="font-display text-lg text-accent tracking-[6px] mb-3">
-              ENTER THE UNIVERSE
-            </h2>
-            <p className="text-sm text-text-muted tracking-[2px] mb-6">
-              experience the future of music. join the sonic journey.
-            </p>
-            <TerminalButton href="/player" variant="accent">
-              TAP IN →
-            </TerminalButton>
-            <p className="text-sm text-text-muted italic mt-8 tracking-[1px]">
-              the next transmission is loading. only those tuned in will hear it first.
-            </p>
-          </div>
-        )}
       </div>
     </>
   );
