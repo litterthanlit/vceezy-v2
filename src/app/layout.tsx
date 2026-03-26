@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${pressStart.variable} ${vt323.variable} ${jetbrains.variable} antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${pressStart.variable} ${vt323.variable} ${jetbrains.variable} antialiased`} style={{ colorScheme: "light" }}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
