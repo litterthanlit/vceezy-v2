@@ -56,8 +56,11 @@ export default function Navbar() {
 
   return (
     <motion.nav
-      initial={{ y: "-100%" }}
-      animate={{ y: navVisible ? "0%" : "-100%" }}
+      initial={{ y: "-100%", opacity: 0 }}
+      animate={{
+        y: navVisible ? "0%" : "-100%",
+        opacity: navVisible ? 1 : 0,
+      }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
       className={cn(
         "fixed top-0 left-0 right-0 z-[9999]",
