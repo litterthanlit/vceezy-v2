@@ -9,9 +9,12 @@ export default function PlayerBar() {
     currentTrack,
     isPlaying,
     volume,
+    currentTime,
+    duration,
     toggle,
     next,
     previous,
+    seek,
   } = usePlayer();
   const reduceMotion = useReducedMotion();
 
@@ -35,7 +38,27 @@ export default function PlayerBar() {
         className="fixed bottom-0 left-0 right-0 z-40 bg-bg/80 backdrop-blur-lg dark:backdrop-blur-none dark:bg-bg border-t border-border"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <div className="flex items-center px-5 h-14 gap-4 max-w-7xl mx-auto dark:mx-0">
+        {/* Progress bar */}
+        <div
+          className="h-1 w-full cursor-pointer group"
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const pct = (e.clientX - rect.left) / rect.width;
+            seek(pct * duration);
+          }}
+          role="slider"
+          aria-label="Seek"
+          aria-valuenow={Math.round(currentTime)}
+          aria-valuemax={Math.round(duration)}
+        >
+          <div className="h-full bg-border relative">
+            <div
+              className="absolute inset-y-0 left-0 bg-text-primary/60 group-hover:bg-text-primary transition-colors"
+              style={{ width: duration > 0 ? `${(currentTime / duration) * 100}%` : "0%" }}
+            />
+          </div>
+        </div>
+        <div className="flex items-center px-5 h-13 gap-4 max-w-7xl mx-auto dark:mx-0">
           {/* Status */}
           <StatusText cursor>
             {isPlaying ? "▶ playing" : "▮▮ paused"}
@@ -47,12 +70,12 @@ export default function PlayerBar() {
           </span>
 
           {/* Controls */}
-          <div className="ml-auto flex items-center gap-3 text-text-muted text-[11px]">
+          <div className="ml-auto flex items-center gap-1 text-text-muted text-[11px]">
             <button
               type="button"
               onClick={previous}
               aria-label="Previous track"
-              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              className="p-2 hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M4 4h2v12H4V4zm12 6L8 16V4l8 6z" /></svg>
               <span className="hidden dark:inline">⟨⟨</span>
@@ -61,7 +84,7 @@ export default function PlayerBar() {
               type="button"
               onClick={toggle}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              className="p-2 hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               {isPlaying ? (
                 <>
@@ -79,7 +102,7 @@ export default function PlayerBar() {
               type="button"
               onClick={next}
               aria-label="Next track"
-              className="hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              className="p-2 hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
               <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M14 4h2v12h-2V4zM4 10l8-6v12l-8-6z" /></svg>
               <span className="hidden dark:inline">⟩⟩</span>

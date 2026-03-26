@@ -130,13 +130,11 @@ export default function Portal() {
                   opacity: 0.1;
                   clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
                 }
-                @media (prefers-color-scheme: dark) {
-                  .logo-glow {
+                .dark .logo-glow {
                     text-shadow:
                       0 0 20px rgba(133, 255, 137, 0.5),
                       0 0 40px rgba(133, 255, 137, 0.25),
                       0 0 80px rgba(133, 255, 137, 0.1);
-                  }
                 }
               `}</style>
 

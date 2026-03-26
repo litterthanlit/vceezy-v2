@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 const NAV_LINKS = [
   { label: "History", darkLabel: "ARCHIVE", href: "/#history" },
@@ -17,6 +18,7 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { scheme, toggle: toggleTheme } = useColorScheme();
   const isHome = pathname === "/";
 
   // Show navbar on scroll up, hide on scroll down
@@ -104,6 +106,26 @@ export default function Navbar() {
             })}
           </div>
 
+          {/* Theme toggle — hidden for now, uncomment when dark mode is ready
+          <button
+            type="button"
+            aria-label={`Switch to ${scheme === "light" ? "dark" : "light"} mode`}
+            onClick={toggleTheme}
+            className="p-2 rounded-full text-text-muted hover:text-text-primary transition-colors"
+          >
+            {scheme === "light" ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M8 1v1m0 12v1m7-7h-1M2 8H1m12.07-4.07-.71.71M3.64 12.36l-.71.71m10.14 0-.71-.71M3.64 3.64l-.71-.71" />
+                <circle cx="8" cy="8" r="3" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M14 9.35A6 6 0 116.65 2 4.5 4.5 0 0014 9.35z" />
+              </svg>
+            )}
+          </button>
+          */}
+
           <ConnectButton />
 
           {/* Hamburger */}
@@ -113,7 +135,7 @@ export default function Navbar() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
             className={cn(
-              "md:hidden p-1 rounded-lg",
+              "md:hidden p-2.5 rounded-lg",
               "text-text-secondary hover:text-text-primary hover:bg-accent-soft",
               "dark:hover:bg-transparent dark:hover:text-text-secondary",
               "transition-colors duration-150",

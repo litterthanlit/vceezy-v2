@@ -13,9 +13,11 @@ export default function NFTCard({ nft, isOwned }: NFTCardProps) {
     .filter((a) => a.value !== "None")
     .slice(0, 3);
 
-  // Only link to detail page for V2 NFTs (we have detail pages for those)
+  // V2 NFTs use the original detail page, everything else uses generic route
   const isV2 = nft.tokenId === VCEEZY_V2_TOKEN_ID;
-  const href = isV2 ? `/nft/${nft.serialNumber}` : undefined;
+  const href = isV2
+    ? `/nft/${nft.serialNumber}`
+    : `/nft/${encodeURIComponent(nft.tokenId)}/${nft.serialNumber}`;
 
   const content = (
     <TerminalPanel
@@ -62,20 +64,12 @@ export default function NFTCard({ nft, isOwned }: NFTCardProps) {
     </TerminalPanel>
   );
 
-  if (href) {
-    return (
-      <Link
-        href={href}
-        className="group block focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
-      >
-        {content}
-      </Link>
-    );
-  }
-
   return (
-    <div className="group block">
+    <Link
+      href={href}
+      className="group block focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+    >
       {content}
-    </div>
+    </Link>
   );
 }

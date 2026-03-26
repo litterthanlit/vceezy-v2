@@ -9,7 +9,8 @@
 // src/app/(app)/layout.tsx or the root layout. The `metadata` export
 // has been moved to avoid the server/client component conflict.
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useReducedMotion, useInView } from "framer-motion";
 import TransmissionSection from "@/components/archive/TransmissionSection";
 import StatChip from "@/components/archive/StatChip";
 import NoiseSeparator from "@/components/archive/NoiseSeparator";
@@ -25,8 +26,6 @@ import { COLLECTION } from "@/data/collection";
 // Fade-in-up animation variant for light mode sections
 // Spring-based physics (Emil Kowalski style) — blur-in + y offset
 // ---------------------------------------------------------------------------
-// cubic-bezier easing kept only for non-spring usages (e.g. CTA scale)
-const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function useFadeUp(delay = 0) {
   const reduced = useReducedMotion();
@@ -42,6 +41,108 @@ function useFadeUp(delay = 0) {
       delay,
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+// Glitch reveal text — scrambled characters gradually decode into real text
+// ---------------------------------------------------------------------------
+
+const GLITCH_POOL = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#!*@:"/;.+-=';
+
+function GlitchText({ text, className, delay = 0, duration = 10 }: { text: string; className?: string; delay?: number; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const [display, setDisplay] = useState(() =>
+    text.split("").map((c) => c === " " ? " " : GLITCH_POOL[Math.floor(Math.random() * GLITCH_POOL.length)]).join("")
+  );
+  const revealed = useRef<boolean[]>(new Array(text.length).fill(false));
+
+  useEffect(() => {
+    if (!isInView) return;
+
+    const chars = text.split("");
+    let revealCount = 0;
+    let delayTimer: ReturnType<typeof setTimeout>;
+    let scrambleInterval: ReturnType<typeof setInterval>;
+    let revealTimeout: ReturnType<typeof setTimeout>;
+
+    const scheduleReveal = () => {
+      // Calculate interval from target duration
+      const nonSpaceCount = chars.filter((c) => c !== " ").length;
+      const avgInterval = (duration * 1000) / Math.max(nonSpaceCount, 1);
+      const wait = avgInterval * 0.5 + Math.random() * avgInterval;
+      revealTimeout = setTimeout(() => {
+        const unrevealed = chars.map((_, i) => i).filter((i) => !revealed.current[i] && chars[i] !== " ");
+        if (unrevealed.length === 0) {
+          revealCount = chars.length;
+          clearInterval(scrambleInterval);
+          setDisplay(text);
+          return;
+        }
+        // Fully random pick
+        const idx = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+        revealed.current[idx] = true;
+        revealCount++;
+
+        if (revealCount >= chars.filter((c) => c !== " ").length) {
+          clearInterval(scrambleInterval);
+          setDisplay(text);
+        } else {
+          scheduleReveal();
+        }
+      }, wait);
+    };
+
+    delayTimer = setTimeout(() => {
+      // Scramble continuously
+      scrambleInterval = setInterval(() => {
+        setDisplay(
+          chars.map((c, i) => {
+            if (revealed.current[i]) return c;
+            if (c === " ") return " ";
+            // 30% chance to keep same char for a frame (less jittery)
+            if (Math.random() < 0.3) return display[i] ?? GLITCH_POOL[0];
+            return GLITCH_POOL[Math.floor(Math.random() * GLITCH_POOL.length)];
+          }).join("")
+        );
+      }, 80);
+
+      scheduleReveal();
+    }, delay);
+
+    return () => {
+      clearTimeout(delayTimer);
+      clearInterval(scrambleInterval);
+      clearTimeout(revealTimeout);
+    };
+  }, [isInView]); // intentionally only trigger once on view
+
+  return (
+    <motion.span
+      ref={ref}
+      className={className}
+      initial={{ opacity: 0.3, filter: "blur(3px)" }}
+      animate={isInView ? { opacity: 1, filter: "blur(0px)" } : {}}
+      transition={{ type: "spring", stiffness: 40, damping: 20, delay: delay / 1000 }}
+    >
+      {display.split("").map((char, i) => (
+        <motion.span
+          key={i}
+          animate={revealed.current?.[i]
+            ? { opacity: 1, y: 0 }
+            : { opacity: [0.4, 0.9, 0.5], y: [0, -1, 1, 0] }
+          }
+          transition={revealed.current?.[i]
+            ? { type: "spring", stiffness: 300, damping: 20 }
+            : { duration: 0.8, repeat: Infinity, repeatType: "mirror" as const }
+          }
+          style={{ display: "inline-block", minWidth: char === " " ? "0.25em" : undefined }}
+        >
+          {char}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -95,6 +196,11 @@ function LightHomePage() {
       year: "Coming",
       title: "V2: The Final Drop",
       desc: "The conclusion of the V2 era. 500 handcrafted NFTs completing the 1,000-piece collection. New characters, traits, and lore expanding the universe.",
+    },
+    {
+      year: "_ _ _",
+      title: "The Next Transmission",
+      desc: "The next transmission is loading. Only those tuned in will hear it first.",
     },
   ];
 
@@ -174,7 +280,7 @@ function LightHomePage() {
             initial={{ scaleX: 0, opacity: 0 }}
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+            transition={{ type: "spring", stiffness: 100, damping: 30 }}
             className="w-12 h-px bg-[--color-border-active] mb-10 origin-left"
             aria-hidden="true"
           />
@@ -190,12 +296,12 @@ function LightHomePage() {
                 key={i}
                 initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                viewport={{ once: true, margin: "-40px" }}
+                viewport={{ once: true, margin: "-80px" }}
                 transition={{
                   type: "spring",
-                  stiffness: 120,
+                  stiffness: 100,
                   damping: 30,
-                  delay: i * 0.06,
+                  delay: i * 0.08,
                 }}
                 className="inline-block mr-[0.25em] last:mr-0"
                 aria-hidden="true"
@@ -420,13 +526,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-16" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="history-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 History
@@ -439,26 +545,29 @@ function LightHomePage() {
 
           {/* Timeline — clean list, no vertical rule or dots */}
           <ol aria-label="VCEEZY milestones">
-            {timeline.map((entry, i) => (
+            {timeline.map((entry, i) => {
+              const isLast = i === timeline.length - 1;
+              return (
               <motion.li
                 key={entry.title}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.06 }}
+                transition={{ ...fadeUp.transition, delay: i * 0.08 }}
                 className="mb-10 last:mb-0"
               >
                 <span
                   className="text-xs font-medium tracking-wide uppercase mb-1 block text-[--color-text-muted]"
                 >
-                  {entry.year}
+                  {isLast ? <GlitchText text={entry.year} delay={300} duration={3} /> : entry.year}
                 </span>
                 <h3 className="text-xl font-medium text-[--color-text-primary] mb-1">
-                  {entry.title}
+                  {isLast ? <GlitchText text={entry.title} delay={1000} duration={5} /> : entry.title}
                 </h3>
                 <p className="text-base text-[--color-text-secondary] leading-relaxed">
-                  {entry.desc}
+                  {isLast ? <GlitchText text={entry.desc} delay={2000} duration={10} /> : entry.desc}
                 </p>
               </motion.li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -472,13 +581,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="v1-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 The V1 Collection
@@ -510,14 +619,14 @@ function LightHomePage() {
             ].map((item, i) => (
               <motion.div
                 key={item.name}
-                initial={{ opacity: 0, y: 24, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-60px" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
                 transition={{
                   type: "spring",
                   stiffness: 100,
-                  damping: 25,
-                  delay: i * 0.1,
+                  damping: 30,
+                  delay: i * 0.08,
                 }}
                 whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                 className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
@@ -553,13 +662,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="v2-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 The V2 Collection
@@ -587,14 +696,14 @@ function LightHomePage() {
               return (
                 <motion.div
                   key={serial}
-                  initial={{ opacity: 0, y: 24, scale: 0.95 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, margin: "-60px" }}
+                  initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  viewport={{ once: true, margin: "-80px" }}
                   transition={{
                     type: "spring",
                     stiffness: 100,
-                    damping: 25,
-                    delay: i * 0.1,
+                    damping: 30,
+                    delay: i * 0.08,
                   }}
                   whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                   className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
@@ -632,13 +741,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="lost-tapes-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 Lost Tapes
@@ -661,7 +770,7 @@ function LightHomePage() {
               <motion.div
                 key={stem.num}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.06 }}
+                transition={{ ...fadeUp.transition, delay: i * 0.08 }}
                 whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                 className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-8"
               >
@@ -692,13 +801,13 @@ function LightHomePage() {
             <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
               Live Events
             </span>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="liftoff-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 The Liftoff
@@ -714,14 +823,14 @@ function LightHomePage() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-[72%]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:max-w-[72%]">
             {["/images/liftoff-1.png", "/images/liftoff-2.png", "/images/liftoff-3.png"].map((src, i) => (
               <motion.div
                 key={src}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30, delay: i * 0.1 }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
                 className="overflow-hidden rounded-2xl"
               >
                 <img
@@ -746,13 +855,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-12" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="artist-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 Founder
@@ -821,13 +930,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-12" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="team-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 The Team
@@ -843,7 +952,7 @@ function LightHomePage() {
               <motion.div
                 key={member.name}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.05 }}
+                transition={{ ...fadeUp.transition, delay: i * 0.08 }}
               >
                 <CrewCard
                   name={member.name}
@@ -867,13 +976,13 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-12" {...fadeUp}>
-            <div className="overflow-hidden">
+            <div>
               <motion.h2
                 id="collaborators-heading"
-                initial={{ clipPath: "inset(100% 0 0 0)" }}
-                whileInView={{ clipPath: "inset(0% 0 0 0)" }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ type: "spring", stiffness: 80, damping: 30 }}
+                transition={{ type: "spring", stiffness: 100, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary]"
               >
                 Collaborators
@@ -916,12 +1025,12 @@ function LightHomePage() {
       >
         <motion.div
           className="max-w-5xl mx-auto text-center"
-          initial={{ opacity: 0, scale: 0.97 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ type: "spring", stiffness: 60, damping: 25 }}
+          transition={{ type: "spring", stiffness: 100, damping: 30 }}
         >
-          <div className="overflow-hidden mb-5">
+          <div className="mb-5">
             <motion.h2
               id="cta-heading"
               initial={{ clipPath: "inset(100% 0 0 0)" }}

@@ -106,6 +106,25 @@ export const ALL_V1_TOKEN_IDS = [
   ...VCEEZY_COLLAB_TOKENS.map((t) => t.id),
 ];
 
+// Look up collection info for any token ID
+export function getCollectionInfo(tokenId: string): { name: string; image: string; totalSupply: number } | null {
+  if (tokenId === VCEEZY_V2_TOKEN_ID) return { name: "VCEEZY V2", image: "", totalSupply: 500 };
+  if (tokenId === VCEEZY_V1_TOKEN_ID) {
+    return { name: "VCEEZY V1", image: "", totalSupply: 111 };
+  }
+  const classic = VCEEZY_V1_CLASSIC_TOKENS.find((t) => t.id === tokenId);
+  if (classic) return { name: `V1 Classic — ${classic.title}`, image: classic.image, totalSupply: classic.mint };
+  const ur = VCEEZY_V1_ULTRA_RARE_TOKENS.find((t) => t.id === tokenId);
+  if (ur) return { name: `V1 Ultra Rare — ${ur.title}`, image: ur.image, totalSupply: ur.mint };
+  const special = VCEEZY_V1_SPECIAL_TOKENS.find((t) => t.id === tokenId);
+  if (special) return { name: special.title, image: special.image, totalSupply: special.mint };
+  if (VCEEZY_VIP_GREEN_TOKENS.includes(tokenId)) return { name: "VIP Membership Green", image: "/images/v1/special/vip-green.png", totalSupply: 10 };
+  if (VCEEZY_VIP_SILVER_TOKENS.includes(tokenId)) return { name: "VIP Membership Silver", image: "/images/v1/special/vip-silver.png", totalSupply: 15 };
+  const collab = VCEEZY_COLLAB_TOKENS.find((t) => t.id === tokenId);
+  if (collab) return { name: collab.title, image: "", totalSupply: 9 };
+  return null;
+}
+
 export async function getHederaClient() {
   const { Client } = await import("@hashgraph/sdk");
   return Client.forMainnet();

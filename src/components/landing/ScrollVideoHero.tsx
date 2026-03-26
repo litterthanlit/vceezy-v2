@@ -20,7 +20,7 @@ export default function ScrollVideoHero() {
         <motion.div
           initial={{ opacity: 0, scale: 0.45 }}
           animate={{ opacity: 1, scale: 0.5 }}
-          transition={{ type: "spring", stiffness: 80, damping: 30, delay: 0.1 }}
+          transition={{ type: "spring", stiffness: 100, damping: 30, delay: 0.1 }}
           style={{ scale }}
           className="will-change-transform"
         >
@@ -35,6 +35,7 @@ export default function ScrollVideoHero() {
             style={{
               maxHeight: "80vh",
               width: "auto",
+              maxWidth: "calc(100vw - 2rem)",
               borderColor: "var(--color-border)",
             }}
           />

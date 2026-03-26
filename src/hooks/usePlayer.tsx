@@ -12,11 +12,69 @@ import {
 import { Howl } from "howler";
 import type { MusicNFT } from "@/lib/types";
 
-// ─── Silent audio fallback ────────────────────────────────────────────────────
-// A minimal 0.1-second silent WAV encoded as a data URI so Howler has something
-// to load even when the real audio files are absent.
-const SILENT_AUDIO =
-  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+// ─── Tone generator fallback ──────────────────────────────────────────────────
+// Generate a musical tone as a WAV data URI when real audio files are absent.
+// Each track gets a unique note based on its index in the playlist.
+
+const NOTES = [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25]; // C4-C5
+
+function generateToneWav(frequency: number, durationSec: number = 30, sampleRate: number = 44100): string {
+  const numSamples = Math.floor(sampleRate * durationSec);
+  const dataSize = numSamples * 2; // 16-bit = 2 bytes per sample
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  // WAV header
+  const writeStr = (offset: number, str: string) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, 1, true); // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, dataSize, true);
+
+  // Generate sine wave with fade in/out
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let amp = Math.sin(2 * Math.PI * frequency * t) * 0.3;
+    // Fade in first 0.05s, fade out last 0.05s
+    const fadeIn = Math.min(1, (i / sampleRate) / 0.05);
+    const fadeOut = Math.min(1, ((numSamples - i) / sampleRate) / 0.05);
+    amp *= fadeIn * fadeOut;
+    view.setInt16(44 + i * 2, Math.floor(amp * 32767), true);
+  }
+
+  // Convert to base64 data URI
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return "data:audio/wav;base64," + btoa(binary);
+}
+
+const toneCache = new Map<number, string>();
+
+function resolveAudioUrl(track: MusicNFT, playlist: MusicNFT[]): string {
+  // If it's a real URL (not /audio/ placeholder), use it
+  if (track.audioUrl && !track.audioUrl.startsWith("/audio/")) {
+    return track.audioUrl;
+  }
+  // Generate a tone for this track
+  const idx = playlist.findIndex((t) => t.id === track.id);
+  const noteIdx = (idx >= 0 ? idx : 0) % NOTES.length;
+  if (!toneCache.has(noteIdx)) {
+    toneCache.set(noteIdx, generateToneWav(NOTES[noteIdx], Math.min(track.duration, 30)));
+  }
+  return toneCache.get(noteIdx)!;
+}
 
 // ─── State / context types ────────────────────────────────────────────────────
 
@@ -119,8 +177,9 @@ export function PlayerProvider({ children }: PlayerProviderProps) {
       setCurrentTime(0);
       setDuration(track.duration); // optimistic; corrected on load
 
+      const audioSrc = resolveAudioUrl(track, playlistRef.current);
       const h = new Howl({
-        src: [track.audioUrl, SILENT_AUDIO],
+        src: [audioSrc],
         html5: true,
         volume: isMutedRef.current ? 0 : volumeRef.current,
         onload() {

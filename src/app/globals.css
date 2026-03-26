@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ============================================================
    VCEEZY V2 — DUAL THEME DESIGN SYSTEM
    Light: Clean, modern, Geist typography, rounded, shadows
@@ -96,8 +98,7 @@
    DARK MODE — TERMINAL AESTHETIC
    ============================================================ */
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root.dark {
     --color-bg:             #0c0c0f;
     --color-surface:        #111116;
     --color-accent:         #85FF89;
@@ -131,7 +132,6 @@
     /* Brand accent */
     --color-accent-brand:      #85FF89;
     --color-accent-brand-soft: rgba(133, 255, 137, 0.06);
-  }
 }
 
 /* ============================================================
@@ -167,7 +167,7 @@ p {
 
 html {
   scroll-behavior: smooth;
-  color-scheme: light dark;
+  color-scheme: light;
   height: 100%;
 }
 
@@ -183,8 +183,7 @@ body {
    SUBTLE DOT GRID — LIGHT MODE ONLY (Vercel-style)
    ============================================================ */
 
-@media (prefers-color-scheme: light) {
-  body::before {
+:root:not(.dark) body::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -194,7 +193,6 @@ body {
       linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
       linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
     background-size: 80px 80px;
-  }
 }
 
 /* ============================================================
@@ -228,8 +226,7 @@ body {
    CRT SCAN LINES — DARK MODE ONLY
    ============================================================ */
 
-@media (prefers-color-scheme: dark) {
-  body::before {
+.dark body::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -242,9 +239,9 @@ body {
       rgba(133, 255, 137, 0.006) 3px,
       rgba(133, 255, 137, 0.006) 6px
     );
-  }
+}
 
-  body::after {
+.dark body::after {
     content: "";
     position: fixed;
     inset: 0;
@@ -255,5 +252,4 @@ body {
       transparent 65%,
       rgba(0, 0, 0, 0.4) 100%
     );
-  }
 }
