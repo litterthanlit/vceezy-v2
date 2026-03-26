@@ -48,11 +48,26 @@ export default function DarkTerminal() {
 
   const showDirectory = activeSection === null && loadingMsg === null;
 
+  const handleBack = useCallback(() => {
+    setActiveSection(null);
+    setLoadingMsg(null);
+  }, []);
+
+  const backButton = (
+    <button
+      type="button"
+      onClick={handleBack}
+      className="font-mono text-sm text-text-muted hover:text-accent transition-colors cursor-pointer mb-6"
+    >
+      ← npm run
+    </button>
+  );
+
   return (
     <>
       <DataGutter />
 
-      <div className={`max-w-3xl mx-auto px-6 sm:px-8 ${activeSection ? "pt-28 pb-16" : "min-h-dvh flex flex-col justify-center pt-24"}`}>
+      <div className="max-w-3xl mx-auto px-6 sm:px-8 min-h-dvh flex flex-col justify-center pt-24">
         {/* Boot sequence */}
         {phase === "boot" && (
           <TerminalBoot onComplete={handleBootComplete} />
@@ -78,6 +93,7 @@ export default function DarkTerminal() {
         <AnimatePresence mode="wait">
           {activeSection === "transmissions" && (
             <motion.div key="transmissions" {...sectionAnim}>
+              {backButton}
               <TransmissionSection id="001" codename="genesis" date="2021.11.12" title="THE FIRST TRANSMISSION" year="2021 — V1 COLLECTION">
                 <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
                   Founded in 2021 as the first music NFT community on Hedera. VCEEZY pioneered new ways for artists to connect directly with fans. Released November 12, 2021, V1 was one of the first NFT collections minted on Hedera. 10 &quot;Classic&quot; designs with 10 editions each. 10 animated &quot;Ultra Rare&quot; 1/1s. &quot;The One,&quot; the ultimate fusion of every design. Sold out instantly. 25 numbered &quot;VIP Membership&quot; CDs in silver and green granted exclusive access. The &quot;YGMI&quot; airdrop followed, with only 15 ever minted.
@@ -129,6 +145,7 @@ export default function DarkTerminal() {
 
           {activeSection === "operator" && (
             <motion.div key="operator" {...sectionAnim}>
+              {backButton}
               <TransmissionSection id="006" codename="vcente!" date="CLASSIFIED" title="VCENTE!" year="FOUNDER // ARTIST // PRODUCER" dotColor="error">
                 <div className="border border-border-active p-5 mb-4 rounded-none">
                   <div className="space-y-1">
@@ -155,6 +172,7 @@ export default function DarkTerminal() {
 
           {activeSection === "crew" && (
             <motion.div key="crew" {...sectionAnim}>
+              {backButton}
               <TransmissionSection id="007" codename="crew" date="6 ACTIVE" title="CREW" year="THE TEAM">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <CrewCard name="BATTY HATTIE" role="V1 Artist" bio="OG day one. Peak British energy. Makes unhinged GIFs and talks spotted dick like it's a personality trait." />
@@ -170,6 +188,7 @@ export default function DarkTerminal() {
 
           {activeSection === "lost-tapes" && (
             <motion.div key="lost-tapes" {...sectionAnim}>
+              {backButton}
               <TransmissionSection id="005" codename="lost_tapes" date="2025" title="LOST TAPES" year="2025 — DYNAMIC MUSIC">
                 <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
                   Music has been static for centuries. LOST TAPES changes that. Fans and collectors step inside the creative process, collaborating with Vcente! and select artists to unlock tracks that evolve in real time. Songs exist as stems waiting to be discovered. Collect, combine, and complete them to bring the full song to life.
@@ -185,6 +204,7 @@ export default function DarkTerminal() {
 
           {activeSection === "collaborators" && (
             <motion.div key="collaborators" {...sectionAnim}>
+              {backButton}
               <TransmissionSection id="008" codename="signal_partners" date="" title="COLLABORATORS" year="SIGNAL PARTNERS">
                 <div className="space-y-1">
                   {[
