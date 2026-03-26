@@ -102,6 +102,8 @@ export function WalletProvider({ children }: WalletProviderProps) {
       } catch {
         setBalance(null);
       }
+    } catch (err) {
+      console.error("[wallet] Connection failed:", err);
     } finally {
       setIsConnecting(false);
     }

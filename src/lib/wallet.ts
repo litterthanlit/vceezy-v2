@@ -47,7 +47,7 @@ export async function initWallet(): Promise<void> {
     );
   }
 
-  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, false);
+  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, true);
 
   _hc.pairingEvent.on((sessionData: { accountIds: string[]; network: string }) => {
     const id = sessionData.accountIds[0] ?? null;
@@ -90,6 +90,15 @@ export async function connectWallet(): Promise<WalletConnectionResult> {
     return { accountId: _accountId, network: "mainnet" };
   }
 
+  // Check if already paired after init (e.g. HashPack extension or iframe auto-paired)
+  const existingIds: string[] =
+    _hc.connectedAccountIds?.map((a: { toString: () => string }) => a.toString()) ?? [];
+  if (existingIds.length > 0) {
+    _accountId = existingIds[0];
+    _isConnected = true;
+    return { accountId: existingIds[0], network: "mainnet" };
+  }
+
   return new Promise<WalletConnectionResult>((resolve, reject) => {
     const timeout = setTimeout(
       () => reject(new Error("Wallet connection timed out")),
@@ -103,7 +112,17 @@ export async function connectWallet(): Promise<WalletConnectionResult> {
       resolve(result);
     };
 
-    void _hc.openPairingModal("dark");
+    // On mobile, try deep-linking to HashPack if the modal won't work
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const isInIframe = window !== window.parent;
+
+    if (isMobile && !isInIframe) {
+      // Open pairing modal — WalletConnect handles mobile deep-linking
+      void _hc.openPairingModal("dark");
+    } else {
+      // Desktop or inside HashPack iframe
+      void _hc.openPairingModal("dark");
+    }
   });
 }
 
