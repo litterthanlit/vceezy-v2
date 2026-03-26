@@ -472,9 +472,6 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
-              2021 Collection
-            </span>
             <div className="overflow-hidden">
               <motion.h2
                 id="v1-heading"
@@ -556,9 +553,6 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
-              2022 Collection
-            </span>
             <div className="overflow-hidden">
               <motion.h2
                 id="v2-heading"
@@ -638,9 +632,6 @@ function LightHomePage() {
       >
         <div className="max-w-5xl mx-auto">
           <motion.div className="mb-14" {...fadeUp}>
-            <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
-              2025 Collection
-            </span>
             <div className="overflow-hidden">
               <motion.h2
                 id="lost-tapes-heading"
@@ -722,6 +713,26 @@ function LightHomePage() {
               community even further with hints of LOST TAPES coming to life.
             </p>
           </motion.div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-[72%]">
+            {["/images/liftoff-1.png", "/images/liftoff-2.png", "/images/liftoff-3.png"].map((src, i) => (
+              <motion.div
+                key={src}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30, delay: i * 0.1 }}
+                className="overflow-hidden rounded-2xl"
+              >
+                <img
+                  src={src}
+                  alt={`The Liftoff event photo ${i + 1}`}
+                  className="w-full h-auto"
+                  loading="lazy"
+                />
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
