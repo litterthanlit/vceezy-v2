@@ -29,7 +29,7 @@ export default function StatChip({ value, label }: StatChipProps) {
       <span
         className={[
           "text-sm text-text-secondary",
-          "dark:text-[9px] dark:text-text-muted dark:uppercase dark:tracking-[1px]",
+          "dark:text-sm dark:text-text-muted dark:uppercase dark:tracking-[1px]",
         ].join(" ")}
       >
         {label}

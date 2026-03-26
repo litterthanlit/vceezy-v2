@@ -55,13 +55,13 @@ export default function NFTGrid({ nfts, ownedSerials }: NFTGridProps) {
             setVisibleCount(PAGE_SIZE);
           }}
           placeholder="Search by name or trait…"
-          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-secondary text-xs dark:text-[10px] px-3 py-1.5 rounded-full dark:rounded-none font-body flex-1 min-w-[180px] placeholder:text-text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-secondary text-xs dark:text-sm px-3 py-1.5 rounded-full dark:rounded-none font-body flex-1 min-w-[180px] placeholder:text-text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         />
 
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOption)}
-          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-muted text-xs dark:text-[9px] px-3 py-1.5 rounded-full dark:rounded-none font-body ml-auto cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-muted text-xs dark:text-sm px-3 py-1.5 rounded-full dark:rounded-none font-body ml-auto cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
           <option value="serial-asc">Serial: Low → High</option>
           <option value="serial-desc">Serial: High → Low</option>
@@ -87,14 +87,14 @@ export default function NFTGrid({ nfts, ownedSerials }: NFTGridProps) {
       {visibleCount < filtered.length && (
         <button
           onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-          className="mt-8 mx-auto block text-xs dark:text-[9px] uppercase tracking-[2px] text-text-muted hover:text-text-secondary border border-border px-5 py-2 rounded-full dark:rounded-none transition-colors cursor-pointer"
+          className="mt-8 mx-auto block text-xs dark:text-sm uppercase tracking-[2px] text-text-muted hover:text-text-secondary border border-border px-5 py-2 rounded-full dark:rounded-none transition-colors cursor-pointer"
         >
           Show more ({filtered.length - visibleCount} remaining)
         </button>
       )}
 
       {filtered.length === 0 && (
-        <p className="text-text-muted text-sm dark:text-[10px] font-body mt-8">
+        <p className="text-text-muted text-sm dark:text-sm font-body mt-8">
           No NFTs match your search.
         </p>
       )}

@@ -31,7 +31,7 @@ export default function StemFlow() {
             <span
               className={cn(
                 "text-sm font-medium text-text-muted tabular-nums min-w-[20px]",
-                "dark:text-[9px] dark:font-normal dark:min-w-[16px]"
+                "dark:text-sm dark:font-normal dark:min-w-[16px]"
               )}
             >
               {step.num}
@@ -39,7 +39,7 @@ export default function StemFlow() {
             <span
               className={cn(
                 "text-sm text-text-secondary flex-1",
-                "dark:text-[10px]"
+                "dark:text-sm"
               )}
             >
               {step.name}
@@ -47,7 +47,7 @@ export default function StemFlow() {
             <span
               className={cn(
                 "text-[13px] text-text-muted",
-                "dark:text-[9px] dark:uppercase dark:tracking-[1px]"
+                "dark:text-sm dark:uppercase dark:tracking-[1px]"
               )}
             >
               {step.label}

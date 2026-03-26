@@ -22,14 +22,14 @@ export default function NFTDetailPage() {
       <div className="pt-20 dark:pt-16 pb-16 px-6 sm:px-8 max-w-6xl mx-auto">
         <Link
           href="/collection"
-          className="text-sm dark:text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
+          className="text-sm dark:text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
         >
           ← Back to Collection
         </Link>
         <h1 className="font-heading text-3xl font-medium dark:font-normal text-text-primary dark:text-error tracking-tight dark:tracking-[3px] mt-8">
           NFT NOT FOUND
         </h1>
-        <p className="text-text-muted text-sm dark:text-[10px] mt-2">
+        <p className="text-text-muted text-sm dark:text-sm mt-2">
           The requested NFT does not exist in the archive.
         </p>
       </div>
@@ -47,7 +47,7 @@ export default function NFTDetailPage() {
       {/* Back link */}
       <Link
         href="/collection"
-        className="text-sm dark:text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
+        className="text-sm dark:text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
       >
         ← Back to Collection
       </Link>
@@ -71,7 +71,7 @@ export default function NFTDetailPage() {
             {nft.name}
           </h1>
           <p className="text-text-secondary text-sm mt-1">Vceezy V2</p>
-          <p className="text-text-muted text-sm dark:text-[10px] leading-relaxed mt-4 mb-6">
+          <p className="text-text-muted text-sm dark:text-sm leading-relaxed mt-4 mb-6">
             {nft.description}
           </p>
 
@@ -84,9 +84,9 @@ export default function NFTDetailPage() {
             ].map(({ key, value }) => (
               <div
                 key={key}
-                className="flex justify-between py-2 dark:py-1.5 text-sm dark:text-[10px]"
+                className="flex justify-between py-2 dark:py-1.5 text-sm dark:text-sm"
               >
-                <span className="text-text-muted uppercase text-xs dark:text-[9px]">
+                <span className="text-text-muted uppercase text-xs dark:text-sm">
                   {key}
                 </span>
                 <span className="text-text-secondary font-mono text-xs">
@@ -102,7 +102,7 @@ export default function NFTDetailPage() {
               href={nft.modelUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block mt-4 font-body text-[13px] dark:text-[9px] uppercase tracking-[1px] dark:tracking-[2px] px-5 py-2.5 rounded-[--radius-button] bg-accent text-white hover:bg-accent/90 dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/60 dark:hover:text-accent transition-all duration-150"
+              className="inline-block mt-4 font-body text-[13px] dark:text-sm uppercase tracking-[1px] dark:tracking-[2px] px-5 py-2.5 rounded-[--radius-button] bg-accent text-white hover:bg-accent/90 dark:bg-transparent dark:border dark:border-accent/40 dark:text-accent dark:hover:border-accent dark:hover:text-accent transition-colors"
             >
               View 3D Model →
             </a>

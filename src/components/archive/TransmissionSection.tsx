@@ -50,12 +50,12 @@ export default function TransmissionSection({
         </span>
 
         {/* Dark mode: full terminal string */}
-        <span className="hidden dark:inline text-[9px] tracking-[2px] text-text-muted uppercase font-body">
+        <span className="hidden dark:inline text-sm tracking-[2px] text-text-muted uppercase font-body">
           › transmission_{id} // {codename}
         </span>
 
         {/* Date — subtle in light, barely-there in dark */}
-        <span className="ml-auto text-xs tabular-nums text-text-muted/50 dark:text-[9px] dark:text-accent/10">
+        <span className="ml-auto text-xs tabular-nums text-text-muted/50 dark:text-sm dark:text-text-muted">
           {date}
         </span>
       </div>
@@ -66,7 +66,7 @@ export default function TransmissionSection({
       </h2>
 
       {/* Subtitle — light: hidden (year shown in header) / dark: shown below title */}
-      <p className="hidden dark:block text-[10px] text-text-muted tracking-[2px] uppercase mb-3">
+      <p className="hidden dark:block text-sm text-text-muted tracking-[2px] uppercase mb-3">
         {year}
       </p>
 

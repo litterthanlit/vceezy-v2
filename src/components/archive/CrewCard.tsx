@@ -14,42 +14,43 @@ export default function CrewCard({ name, role, bio, image }: CrewCardProps) {
         // Light: matches "What is VCEEZY" cards — white, rounded-3xl, subtle border
         "rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-8 h-full flex flex-col",
         "transition-shadow duration-300 hover:shadow-[--shadow-hover]",
-        // Dark: terminal panel — sharp, bordered, no shadow
-        "dark:rounded-none dark:border dark:border-border dark:shadow-none dark:p-3.5",
+        // Dark: classified dossier — accent line at top, clean terminal feel
+        "dark:rounded-none dark:bg-transparent dark:border-border dark:border-t-accent/30 dark:shadow-none dark:p-5",
         "dark:transition-none"
       )}
     >
-      {/* Avatar */}
+      {/* Avatar — visible in light mode only, hidden in dark (terminal dossiers don't have photos) */}
       {image && (
-        <div className="w-20 h-20 rounded-2xl dark:rounded-none overflow-hidden mb-4 shrink-0">
+        <div className="w-20 h-20 rounded-2xl overflow-hidden mb-4 shrink-0 dark:hidden">
           <img src={image} alt={name} className="w-full h-full object-cover" />
         </div>
       )}
+
       {/* Name */}
-      <div
-        className={cn(
-          "text-base font-semibold text-text-primary mb-0.5 font-body",
-          "dark:text-[11px] dark:font-normal dark:text-accent"
-        )}
-      >
-        {name}
+      <div className={cn(
+        "text-base font-semibold text-text-primary mb-0.5 font-body",
+        "dark:text-sm dark:font-normal dark:font-mono dark:mb-1"
+      )}>
+        <span className="hidden dark:inline text-text-muted text-xs tracking-wide uppercase mr-1.5">
+          Operative:
+        </span>
+        <span className="dark:text-accent">{name}</span>
       </div>
+
       {/* Role */}
-      <div
-        className={cn(
-          "text-sm text-text-muted mb-3 font-body",
-          "dark:text-[9px] dark:uppercase dark:tracking-[1px] dark:mb-2"
-        )}
-      >
+      <div className={cn(
+        "text-sm text-text-muted mb-3 font-body",
+        "dark:font-mono dark:text-text-secondary dark:text-xs dark:tracking-wide dark:uppercase dark:mb-3"
+      )}>
+        <span className="hidden dark:inline">Role: </span>
         {role}
       </div>
+
       {/* Bio */}
-      <div
-        className={cn(
-          "text-sm text-text-secondary leading-relaxed font-body",
-          "dark:text-[10px] dark:opacity-70"
-        )}
-      >
+      <div className={cn(
+        "text-sm text-text-secondary leading-relaxed font-body",
+        "dark:text-sm dark:text-text-secondary dark:leading-relaxed dark:font-mono"
+      )}>
         {bio}
       </div>
     </div>

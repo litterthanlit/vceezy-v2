@@ -1070,16 +1070,23 @@ function DarkHomePage() {
     <div className="hidden dark:block">
       <DataGutter />
 
-      <div className="max-w-[800px] mx-auto px-4 sm:px-6 pt-16 pb-16 lg:ml-[72px] lg:mr-auto">
+      <div className="max-w-3xl mx-auto px-6 sm:px-8 pt-20 pb-16">
 
         {/* Page header */}
         <div className="text-center mb-12">
-          <h1 className="font-heading text-4xl text-accent tracking-[6px] mb-2 text-balance">
+          <h1 className="font-display text-[clamp(20px,5vw,36px)] text-accent tracking-[6px] mb-3 text-balance">
             ARCHIVE
           </h1>
-          <p className="text-[10px] text-text-muted tracking-[3px] uppercase">
-            transmission log // vceezy data stream
+          <p className="text-sm text-text-muted tracking-[3px] uppercase">
+            › transmission log // vceezy data stream
           </p>
+        </div>
+
+        {/* System status */}
+        <div className="flex items-center justify-between text-sm text-text-muted border border-border px-4 py-2.5 mb-10">
+          <span>› system online</span>
+          <span className="tabular-nums">transmission_count: 8</span>
+          <span className="tabular-nums">network: hedera_mainnet</span>
         </div>
 
         {/* TRANSMISSION_001 — GENESIS */}
@@ -1090,7 +1097,7 @@ function DarkHomePage() {
           title="THE FIRST TRANSMISSION"
           year="2021 — V1 COLLECTION"
         >
-          <p className="text-[11px] text-text-secondary leading-relaxed mb-4 text-pretty">
+          <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
             Founded in 2021 as the first music NFT community on Hedera. VCEEZY
             pioneered new ways for artists to connect directly with fans.
             Released November 12, 2021, V1 was one of the first NFT collections
@@ -1118,7 +1125,7 @@ function DarkHomePage() {
           title="EXPANSION OF THE UNIVERSE"
           year="2022 — V2 COLLECTION"
         >
-          <p className="text-[11px] text-text-secondary leading-relaxed mb-4 text-pretty">
+          <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
             The first 500 of a 1,000-piece collection. Each 3D handcrafted NFT
             combined clean design with bold storytelling, expanding the VCEEZY
             universe. Even through an unexpected Hedera network outage, V2 sold
@@ -1141,7 +1148,7 @@ function DarkHomePage() {
           title="THE LIFTOFF"
           year="2023 — LIVE FREQUENCIES"
         >
-          <p className="text-[11px] text-text-secondary leading-relaxed mb-4 text-pretty">
+          <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
             The first ever token-gated concert series on Hedera. Hosted in
             person by Vcente! in collaboration with HGraph Punks. Featured
             Grammy-nominated Nikki Flores and Heartbreak Alumni. Exclusive
@@ -1163,7 +1170,7 @@ function DarkHomePage() {
           title="HIP-920"
           year="2024 — SETTING THE STANDARD"
         >
-          <p className="text-[11px] text-text-secondary leading-relaxed text-pretty">
+          <p className="text-sm text-text-secondary leading-relaxed text-pretty">
             Co-authored HIP-920, the first music NFT metadata standard on
             Hedera. Established the framework for transparent royalties,
             credits, and creative ownership across the network. Hosted private
@@ -1183,7 +1190,7 @@ function DarkHomePage() {
           title="LOST TAPES"
           year="2025 — DYNAMIC MUSIC"
         >
-          <p className="text-[11px] text-text-secondary leading-relaxed mb-4 text-pretty">
+          <p className="text-sm text-text-secondary leading-relaxed mb-4 text-pretty">
             Music has been static for centuries. LOST TAPES changes that. Fans
             and collectors step inside the creative process, collaborating with
             Vcente! and select artists to unlock tracks that evolve in real
@@ -1220,15 +1227,15 @@ function DarkHomePage() {
                   "Challenge the status quo. Design the music of tomorrow.",
                 ],
               ].map(([key, val]) => (
-                <div key={key} className="flex gap-3 text-[10px]">
-                  <span className="text-text-muted uppercase tracking-[1px] text-[9px] min-w-[80px] shrink-0 font-medium">
+                <div key={key} className="flex gap-3 text-sm">
+                  <span className="text-text-muted uppercase tracking-[1px] text-sm min-w-[80px] shrink-0 font-medium">
                     {key}
                   </span>
                   <span className="text-text-secondary">{val}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-text-secondary leading-relaxed mt-4 pt-4 border-t border-border text-pretty">
+            <p className="text-sm text-text-secondary leading-relaxed mt-4 pt-4 border-t border-border text-pretty">
               After years inside the traditional system, he saw where music
               stopped evolving — where creativity became formula and connection
               faded. In 2021, he founded VCEEZY, a living music universe born
@@ -1300,7 +1307,7 @@ function DarkHomePage() {
               ["Turtle Moon", "Launch collaborator"],
               ["HGraph Punks", "The Liftoff & VCEEZY Punks"],
             ].map(([name, role]) => (
-              <div key={name} className="flex gap-3 text-[10px]">
+              <div key={name} className="flex gap-3 text-sm">
                 <span className="text-text-secondary font-normal">{name}</span>
                 <span className="text-text-muted">— {role}</span>
               </div>
@@ -1310,16 +1317,16 @@ function DarkHomePage() {
 
         {/* FOOTER CTA */}
         <div className="text-center pt-16 pb-8 border-t border-border mt-12">
-          <h2 className="font-display text-base text-accent tracking-[4px] mb-3">
+          <h2 className="font-display text-lg text-accent tracking-[6px] mb-3">
             ENTER THE UNIVERSE
           </h2>
-          <p className="text-[10px] text-text-muted tracking-[2px] mb-6">
+          <p className="text-sm text-text-muted tracking-[2px] mb-6">
             experience the future of music. join the sonic journey.
           </p>
           <TerminalButton href="/player" variant="accent">
             TAP IN →
           </TerminalButton>
-          <p className="text-[10px] text-accent/[0.12] italic mt-8 tracking-[1px]">
+          <p className="text-sm text-text-muted italic mt-8 tracking-[1px]">
             the next transmission is loading. only those tuned in will hear it
             first.
           </p>

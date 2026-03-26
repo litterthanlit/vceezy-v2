@@ -22,8 +22,8 @@ function Row({
   className?: string;
 }) {
   return (
-    <div className={cn("flex justify-between py-1 text-[12px] dark:text-[10px]", className)}>
-      <span className="text-text-muted text-[11px] dark:text-[9px] dark:uppercase">{label}</span>
+    <div className={cn("flex justify-between py-1 text-[12px] dark:text-sm", className)}>
+      <span className="text-text-muted text-[11px] dark:text-sm dark:uppercase">{label}</span>
       <span className="text-text-secondary tabular-nums">{children}</span>
     </div>
   );
@@ -35,7 +35,7 @@ export default function MetadataPanel() {
   if (!currentTrack) {
     return (
       <div className="p-4">
-        <span className="text-text-muted text-xs dark:text-[9px] dark:tracking-[2px] dark:uppercase">
+        <span className="text-text-muted text-xs dark:text-sm dark:tracking-[2px] dark:uppercase">
           <span className="dark:hidden">No track selected</span>
           <span className="hidden dark:inline">no track selected</span>
         </span>
@@ -52,8 +52,8 @@ export default function MetadataPanel() {
         <Row label="Token">{nft.tokenId}</Row>
         <Row label="Serial">#{nft.serialNumber}</Row>
         <Row label="Edition">{nft.edition}</Row>
-        <div className="flex justify-between py-1 text-[12px] dark:text-[10px]">
-          <span className="text-text-muted text-[11px] dark:text-[9px] dark:uppercase">Rarity</span>
+        <div className="flex justify-between py-1 text-[12px] dark:text-sm">
+          <span className="text-text-muted text-[11px] dark:text-sm dark:uppercase">Rarity</span>
           <TerminalBadge variant={nft.rarity}>{nft.rarity}</TerminalBadge>
         </div>
       </TerminalPanel>

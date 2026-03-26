@@ -58,14 +58,14 @@ export default function PlayerBar() {
             />
           </div>
         </div>
-        <div className="flex items-center px-5 h-13 gap-4 max-w-7xl mx-auto dark:mx-0">
+        <div className="flex items-center px-5 h-13 gap-4 max-w-7xl mx-auto dark:mx-auto">
           {/* Status */}
           <StatusText cursor>
             {isPlaying ? "▶ playing" : "▮▮ paused"}
           </StatusText>
 
           {/* Track name */}
-          <span className="text-sm dark:text-[10px] text-text-secondary truncate">
+          <span className="text-sm dark:text-sm text-text-secondary truncate">
             {currentTrack.title}
           </span>
 

@@ -36,17 +36,17 @@ export default function GenericNFTDetailPage() {
 
   if (!collectionInfo) {
     return (
-      <div className="pt-20 pb-16 px-6 sm:px-8 max-w-6xl mx-auto">
+      <div className="pt-20 dark:pt-16 pb-16 px-6 sm:px-8 max-w-6xl mx-auto">
         <Link
           href="/collection"
-          className="text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary mb-8 inline-block"
+          className="text-sm dark:text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
         >
           ← Back to Collection
         </Link>
-        <h1 className="font-heading text-3xl font-medium text-text-primary tracking-tight mt-8">
-          NFT Not Found
+        <h1 className="font-heading text-3xl font-medium dark:font-normal text-text-primary dark:text-error tracking-tight dark:tracking-[3px] mt-8">
+          NFT NOT FOUND
         </h1>
-        <p className="text-text-muted text-sm mt-2">
+        <p className="text-text-muted text-sm dark:text-sm mt-2">
           Token {tokenId} serial #{serial} is not recognized.
         </p>
       </div>
@@ -54,11 +54,11 @@ export default function GenericNFTDetailPage() {
   }
 
   return (
-    <div className="pt-20 pb-16 px-6 sm:px-8 max-w-6xl mx-auto">
+    <div className="pt-20 dark:pt-16 pb-16 px-6 sm:px-8 max-w-6xl mx-auto">
       <motion.div {...fadeUp}>
         <Link
           href="/collection"
-          className="text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary mb-8 inline-block"
+          className="text-sm dark:text-sm text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
         >
           ← Back to Collection
         </Link>
@@ -72,7 +72,7 @@ export default function GenericNFTDetailPage() {
               {image ? (
                 <img src={image} alt={name} className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-text-muted text-sm">
+                <div className="w-full h-full flex items-center justify-center text-text-muted text-sm dark:text-sm dark:uppercase dark:tracking-[2px]">
                   No image available
                 </div>
               )}
@@ -82,10 +82,10 @@ export default function GenericNFTDetailPage() {
 
         {/* Right: data */}
         <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }}>
-          <h1 className="font-heading text-3xl sm:text-4xl font-medium text-text-primary tracking-tight">
+          <h1 className="font-heading text-3xl sm:text-4xl dark:text-4xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">
             {name}
           </h1>
-          <p className="text-text-secondary text-sm mt-1">{collectionInfo.name}</p>
+          <p className="text-text-secondary text-sm dark:text-sm dark:uppercase dark:tracking-[2px] mt-1">{collectionInfo.name}</p>
 
           <TerminalPanel header="nft data" className="rounded-2xl dark:rounded-none mt-6">
             {[
@@ -93,8 +93,8 @@ export default function GenericNFTDetailPage() {
               { key: "Serial", value: `#${serial} of ${totalSupply}` },
               { key: "Collection", value: collectionInfo.name },
             ].map(({ key, value }) => (
-              <div key={key} className="flex justify-between py-2 text-sm">
-                <span className="text-text-muted uppercase text-xs">{key}</span>
+              <div key={key} className="flex justify-between py-2 dark:py-1.5 text-sm dark:text-sm">
+                <span className="text-text-muted uppercase text-xs dark:text-sm">{key}</span>
                 <span className="text-text-secondary font-mono text-xs">{value}</span>
               </div>
             ))}
@@ -105,7 +105,7 @@ export default function GenericNFTDetailPage() {
               href={hashscanUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block font-body text-[13px] uppercase tracking-[1px] px-5 py-2.5 rounded-full bg-accent text-white hover:bg-accent/90 transition-all duration-150"
+              className="inline-block font-body text-[13px] dark:text-sm uppercase tracking-[1px] dark:tracking-[2px] px-5 py-2.5 rounded-full dark:rounded-none bg-accent text-white hover:bg-accent/90 dark:bg-transparent dark:border dark:border-accent/40 dark:text-accent dark:hover:border-accent dark:hover:text-accent transition-colors"
             >
               View on HashScan →
             </a>

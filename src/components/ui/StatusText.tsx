@@ -14,7 +14,7 @@ export function StatusText({
   return (
     <span
       className={cn(
-        "text-text-muted text-[11px] dark:text-[9px] tracking-[1px] dark:tracking-[2px] uppercase",
+        "text-text-muted text-[11px] tracking-[1px] dark:tracking-[2px] uppercase",
         className
       )}
     >

@@ -21,7 +21,7 @@ export function TerminalButton({
   ...props
 }: TerminalButtonProps) {
   const baseStyles = cn(
-    "font-body text-[13px] dark:text-[9px] uppercase tracking-[1px] dark:tracking-[2px] transition-all duration-150 inline-flex items-center justify-center",
+    "font-body text-[13px] dark:text-sm uppercase tracking-[1px] dark:tracking-[2px] transition-colors inline-flex items-center justify-center",
     "rounded-[--radius-button]",
     "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
     // Light mode: physical press effect
@@ -38,7 +38,7 @@ export function TerminalButton({
     ),
     accent: cn(
       "bg-accent text-white hover:bg-accent/90",
-      "dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/60 dark:hover:text-accent"
+      "dark:bg-transparent dark:border dark:border-accent/40 dark:text-accent dark:hover:border-accent dark:hover:text-accent"
     ),
   };
 

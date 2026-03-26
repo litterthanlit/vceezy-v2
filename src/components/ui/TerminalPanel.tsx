@@ -24,7 +24,7 @@ export function TerminalPanel({
       {header && (
         <div className="border-b border-border px-4 py-3">
           <span className="dark:inline hidden text-text-muted">› </span>
-          <span className="text-[11px] dark:text-[9px] uppercase tracking-[2px] dark:tracking-[3px] text-text-muted font-heading">
+          <span className="text-[11px] uppercase tracking-[2px] text-text-muted font-heading">
             {header}
           </span>
         </div>

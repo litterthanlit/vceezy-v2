@@ -43,8 +43,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
   // Light: text-sm, rounded, comfortable padding
   // Dark: tiny monospace, square, tight
   const baseButtonClass =
-    "text-sm dark:text-[9px] px-4 py-2 dark:px-3 dark:py-1.5 tracking-normal dark:uppercase dark:tracking-[2px] rounded-full dark:rounded-none font-body transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2" +
-    " hover:scale-[1.02] active:scale-[0.97] dark:hover:scale-100 dark:active:scale-100";
+    "text-sm dark:text-sm px-4 py-2 dark:px-3 dark:py-1.5 tracking-normal dark:uppercase dark:tracking-[2px] rounded-full dark:rounded-none font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2";
 
   if (isConnecting) {
     return (
@@ -80,7 +79,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
             // Light: subtle filled chip
             "bg-accent-soft text-text-secondary hover:bg-border font-medium",
             // Dark: terminal bracketed
-            "dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/50 dark:hover:text-accent/80 dark:font-normal",
+            "dark:bg-transparent dark:border dark:border-accent/40 dark:text-accent dark:hover:border-accent dark:hover:text-accent dark:font-normal",
             className
           )}
         >
@@ -102,14 +101,14 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
           >
             {/* Account ID + copy */}
             <div className="flex items-center justify-between mb-3 dark:mb-2">
-              <span className="text-xs dark:text-[10px] text-text-secondary font-body font-normal dark:font-normal">
+              <span className="text-xs dark:text-sm text-text-secondary font-body font-normal dark:font-normal">
                 {accountId}
               </span>
               <button
                 onClick={() => void navigator.clipboard.writeText(accountId)}
                 aria-label="Copy account ID"
                 className={cn(
-                  "ml-3 text-xs dark:text-[9px] font-body cursor-pointer",
+                  "ml-3 text-xs dark:text-sm font-body cursor-pointer",
                   "px-2 py-0.5 rounded-md dark:rounded-none dark:px-0 dark:py-0",
                   "bg-accent-soft hover:bg-border dark:bg-transparent",
                   "text-text-secondary hover:text-text-primary dark:text-text-muted dark:hover:text-text-secondary",
@@ -123,12 +122,12 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
             </div>
 
             {/* Balance */}
-            <div className="text-text-primary dark:text-accent font-medium dark:font-normal text-sm dark:text-[10px] font-body mb-1">
+            <div className="text-text-primary dark:text-accent font-medium dark:font-normal text-sm dark:text-sm font-body mb-1">
               ℏ {balance?.toLocaleString() || "0"}
             </div>
 
             {/* Network */}
-            <div className="text-text-muted text-xs dark:text-[9px] font-body mb-4 dark:mb-3">
+            <div className="text-text-muted text-xs dark:text-sm font-body mb-4 dark:mb-3">
               {network}
             </div>
 
@@ -143,7 +142,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
               }}
               className={cn(
                 "font-body cursor-pointer transition-colors duration-100",
-                "text-xs dark:text-[9px]",
+                "text-xs dark:text-sm",
                 // Light: subtle error text, underline on hover
                 "text-error hover:text-error/80 hover:underline",
                 // Dark: same

@@ -360,11 +360,11 @@ export default function CollectionClient() {
           </h2>
 
           {isLoading ? (
-            <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase">
+            <p className="text-text-muted text-sm tracking-normal dark:tracking-[2px] dark:uppercase">
               Loading your collection...
             </p>
           ) : totalOwned === 0 ? (
-            <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase">
+            <p className="text-text-muted text-sm tracking-normal dark:tracking-[2px] dark:uppercase">
               No VCEEZYs found in this wallet
             </p>
           ) : (
@@ -433,10 +433,10 @@ export default function CollectionClient() {
             key={tab.key}
             type="button"
             onClick={() => setActiveFilter(tab.key)}
-            className={`px-4 py-1.5 text-xs font-medium tracking-wide rounded-full border transition-all duration-150 ${
+            className={`px-4 py-1.5 text-xs dark:text-sm font-medium dark:font-normal tracking-wide dark:uppercase dark:tracking-[2px] rounded-full dark:rounded-none border transition-all duration-150 ${
               activeFilter === tab.key
-                ? "bg-accent text-white border-accent dark:bg-accent/20 dark:text-accent dark:border-accent/40"
-                : "bg-transparent text-text-muted border-black/[0.08] dark:border-border hover:text-text-primary hover:border-border-active dark:hover:text-text-secondary"
+                ? "bg-accent text-white border-accent dark:bg-accent/10 dark:text-accent dark:border-accent/40"
+                : "bg-transparent text-text-muted border-black/[0.08] dark:border-border hover:text-text-primary hover:border-border-active dark:hover:text-text-secondary dark:hover:border-border-active"
             }`}
           >
             {tab.label}
@@ -447,7 +447,7 @@ export default function CollectionClient() {
       {/* Collection grid */}
       {activeFilter === "all" ? (
         <>
-          <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
+          <p className="text-text-muted text-sm dark:text-sm tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
             Browse the complete VCEEZY universe
           </p>
           <NFTGrid
@@ -457,7 +457,7 @@ export default function CollectionClient() {
         </>
       ) : activeFilter === "v2" ? (
         <>
-          <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
+          <p className="text-text-muted text-sm dark:text-sm tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
             500 uniquely designed 3D NFTs — Music + Fashion + Survival on Hedera
           </p>
           <NFTGrid

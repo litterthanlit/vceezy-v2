@@ -74,9 +74,9 @@ export default function NowPlaying() {
           initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ type: "spring", stiffness: 100, damping: 30 }}
-          className="w-[220px] h-[220px] border border-black/[0.04] bg-white rounded-3xl flex items-center justify-center mb-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+          className="w-[220px] h-[220px] border border-black/[0.04] dark:border-border bg-white dark:bg-accent/[0.03] rounded-3xl dark:rounded-none flex items-center justify-center mb-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-none"
         >
-          <span className="text-text-muted text-sm">{currentTrack.title}</span>
+          <span className="text-text-muted text-sm dark:text-sm dark:uppercase dark:tracking-[2px]">{currentTrack.title}</span>
         </motion.div>
       )}
 
@@ -84,18 +84,18 @@ export default function NowPlaying() {
       <Waveform isPlaying={isPlaying} className="my-4 h-10 w-60" />
 
       {/* Title */}
-      <h2 className="font-heading text-xl font-medium text-text-primary tracking-tight text-center">
+      <h2 className="font-heading text-xl dark:text-2xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px] text-center">
         {currentTrack.title}
       </h2>
 
       {/* Artist */}
-      <p className="text-sm text-text-muted mt-1 mb-8">
+      <p className="text-sm dark:text-sm dark:uppercase dark:tracking-[2px] text-text-muted mt-1 mb-8">
         {currentTrack.artist}
       </p>
 
       {/* Progress bar */}
       <div className="flex items-center gap-3 w-full max-w-xs">
-        <span className="tabular-nums text-xs font-mono text-text-muted w-8 text-right">
+        <span className="tabular-nums text-xs dark:text-sm font-mono text-text-muted w-8 text-right">
           {formatTime(currentTime)}
         </span>
         <div
@@ -107,18 +107,18 @@ export default function NowPlaying() {
           aria-valuemax={Math.round(duration)}
           tabIndex={0}
           onClick={handleSeek}
-          className="relative flex-1 h-1 bg-black/[0.06] rounded-full cursor-pointer group"
+          className="relative flex-1 h-1 dark:h-px bg-black/[0.06] dark:bg-accent/[0.15] rounded-full dark:rounded-none cursor-pointer group"
         >
           <div
-            className="absolute inset-y-0 left-0 bg-text-primary rounded-full"
+            className="absolute inset-y-0 left-0 bg-text-primary dark:bg-accent rounded-full dark:rounded-none"
             style={{ width: `${progress * 100}%` }}
           />
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-text-primary rounded-full -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-1/2 -translate-y-1/2 size-3 dark:size-2 bg-text-primary dark:bg-accent rounded-full dark:rounded-none -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity"
             style={{ left: `${progress * 100}%` }}
           />
         </div>
-        <span className="tabular-nums text-xs font-mono text-text-muted w-8">
+        <span className="tabular-nums text-xs dark:text-sm font-mono text-text-muted w-8">
           {formatTime(duration)}
         </span>
       </div>
@@ -130,7 +130,7 @@ export default function NowPlaying() {
           type="button"
           onClick={previous}
           aria-label="Previous track"
-          className="p-2 text-text-muted hover:text-text-primary transition-colors"
+          className="p-2 text-text-muted hover:text-text-primary dark:hover:text-accent transition-colors"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="M18 18l-8.5-6L18 6zm-10 0h-2V6h2z" />
@@ -142,7 +142,7 @@ export default function NowPlaying() {
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? "Pause" : "Play"}
-          className="flex items-center justify-center w-12 h-12 rounded-full bg-text-primary text-white hover:bg-text-primary/85 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 focus-visible:ring-offset-2"
+          className="flex items-center justify-center size-12 dark:size-10 rounded-full dark:rounded-none bg-text-primary text-white dark:bg-transparent dark:border dark:border-accent/40 dark:text-accent hover:bg-text-primary/85 dark:hover:border-accent/70 dark:hover:bg-accent/[0.06] active:scale-95 dark:active:scale-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 dark:focus-visible:ring-accent/30 focus-visible:ring-offset-2"
         >
           {isPlaying ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -161,7 +161,7 @@ export default function NowPlaying() {
           type="button"
           onClick={next}
           aria-label="Next track"
-          className="p-2 text-text-muted hover:text-text-primary transition-colors"
+          className="p-2 text-text-muted hover:text-text-primary dark:hover:text-accent transition-colors"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 6l8.5 6L6 18zm10 0h2v12h-2z" />

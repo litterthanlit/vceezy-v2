@@ -9,21 +9,21 @@
    Inspired by liftkit golden-ratio scaling (1.618)
    ============================================================ */
 
-@theme inline {
-  /* Color tokens (light defaults) */
-  --color-bg:              #FAFAF9;
+@theme {
+  /* Color tokens — light mode defaults (overridden by :root.dark) */
+  --color-bg:              #FCFCFC;
   --color-surface:         #FFFFFF;
-  --color-accent:          #18181B;
-  --color-accent-soft:     #F4F4F5;
-  --color-text-primary:    #18181B;
-  --color-text-secondary:  #52525B;
-  --color-text-muted:      #A1A1AA;
-  --color-border:          #E4E4E7;
-  --color-border-active:   #D4D4D8;
+  --color-accent:          #1A1A1A;
+  --color-accent-soft:     #F0F0ED;
+  --color-text-primary:    #1A1A1A;
+  --color-text-secondary:  #6B6B6B;
+  --color-text-muted:      #ABABAB;
+  --color-border:          rgba(0, 0, 0, 0.10);
+  --color-border-active:   rgba(0, 0, 0, 0.15);
   --color-error:           #E5484D;
   --color-success:         #2b6940;
 
-  /* Typography — switch via prefers-color-scheme */
+  /* Typography */
   --font-display: var(--font-geist-sans);
   --font-heading: var(--font-geist-sans);
   --font-body:    var(--font-geist-sans);
@@ -39,29 +39,10 @@
 }
 
 /* ============================================================
-   LIGHT MODE — DEFAULT
-   Clean, warm, rounded, shadowed
+   LIGHT MODE — SHAPE & ELEVATION (not in @theme)
    ============================================================ */
 
 :root {
-  --color-bg:             #FCFCFC;
-  --color-surface:        #FFFFFF;
-  --color-accent:         #1A1A1A;
-  --color-accent-soft:    #F0F0ED;
-  --color-text-primary:   #1A1A1A;
-  --color-text-secondary: #6B6B6B;
-  --color-text-muted:     #ABABAB;
-  --color-border:         rgba(0, 0, 0, 0.10);
-  --color-border-active:  rgba(0, 0, 0, 0.15);
-  --color-error:          #E5484D;
-  --color-success:        #2b6940;
-
-  /* Light mode fonts */
-  --font-display: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
-  --font-body:    var(--font-geist-sans);
-  --font-mono:    var(--font-geist-mono);
-
   /* Light mode shape */
   --radius-panel:  20px;
   --radius-button: 9999px;
@@ -79,15 +60,15 @@
   --color-accent-brand:      #1A1A1A;
   --color-accent-brand-soft: #F0F0ED;
 
-  /* Golden-ratio scaling (inspired by liftkit) */
+  /* Golden-ratio scaling */
   --scale:     1.618;
-  --space-xs:  0.382rem;  /* 1/scale^2 */
-  --space-sm:  0.618rem;  /* 1/scale   */
+  --space-xs:  0.382rem;
+  --space-sm:  0.618rem;
   --space-md:  1rem;
   --space-lg:  1.618rem;
-  --space-xl:  2.618rem;  /* scale^2   */
-  --space-2xl: 4.236rem;  /* scale^3   */
-  --space-3xl: 6.854rem;  /* scale^4   */
+  --space-xl:  2.618rem;
+  --space-2xl: 4.236rem;
+  --space-3xl: 6.854rem;
 
   /* Section spacing */
   --section-py:  5rem;
@@ -104,10 +85,10 @@
     --color-accent:         #85FF89;
     --color-accent-soft:    rgba(133, 255, 137, 0.06);
     --color-text-primary:   #85FF89;
-    --color-text-secondary: rgba(133, 255, 137, 0.6);
-    --color-text-muted:     rgba(133, 255, 137, 0.35);
-    --color-border:         rgba(133, 255, 137, 0.08);
-    --color-border-active:  rgba(133, 255, 137, 0.18);
+    --color-text-secondary: #85FF89;
+    --color-text-muted:     rgba(133, 255, 137, 0.7);
+    --color-border:         rgba(133, 255, 137, 0.15);
+    --color-border-active:  rgba(133, 255, 137, 0.3);
     --color-error:          #FF006E;
     --color-success:        #85FF89;
 
@@ -269,33 +250,71 @@ body {
 }
 
 /* ============================================================
-   CRT SCAN LINES — DARK MODE ONLY
+   DARK MODE — ATMOSPHERIC BACKGROUND
+   Layer 1: dot-matrix + scan lines (static)
+   Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
+/* Static texture: dot-matrix grid + horizontal scan lines */
 .dark body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
     pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 3px,
-      rgba(133, 255, 137, 0.006) 3px,
-      rgba(133, 255, 137, 0.006) 6px
-    );
+    background:
+      radial-gradient(circle, rgba(133, 255, 137, 0.035) 1px, transparent 1px),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(133, 255, 137, 0.02) 2px,
+        rgba(133, 255, 137, 0.02) 4px
+      );
+    background-size: 4px 4px, auto;
+}
+
+/* Ambient drifting glow — slow, subtle, atmospheric */
+@keyframes ambient-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25%  { transform: translate(8%, -12%); }
+  50%  { transform: translate(-5%, 8%); }
+  75%  { transform: translate(-10%, -5%); }
 }
 
 .dark body::after {
     content: "";
     position: fixed;
-    inset: 0;
+    top: -10%;
+    left: 10%;
+    width: 60vw;
+    height: 60vh;
     z-index: -1;
     pointer-events: none;
-    background: radial-gradient(
-      ellipse at center,
-      transparent 65%,
-      rgba(0, 0, 0, 0.4) 100%
-    );
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(133, 255, 137, 0.05) 0%, transparent 65%);
+    animation: ambient-drift 30s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark body::after {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   DARK MODE SCROLLBAR — terminal green
+   ============================================================ */
+
+.dark ::-webkit-scrollbar-thumb {
+    background: rgba(133, 255, 137, 0.15);
+    border-radius: 0;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(133, 255, 137, 0.3);
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: #0c0c0f;
 }

@@ -76,13 +76,13 @@ export default function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-[9999]",
         "pt-[env(safe-area-inset-top)]",
-        "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-bg",
+        "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-[#0c0c0f]",
         "shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-none",
         "border-b border-transparent dark:border-border"
       )}
       style={{ pointerEvents: navVisible ? "auto" : "none" }}
     >
-      <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
+      <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-14 max-w-7xl mx-auto">
         {/* Brand */}
         <Link href="/" className="flex items-center group">
           {/* Light mode: inline SVG logo with pulse animation */}
@@ -91,7 +91,7 @@ export default function Navbar() {
           <span
             className={cn(
               "hidden dark:inline",
-              "font-display font-normal tracking-[3px] text-[10px] text-accent dark:group-hover:opacity-100",
+              "font-display font-normal tracking-[3px] text-sm text-accent dark:group-hover:opacity-100",
               "transition-opacity duration-150"
             )}
           >
@@ -110,7 +110,7 @@ export default function Navbar() {
                   key={href}
                   href={href}
                   className={cn(
-                    "relative text-[13px] dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                    "relative text-[13px] dark:text-sm dark:uppercase tracking-normal dark:tracking-[2px]",
                     "transition-colors duration-150",
                     "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                     isActive
@@ -197,7 +197,7 @@ export default function Navbar() {
                 className={cn(
                   // Light: row with hover background
                   "flex items-center gap-2 px-3 py-2.5 rounded-lg dark:rounded-none dark:px-0 dark:py-0",
-                  "text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                  "text-sm dark:text-sm dark:uppercase tracking-normal dark:tracking-[2px]",
                   "transition-colors duration-150",
                   "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                   isActive
