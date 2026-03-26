@@ -42,9 +42,9 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
               aria-label={`Play ${track.title}`}
               aria-pressed={isActive}
               className={cn(
-                "px-3 py-2 border text-[10px] whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                "px-3 py-2 border text-[12px] dark:text-[10px] whitespace-nowrap rounded-full dark:rounded-none transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                 isActive
-                  ? "border-accent/30 text-accent"
+                  ? "bg-accent-soft rounded-xl dark:rounded-none dark:bg-transparent text-text-primary dark:text-accent border-border dark:border-accent/30"
                   : "border-border text-text-muted hover:text-text-secondary"
               )}
             >
@@ -58,8 +58,9 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
 
   return (
     <div>
-      <div className="text-[9px] tracking-[2px] text-text-muted uppercase p-4 border-b border-border">
-        archive // tracks
+      <div className="text-xs text-text-muted font-medium dark:text-[9px] dark:tracking-[2px] dark:uppercase p-4 border-b border-border">
+        <span className="dark:hidden">Tracks</span>
+        <span className="hidden dark:inline">archive // tracks</span>
       </div>
       {tracks.map((track, index) => {
         const isActive = currentTrack?.id === track.id;
@@ -71,22 +72,22 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
             aria-label={`Play ${track.title}`}
             aria-pressed={isActive}
             className={cn(
-              "flex items-center gap-3 px-4 py-3 border-b border-border/50 cursor-pointer hover:bg-accent/[0.03] transition-colors w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-[-2px]",
-              isActive && "bg-accent/[0.05]"
+              "flex items-center gap-3 px-4 py-3 border-b border-border/50 cursor-pointer hover:bg-accent-soft dark:hover:bg-accent/[0.03] transition-colors w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-[-2px]",
+              isActive && "bg-accent-soft dark:bg-accent/[0.05]"
             )}
           >
-            <span className="tabular-nums text-[9px] text-text-muted min-w-[18px]">
+            <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted min-w-[18px]">
               {isActive ? "▶" : String(index + 1).padStart(2, "0")}
             </span>
             <span
               className={cn(
-                "text-[11px] truncate flex-1",
-                isActive ? "text-accent" : "text-text-secondary"
+                "text-sm dark:text-[11px] truncate flex-1",
+                isActive ? "text-text-primary dark:text-accent font-medium dark:font-normal" : "text-text-secondary"
               )}
             >
               {track.title}
             </span>
-            <span className="tabular-nums text-[9px] text-text-muted ml-auto">
+            <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted ml-auto">
               {formatTime(track.duration)}
             </span>
           </button>

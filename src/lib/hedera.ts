@@ -6,8 +6,8 @@
 // sprint once HashPack credentials are available.
 // ============================================================
 
-import type { MusicNFT } from "@/lib/types";
-import { MOCK_TRACKS } from "@/data/tracks";
+import type { CollectionNFT } from "@/lib/types";
+import { COLLECTION } from "@/data/collection";
 
 // ── Network resolution ────────────────────────────────────────
 
@@ -42,22 +42,19 @@ export async function getHederaClient() {
 // ── NFT query ─────────────────────────────────────────────────
 
 /**
- * Returns MusicNFTs owned by `accountId`.
+ * Returns CollectionNFTs owned by `accountId`.
  *
- * Current implementation: filters MOCK_TRACKS by the owner
- * field on the NFT metadata.  Real implementation will call
- * the Hedera Mirror Node REST API:
+ * Filters the imported V2 collection by the owner field.
+ * A future iteration could call the Mirror Node live:
  *   GET /api/v1/accounts/{accountId}/nfts
  */
 export async function queryNFTsForAccount(
-  accountId: string
-): Promise<MusicNFT[]> {
+  accountId: string,
+): Promise<CollectionNFT[]> {
   // Simulate a short network round-trip
   await new Promise<void>((resolve) => setTimeout(resolve, 400));
 
-  return MOCK_TRACKS.filter(
-    (track) => track.nft.owner === accountId
-  );
+  return COLLECTION.filter((nft) => nft.owner === accountId);
 }
 
 // ── Token info ────────────────────────────────────────────────

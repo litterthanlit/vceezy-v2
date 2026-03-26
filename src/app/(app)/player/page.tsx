@@ -6,7 +6,7 @@ import MetadataPanel from "@/components/player/MetadataPanel";
 
 export default function PlayerPage() {
   return (
-    <div className="flex min-h-dvh pt-12">
+    <div className="flex min-h-dvh pt-16 dark:pt-12 px-6 sm:px-8">
       <aside className="hidden lg:block w-[260px] border-r border-border overflow-y-auto">
         <TrackList />
       </aside>

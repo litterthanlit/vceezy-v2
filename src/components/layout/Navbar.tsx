@@ -1,88 +1,191 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
 
 const NAV_LINKS = [
-  { label: "PLAYER", href: "/player" },
-  { label: "COLLECTION", href: "/collection" },
-  { label: "ARCHIVE", href: "/archive" },
+  { label: "History", darkLabel: "ARCHIVE", href: "/#history" },
+  { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/#lost-tapes" },
+  { label: "Player", darkLabel: "PLAYER", href: "/player" },
+  { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isHome = pathname === "/";
+
+  // Show navbar on scroll up, hide on scroll down
+  const [navVisible, setNavVisible] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    lastY.current = window.scrollY;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY.current) > 5) {
+        setNavVisible(y < lastY.current);
+        lastY.current = y;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-30",
+        "fixed top-0 left-0 right-0 z-[9999]",
         "pt-[env(safe-area-inset-top)]",
-        "bg-bg border-b border-border"
+        // Light: frosted glass + soft drop shadow instead of a hard border
+        "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-bg",
+        "shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-none",
+        "border-b border-transparent dark:border-border"
       )}
+      style={{
+        transform: navVisible ? "translateY(0)" : "translateY(-100%)",
+        transition: "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+        pointerEvents: navVisible ? "auto" : "none",
+      }}
     >
-      <div className="flex items-center justify-between px-4 h-12">
-        {/* Left: Brand */}
-        <span className="font-display text-[10px] tracking-[3px] text-accent navbar-brand">
-          VCEEZY
-        </span>
+      <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
+        {/* Brand */}
+        <Link href="/" className="flex items-center group">
+          {/* Light mode: SVG logo */}
+          <Image
+            src="/vceezy-logo.svg"
+            alt="VCEEZY"
+            width={90}
+            height={40}
+            priority
+            className="dark:hidden transition-opacity duration-150 group-hover:opacity-70"
+          />
+          {/* Dark mode: text treatment */}
+          <span
+            className={cn(
+              "hidden dark:inline",
+              "font-display font-normal tracking-[3px] text-[10px] text-accent dark:group-hover:opacity-100",
+              "transition-opacity duration-150"
+            )}
+          >
+            VCEEZY
+          </span>
+        </Link>
 
-        {/* Center: Nav links (desktop) */}
-        <div className="hidden md:flex items-center gap-6">
-          {NAV_LINKS.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "text-[9px] uppercase tracking-[2px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                pathname === href
-                  ? "text-text-secondary"
-                  : "text-text-muted hover:text-text-secondary"
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
+        {/* Right side — nav links + connect button pushed right */}
+        <div className="flex items-center gap-8 dark:gap-6">
+          {/* Nav links — desktop */}
+          <div className="hidden md:flex items-center gap-7 dark:gap-6">
+            {NAV_LINKS.map(({ label, darkLabel, href }) => {
+              const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "relative text-[13px] dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                    "transition-colors duration-150",
+                    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                    isActive
+                      ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal"
+                      : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal"
+                  )}
+                >
+                  <span className="dark:hidden">{label}</span>
+                  <span className="hidden dark:inline">{darkLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
 
-        {/* Right: Wallet placeholder + mobile hamburger */}
-        <div className="flex items-center gap-3">
           <ConnectButton />
 
-          {/* Hamburger — mobile only */}
+          {/* Hamburger */}
           <button
             type="button"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden text-text-muted hover:text-text-secondary transition-colors text-base leading-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+            className={cn(
+              "md:hidden p-1 rounded-lg",
+              "text-text-secondary hover:text-text-primary hover:bg-accent-soft",
+              "dark:hover:bg-transparent dark:hover:text-text-secondary",
+              "transition-colors duration-150",
+              "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+            )}
           >
-            ☰
+            {/* Light mode — clean SVG */}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              aria-hidden="true"
+              className="dark:hidden"
+            >
+              {menuOpen ? (
+                <path
+                  d="M4 4l10 10M14 4L4 14"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M2 4.5h14M2 9h14M2 13.5h14"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              )}
+            </svg>
+            {/* Dark mode — text glyph */}
+            <span className="hidden dark:inline text-base leading-none">☰</span>
           </button>
         </div>
       </div>
 
       {/* Mobile dropdown */}
       {menuOpen && (
-        <div className="md:hidden flex flex-col border-t border-border bg-bg px-4 py-3 gap-4">
-          {NAV_LINKS.map(({ label, href }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMenuOpen(false)}
-              className={cn(
-                "text-[9px] uppercase tracking-[2px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                pathname === href
-                  ? "text-text-secondary"
-                  : "text-text-muted hover:text-text-secondary"
-              )}
-            >
-              {label}
-            </Link>
-          ))}
+        <div
+          className={cn(
+            "md:hidden flex flex-col",
+            // Light: rounded card with shadow, floating below the bar
+            "mx-3 mb-3 rounded-[--radius-panel] shadow-[--shadow-dropdown]",
+            "bg-surface dark:bg-bg dark:rounded-none dark:shadow-none dark:mx-0 dark:mb-0",
+            "border border-border",
+            "px-4 py-3 gap-1 dark:gap-4 dark:px-4 dark:py-3"
+          )}
+        >
+          {NAV_LINKS.map(({ label, darkLabel, href }) => {
+            const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className={cn(
+                  // Light: row with hover background
+                  "flex items-center gap-2 px-3 py-2.5 rounded-lg dark:rounded-none dark:px-0 dark:py-0",
+                  "text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                  "transition-colors duration-150",
+                  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                  isActive
+                    ? "bg-accent-soft text-text-primary font-medium dark:bg-transparent dark:text-text-secondary dark:font-normal"
+                    : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal dark:font-normal dark:text-text-muted dark:hover:bg-transparent dark:hover:text-text-secondary"
+                )}
+              >
+                <span className="dark:hidden">{label}</span>
+                <span className="hidden dark:inline">{darkLabel}</span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </nav>

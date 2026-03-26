@@ -14,11 +14,17 @@ export function TerminalPanel({
   as: Tag = "div",
 }: TerminalPanelProps) {
   return (
-    <Tag className={cn("border border-border", className)}>
+    <Tag
+      className={cn(
+        "border border-border bg-surface",
+        "rounded-[--radius-panel] shadow-[--shadow-card]",
+        className
+      )}
+    >
       {header && (
         <div className="border-b border-border px-4 py-3">
-          <span className="text-text-muted">› </span>
-          <span className="text-[9px] uppercase tracking-[3px] text-text-muted">
+          <span className="dark:inline hidden text-text-muted">› </span>
+          <span className="text-[11px] dark:text-[9px] uppercase tracking-[2px] dark:tracking-[3px] text-text-muted font-heading">
             {header}
           </span>
         </div>

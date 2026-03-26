@@ -2,78 +2,96 @@
 
 import { useState, useMemo } from "react";
 import NFTCard from "@/components/collection/NFTCard";
-import { cn } from "@/lib/cn";
-import type { MusicNFT } from "@/lib/types";
+import type { CollectionNFT } from "@/lib/types";
 
-type RarityFilter = "ALL" | "COMMON" | "RARE" | "LEGENDARY" | "COSMIC";
-type SortOption = "price-asc" | "price-desc" | "name-asc";
-
-const RARITY_OPTIONS: RarityFilter[] = ["ALL", "COMMON", "RARE", "LEGENDARY", "COSMIC"];
+type SortOption = "serial-asc" | "serial-desc" | "name-asc";
+const PAGE_SIZE = 50;
 
 interface NFTGridProps {
-  nfts: MusicNFT[];
+  nfts: CollectionNFT[];
 }
 
 export default function NFTGrid({ nfts }: NFTGridProps) {
-  const [filter, setFilter] = useState<RarityFilter>("ALL");
-  const [sort, setSort] = useState<SortOption>("price-asc");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<SortOption>("serial-asc");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
-    let result = filter === "ALL"
-      ? nfts
-      : nfts.filter((n) => n.nft.rarity.toUpperCase() === filter);
+    let result = nfts;
 
-    if (sort === "price-asc") {
-      result = [...result].sort((a, b) => a.nft.price - b.nft.price);
-    } else if (sort === "price-desc") {
-      result = [...result].sort((a, b) => b.nft.price - a.nft.price);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (n) =>
+          n.name.toLowerCase().includes(q) ||
+          n.attributes.some((a) => a.value.toLowerCase().includes(q)),
+      );
+    }
+
+    if (sort === "serial-asc") {
+      result = [...result].sort((a, b) => a.serialNumber - b.serialNumber);
+    } else if (sort === "serial-desc") {
+      result = [...result].sort((a, b) => b.serialNumber - a.serialNumber);
     } else if (sort === "name-asc") {
-      result = [...result].sort((a, b) => a.title.localeCompare(b.title));
+      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
     }
 
     return result;
-  }, [nfts, filter, sort]);
+  }, [nfts, search, sort]);
+
+  // Reset pagination when filters change
+  const displayed = filtered.slice(0, visibleCount);
 
   return (
     <div>
-      {/* Filter + Sort bar */}
+      {/* Search + Sort bar */}
       <div className="flex gap-2 mb-6 flex-wrap items-center">
-        {RARITY_OPTIONS.map((option) => (
-          <button
-            key={option}
-            onClick={() => setFilter(option)}
-            aria-pressed={filter === option}
-            className={cn(
-              "text-[9px] uppercase tracking-[1px] px-2.5 py-1 border font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-              filter === option
-                ? "border-accent/30 text-accent"
-                : "border-border text-text-muted hover:text-text-secondary"
-            )}
-          >
-            {option}
-          </button>
-        ))}
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setVisibleCount(PAGE_SIZE);
+          }}
+          placeholder="Search by name or trait…"
+          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-secondary text-xs dark:text-[10px] px-3 py-1.5 rounded-full dark:rounded-none font-body flex-1 min-w-[180px] placeholder:text-text-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+        />
 
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOption)}
-          className="bg-bg border border-border text-text-muted text-[9px] p-1 font-body ml-auto cursor-pointer"
+          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-muted text-xs dark:text-[9px] px-3 py-1.5 rounded-full dark:rounded-none font-body ml-auto cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
-          <option value="price-asc">Price: Low</option>
-          <option value="price-desc">Price: High</option>
-          <option value="name-asc">Name: A-Z</option>
+          <option value="serial-asc">Serial: Low → High</option>
+          <option value="serial-desc">Serial: High → Low</option>
+          <option value="name-asc">Name: A–Z</option>
         </select>
       </div>
 
+      <p className="text-text-muted text-[9px] uppercase tracking-[2px] mb-4">
+        {filtered.length} of {nfts.length} NFTs
+      </p>
+
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {filtered.map((nft) => (
-          <NFTCard key={nft.id} nft={nft} />
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {displayed.map((nft) => (
+          <NFTCard key={nft.serialNumber} nft={nft} />
         ))}
       </div>
 
+      {visibleCount < filtered.length && (
+        <button
+          onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
+          className="mt-8 mx-auto block text-xs dark:text-[9px] uppercase tracking-[2px] text-text-muted hover:text-text-secondary border border-border px-5 py-2 rounded-full dark:rounded-none transition-colors cursor-pointer"
+        >
+          Show more ({filtered.length - visibleCount} remaining)
+        </button>
+      )}
+
       {filtered.length === 0 && (
-        <p className="text-text-muted text-[10px] font-body mt-8">No NFTs found for this filter.</p>
+        <p className="text-text-muted text-sm dark:text-[10px] font-body mt-8">
+          No NFTs match your search.
+        </p>
       )}
     </div>
   );

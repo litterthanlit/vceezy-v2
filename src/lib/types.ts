@@ -33,6 +33,44 @@ export interface MusicNFT extends Track {
   attributes: { trait: string; value: string }[];
 }
 
+// ── V2 Collection types ──────────────────────────────────────
+
+export interface CollectionNFTAttribute {
+  trait_type: string;
+  value: string;
+}
+
+export interface CollectionNFT {
+  serialNumber: number;
+  tokenId: string;
+  name: string;
+  description: string;
+  /** IPFS gateway URL for the PNG image */
+  image: string;
+  /** IPFS gateway URL for the GLB 3D model */
+  modelUrl: string | null;
+  owner: string;
+  attributes: CollectionNFTAttribute[];
+}
+
+/** The 13 trait types on VCEEZY V2 NFTs */
+export type V2TraitType =
+  | "Background"
+  | "Body"
+  | "Gloves"
+  | "Bandana"
+  | "Pants"
+  | "Shoes"
+  | "Top"
+  | "Helmet"
+  | "Eyes"
+  | "Glasses"
+  | "Chain"
+  | "Earrings"
+  | "Nose Ring";
+
+// ── Wallet ───────────────────────────────────────────────────
+
 export interface WalletState {
   isConnected: boolean;
   accountId: string | null;
