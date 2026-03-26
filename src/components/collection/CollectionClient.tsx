@@ -160,6 +160,7 @@ export default function CollectionClient() {
 
       if (!localImage && rawNfts.length > 0) {
         // Resolve metadata in parallel for collections with JSON metadata (like Punks)
+        const totalSupply = rawNfts.length;
         const resolved = await Promise.all(
           rawNfts.map(async (nft: any) => {
             const meta = await resolveIpfsMetadata(nft.metadata);
@@ -167,7 +168,7 @@ export default function CollectionClient() {
               serialNumber: nft.serial_number,
               tokenId: nft.token_id,
               name: meta?.name || `${col?.label || ""} #${nft.serial_number}`,
-              description: "",
+              description: `#${nft.serial_number} of ${totalSupply}`,
               image: meta?.image || "",
               modelUrl: null,
               owner: nft.account_id,
