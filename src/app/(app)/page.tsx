@@ -1062,7 +1062,7 @@ function LightHomePage() {
 
 function DarkHomePage() {
   return (
-    <div className="hidden dark:block">
+    <div className="hidden dark:block min-h-dvh">
       <DarkTerminal />
     </div>
   );

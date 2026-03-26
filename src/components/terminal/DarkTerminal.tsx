@@ -4,7 +4,6 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import TerminalBoot from "@/components/terminal/TerminalBoot";
 import TerminalPrompt, { COMMANDS, type CommandScript } from "@/components/terminal/TerminalPrompt";
-import FrequencyBars from "@/components/terminal/FrequencyBars";
 import TransmissionSection from "@/components/archive/TransmissionSection";
 import StatChip from "@/components/archive/StatChip";
 import NoiseSeparator from "@/components/archive/NoiseSeparator";
@@ -52,9 +51,8 @@ export default function DarkTerminal() {
   return (
     <>
       <DataGutter />
-      <FrequencyBars />
 
-      <div className={`max-w-3xl mx-auto px-6 sm:px-8 pb-16 ${activeSection ? "pt-20" : "min-h-dvh flex flex-col justify-center pt-16"}`}>
+      <div className={`max-w-3xl mx-auto px-6 sm:px-8 ${activeSection ? "pt-28 pb-16" : "min-h-dvh flex flex-col justify-center pt-24"}`}>
         {/* Boot sequence */}
         {phase === "boot" && (
           <TerminalBoot onComplete={handleBootComplete} />
