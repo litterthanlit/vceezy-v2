@@ -7,6 +7,7 @@ import VceezyLogo from "@/components/layout/VceezyLogo";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 const NAV_LINKS = [
@@ -19,14 +20,24 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { scheme, toggle: toggleTheme } = useColorScheme();
+  const { scheme } = useColorScheme();
+  const isDark = scheme === "dark";
   const isHome = pathname === "/";
 
   // Show navbar on scroll up, hide on scroll down
-  // On homepage: stay hidden until user scrolls past the video intro
-  const [navVisible, setNavVisible] = useState(!isHome);
+  // On homepage in light mode: stay hidden until user scrolls past the video intro
+  // In dark mode: always visible (no video intro)
+  const [navVisible, setNavVisible] = useState(!isHome || isDark);
   const lastY = useRef(0);
-  const passedIntro = useRef(!isHome);
+  const passedIntro = useRef(!isHome || isDark);
+
+  // Force navbar visible when switching to dark mode
+  useEffect(() => {
+    if (isDark) {
+      setNavVisible(true);
+      passedIntro.current = true;
+    }
+  }, [isDark]);
 
   useEffect(() => {
     lastY.current = window.scrollY;
@@ -34,7 +45,7 @@ export default function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
 
-      // On homepage, don't show until past the video section
+      // On homepage in light mode, don't show until past the video section
       if (!passedIntro.current) {
         if (y > window.innerHeight * 2) {
           passedIntro.current = true;
@@ -114,25 +125,8 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Theme toggle — hidden for now, uncomment when dark mode is ready
-          <button
-            type="button"
-            aria-label={`Switch to ${scheme === "light" ? "dark" : "light"} mode`}
-            onClick={toggleTheme}
-            className="p-2 rounded-full text-text-muted hover:text-text-primary transition-colors"
-          >
-            {scheme === "light" ? (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M8 1v1m0 12v1m7-7h-1M2 8H1m12.07-4.07-.71.71M3.64 12.36l-.71.71m10.14 0-.71-.71M3.64 3.64l-.71-.71" />
-                <circle cx="8" cy="8" r="3" />
-              </svg>
-            ) : (
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                <path d="M14 9.35A6 6 0 116.65 2 4.5 4.5 0 0014 9.35z" />
-              </svg>
-            )}
-          </button>
-          */}
+          {/* Theme toggle */}
+          <ThemeToggle />
 
           <ConnectButton />
 

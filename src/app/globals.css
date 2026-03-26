@@ -142,6 +142,52 @@
   animation: var(--animate-blink);
 }
 
+/* ============================================================
+   THEME TOGGLE — HOVER GLITCH + CLICK GLITCH
+   Low-intensity RGB split loop on hover, hard glitch on click.
+   ============================================================ */
+
+@keyframes theme-toggle-hover-glitch {
+  0%   { text-shadow: none; filter: none; }
+  10%  { text-shadow: -1px 0 #ff0040, 1px 0 #00e5ff; filter: none; }
+  12%  { text-shadow: none; filter: none; }
+  20%  { text-shadow: 1px 0 #ff0040, -1px 0 #00e5ff; filter: none; }
+  22%  { text-shadow: none; filter: none; }
+  55%  { text-shadow: none; filter: none; }
+  56%  { text-shadow: -1px 0 #ff0040, 1px 0 #00e5ff; filter: none; }
+  58%  { text-shadow: none; filter: none; }
+  75%  { text-shadow: none; filter: none; }
+  76%  { text-shadow: 1px 0 #ff0040, -1px 0 #00e5ff; filter: none; }
+  78%  { text-shadow: none; filter: none; }
+  100% { text-shadow: none; filter: none; }
+}
+
+@keyframes theme-toggle-click-glitch {
+  0%   { filter: none; transform: translate(0, 0); }
+  10%  { filter: hue-rotate(90deg) saturate(3); transform: translate(-2px, 0); }
+  20%  { filter: none; transform: translate(2px, 0); }
+  30%  { filter: hue-rotate(-90deg) saturate(3) brightness(1.4); transform: translate(-2px, 1px); }
+  40%  { filter: none; transform: translate(0, 0); }
+  50%  { filter: hue-rotate(180deg) saturate(4); transform: translate(2px, -1px); }
+  60%  { filter: none; transform: translate(0, 0); }
+  70%  { filter: hue-rotate(45deg) saturate(2); transform: translate(-1px, 0); }
+  80%  { filter: none; transform: translate(1px, 0); }
+  100% { filter: none; transform: translate(0, 0); }
+}
+
+.theme-toggle-icon {
+  display: block;
+  transition: color 0.15s;
+}
+
+.theme-toggle-btn:hover .theme-toggle-icon {
+  animation: theme-toggle-hover-glitch 2.4s step-end infinite;
+}
+
+.theme-toggle-btn.glitching .theme-toggle-icon {
+  animation: theme-toggle-click-glitch 0.1s steps(1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .blink,
   [class*="animate-"] {
