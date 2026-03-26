@@ -55,7 +55,7 @@ export default function Footer() {
       </div>
 
       {/* Dark mode */}
-      <div className="hidden dark:block px-6 sm:px-8 py-6">
+      <div className="dark-only px-6 sm:px-8 py-6">
         <div className="max-w-7xl mx-auto flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-accent uppercase tracking-[2px]">
