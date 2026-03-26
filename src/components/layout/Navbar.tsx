@@ -23,14 +23,27 @@ export default function Navbar() {
   const isHome = pathname === "/";
 
   // Show navbar on scroll up, hide on scroll down
-  const [navVisible, setNavVisible] = useState(false);
+  // On homepage: stay hidden until user scrolls past the video intro
+  const [navVisible, setNavVisible] = useState(!isHome);
   const lastY = useRef(0);
+  const passedIntro = useRef(!isHome);
 
   useEffect(() => {
     lastY.current = window.scrollY;
 
     const onScroll = () => {
       const y = window.scrollY;
+
+      // On homepage, don't show until past the video section
+      if (!passedIntro.current) {
+        if (y > window.innerHeight * 2) {
+          passedIntro.current = true;
+        } else {
+          lastY.current = y;
+          return;
+        }
+      }
+
       if (Math.abs(y - lastY.current) > 5) {
         setNavVisible(y < lastY.current);
         lastY.current = y;
