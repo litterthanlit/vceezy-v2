@@ -20,14 +20,21 @@ export function TerminalButton({
   href,
   ...props
 }: TerminalButtonProps) {
-  const baseStyles =
-    "border font-body text-[9px] uppercase tracking-[2px] transition-colors duration-150 inline-flex items-center justify-center focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2";
+  const baseStyles = cn(
+    "font-body text-[13px] dark:text-[9px] uppercase tracking-[1px] dark:tracking-[2px] transition-all duration-150 inline-flex items-center justify-center",
+    "rounded-[--radius-button]",
+    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+  );
 
   const variantStyles = {
-    default:
-      "border-border text-text-muted hover:border-border-active hover:text-text-secondary",
-    accent:
-      "border-accent/30 text-accent/60 hover:border-accent/60 hover:text-accent",
+    default: cn(
+      "bg-accent-soft text-text-secondary hover:bg-border hover:text-text-primary",
+      "dark:bg-transparent dark:border dark:border-border dark:text-text-muted dark:hover:border-border-active dark:hover:text-text-secondary"
+    ),
+    accent: cn(
+      "bg-accent text-white hover:bg-accent/90",
+      "dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/60 dark:hover:text-accent"
+    ),
   };
 
   const sizeStyles = {
@@ -35,12 +42,7 @@ export function TerminalButton({
     md: "px-5 py-2.5",
   };
 
-  const classes = cn(
-    baseStyles,
-    variantStyles[variant],
-    sizeStyles[size],
-    className
-  );
+  const classes = cn(baseStyles, variantStyles[variant], sizeStyles[size], className);
 
   if (href) {
     return (
