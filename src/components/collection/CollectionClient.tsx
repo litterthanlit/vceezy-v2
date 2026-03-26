@@ -1,21 +1,60 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import NFTGrid from "@/components/collection/NFTGrid";
 import NFTCard from "@/components/collection/NFTCard";
 import { useWallet } from "@/hooks/useWallet";
 import { useOwnedNFTs, useOwnedV1NFTs } from "@/hooks/useNFTs";
 import { COLLECTION } from "@/data/collection";
+import {
+  queryNFTsForAccount,
+  VCEEZY_V2_TOKEN_ID,
+  VCEEZY_V1_CLASSIC_TOKENS,
+  VCEEZY_V1_ULTRA_RARE_TOKENS,
+  VCEEZY_V1_SPECIAL_TOKENS,
+  VCEEZY_VIP_GREEN_TOKENS,
+  VCEEZY_VIP_SILVER_TOKENS,
+  VCEEZY_COLLAB_TOKENS,
+  VCEEZY_V1_TOKEN_ID,
+  getV1SerialInfo,
+} from "@/lib/hedera";
+import type { CollectionNFT } from "@/lib/types";
+
+// All browsable collections
+const COLLECTIONS = [
+  { key: "v2", label: "V2 Collection", tokenId: VCEEZY_V2_TOKEN_ID, count: 500 },
+  { key: "v1", label: "V1 Collection", tokenId: VCEEZY_V1_TOKEN_ID, count: 111 },
+  // VCEEZY Special
+  { key: "vip-green", label: "VIP Membership Green", tokenId: VCEEZY_VIP_GREEN_TOKENS[0], count: 10 },
+  { key: "vip-silver", label: "VIP Membership Silver", tokenId: VCEEZY_VIP_SILVER_TOKENS[0], count: 15 },
+  ...VCEEZY_V1_SPECIAL_TOKENS.filter((t) => t.title !== "The One").map((t) => ({
+    key: `special-${t.id}`, label: t.title, tokenId: t.id, count: t.mint,
+  })),
+  ...VCEEZY_COLLAB_TOKENS.map((t) => ({
+    key: `collab-${t.id}`, label: t.title, tokenId: t.id, count: null as number | null,
+  })),
+];
+
+// Group collections for the filter UI
+const FILTER_GROUPS = [
+  { label: "Main Collections", items: COLLECTIONS.filter((c) => c.key === "v2" || c.key === "v1") },
+  { label: "VCEEZY Special", items: COLLECTIONS.filter((c) =>
+    c.key === "vip-green" || c.key === "vip-silver" ||
+    c.key.startsWith("special-") || c.key.startsWith("collab-")
+  ) },
+];
 
 export default function CollectionClient() {
   const { isConnected } = useWallet();
   const { nfts: ownedV2Nfts, isLoading: v2Loading } = useOwnedNFTs();
   const { nfts: ownedV1Nfts, isLoading: v1Loading } = useOwnedV1NFTs();
+  const [activeFilter, setActiveFilter] = useState("v2");
+  const [mirrorNfts, setMirrorNfts] = useState<CollectionNFT[]>([]);
+  const [mirrorLoading, setMirrorLoading] = useState(false);
 
   const isLoading = v1Loading || v2Loading;
 
-  // Match V2 owned serials against the full collection for proper images
   const ownedV2Serials = useMemo(
     () => new Set(ownedV2Nfts.map((n) => n.serialNumber)),
     [ownedV2Nfts]
@@ -26,6 +65,170 @@ export default function CollectionClient() {
     [ownedV2Serials]
   );
 
+  // Build a map of tokenId -> local image from our token definitions
+  const localImageMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const t of VCEEZY_V1_CLASSIC_TOKENS) map.set(t.id, t.image);
+    for (const t of VCEEZY_V1_ULTRA_RARE_TOKENS) map.set(t.id, t.image);
+    for (const t of VCEEZY_V1_SPECIAL_TOKENS) if (t.image) map.set(t.id, t.image);
+    for (const id of VCEEZY_VIP_GREEN_TOKENS) map.set(id, "/images/v1/special/vip-green.png");
+    for (const id of VCEEZY_VIP_SILVER_TOKENS) map.set(id, "/images/v1/special/vip-silver.png");
+    return map;
+  }, []);
+
+  // Patch owned V1 NFTs with local images
+  const ownedV1WithImages = useMemo(
+    () => ownedV1Nfts.map((nft) => {
+      // Main V1 token — use serial-to-design mapping
+      if (nft.tokenId === VCEEZY_V1_TOKEN_ID) {
+        const info = getV1SerialInfo(nft.serialNumber);
+        if (info) {
+          const isUR = nft.serialNumber <= 10;
+          const isTheOne = nft.serialNumber === 11;
+          const desc = isTheOne ? "1 of 1" : isUR ? "1 of 1 · Ultra Rare" : `1 of 10 · Classic`;
+          return { ...nft, image: info.image, name: info.title, description: desc };
+        }
+      }
+      // VIP CDs — check before generic localImageMap
+      if (VCEEZY_VIP_GREEN_TOKENS.includes(nft.tokenId)) {
+        return { ...nft, image: "/images/v1/special/vip-green.png", name: "VIP Membership Green", description: "1 of 10" };
+      }
+      if (VCEEZY_VIP_SILVER_TOKENS.includes(nft.tokenId)) {
+        return { ...nft, image: "/images/v1/special/vip-silver.png", name: "VIP Membership Silver", description: "1 of 15" };
+      }
+      // Individual V1 sub-collection tokens
+      const localImage = localImageMap.get(nft.tokenId);
+      if (localImage) {
+        const tokenDef = [...VCEEZY_V1_CLASSIC_TOKENS, ...VCEEZY_V1_ULTRA_RARE_TOKENS, ...VCEEZY_V1_SPECIAL_TOKENS]
+          .find((t) => t.id === nft.tokenId);
+        return {
+          ...nft,
+          image: localImage,
+          name: tokenDef ? tokenDef.title : nft.name,
+          description: tokenDef ? `1 of ${tokenDef.mint}` : "",
+        };
+      }
+      return nft;
+    }),
+    [ownedV1Nfts, localImageMap]
+  );
+
+  const totalOwned = ownedV1WithImages.length + ownedV2FromCollection.length;
+
+  // Fetch NFTs from mirror node when selecting non-V2 collections
+  const fetchMirrorCollection = useCallback(async (tokenId: string) => {
+    setMirrorLoading(true);
+    try {
+      const res = await fetch(
+        `https://mainnet.mirrornode.hedera.com/api/v1/tokens/${tokenId}/nfts?limit=100&order=asc`,
+        { headers: { Accept: "application/json" } }
+      );
+      if (!res.ok) { setMirrorNfts([]); return; }
+      const data = await res.json();
+      const localImage = localImageMap.get(tokenId) || "";
+      const col = COLLECTIONS.find((c) => c.tokenId === tokenId);
+      const nfts: CollectionNFT[] = (data.nfts || []).map((nft: any) => ({
+        serialNumber: nft.serial_number,
+        tokenId: nft.token_id,
+        name: col ? `${col.label} #${nft.serial_number}` : `#${nft.serial_number}`,
+        description: "",
+        image: localImage,
+        modelUrl: null,
+        owner: nft.account_id,
+        attributes: [],
+      }));
+      setMirrorNfts(nfts);
+    } catch {
+      setMirrorNfts([]);
+    } finally {
+      setMirrorLoading(false);
+    }
+  }, [localImageMap]);
+
+  // Fetch all VIP CDs across multiple token IDs
+  const fetchVipCollection = useCallback(async (tokenIds: string[], localImage: string, label: string) => {
+    setMirrorLoading(true);
+    try {
+      const results = await Promise.all(
+        tokenIds.map(async (tokenId) => {
+          const res = await fetch(
+            `https://mainnet.mirrornode.hedera.com/api/v1/tokens/${tokenId}/nfts?limit=100&order=asc`,
+            { headers: { Accept: "application/json" } }
+          );
+          if (!res.ok) return [];
+          const data = await res.json();
+          return (data.nfts || []).map((nft: any) => ({
+            serialNumber: nft.serial_number,
+            tokenId: nft.token_id,
+            name: `${label} #${nft.serial_number}`,
+            description: "",
+            image: localImage,
+            modelUrl: null,
+            owner: nft.account_id,
+            attributes: [],
+          }));
+        })
+      );
+      setMirrorNfts(results.flat());
+    } catch {
+      setMirrorNfts([]);
+    } finally {
+      setMirrorLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeFilter === "v2") return;
+    if (activeFilter === "v1") {
+      setMirrorLoading(true);
+      // Classics: 1 per design
+      const classics: CollectionNFT[] = VCEEZY_V1_CLASSIC_TOKENS.map((t, i) => ({
+        serialNumber: i + 1,
+        tokenId: t.id,
+        name: t.title,
+        description: "Classic · 10 editions",
+        image: t.image,
+        modelUrl: null,
+        owner: "",
+        attributes: [],
+      }));
+      // Ultra Rares: 1 each
+      const ultraRares: CollectionNFT[] = VCEEZY_V1_ULTRA_RARE_TOKENS.map((t, i) => ({
+        serialNumber: 100 + i + 1,
+        tokenId: t.id,
+        name: t.title,
+        description: "Ultra Rare · 1/1",
+        image: t.image,
+        modelUrl: null,
+        owner: "",
+        attributes: [],
+      }));
+      // The One
+      const theOne = VCEEZY_V1_SPECIAL_TOKENS.find((t) => t.title === "The One");
+      const specials: CollectionNFT[] = theOne ? [{
+        serialNumber: 111,
+        tokenId: theOne.id,
+        name: theOne.title,
+        description: "Special · 1/1",
+        image: theOne.image,
+        modelUrl: null,
+        owner: "",
+        attributes: [],
+      }] : [];
+      setMirrorNfts([...classics, ...ultraRares, ...specials]);
+      setMirrorLoading(false);
+    } else if (activeFilter === "vip-green") {
+      fetchVipCollection(VCEEZY_VIP_GREEN_TOKENS, "/images/v1/special/vip-green.png", "VIP Green");
+    } else if (activeFilter === "vip-silver") {
+      fetchVipCollection(VCEEZY_VIP_SILVER_TOKENS, "/images/v1/special/vip-silver.png", "VIP Silver");
+    } else {
+      const col = COLLECTIONS.find((c) => c.key === activeFilter);
+      if (col) fetchMirrorCollection(col.tokenId);
+    }
+  }, [activeFilter, fetchMirrorCollection, fetchVipCollection]);
+
+  const activeCollection = COLLECTIONS.find((c) => c.key === activeFilter);
+
   const fadeUp = {
     initial: { opacity: 0, y: 20, filter: "blur(4px)" },
     whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
@@ -33,11 +236,9 @@ export default function CollectionClient() {
     transition: { type: "spring" as const, stiffness: 100, damping: 30 },
   };
 
-  const totalOwned = ownedV1Nfts.length + ownedV2FromCollection.length;
-
   return (
     <>
-      {/* Owned NFTs section — only when wallet connected */}
+      {/* Owned NFTs section */}
       {isConnected && (
         <motion.section {...fadeUp} className="mb-12">
           <h2 className="font-heading text-2xl sm:text-3xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[4px] mb-2">
@@ -55,21 +256,18 @@ export default function CollectionClient() {
             </p>
           ) : (
             <>
-              {/* V1 owned */}
-              {ownedV1Nfts.length > 0 && (
+              {ownedV1WithImages.length > 0 && (
                 <div className="mb-8">
                   <p className="text-text-muted text-xs uppercase tracking-widest mb-4">
-                    V1 Collection — {ownedV1Nfts.length} owned
+                    V1 Collection — {ownedV1WithImages.length} owned
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                    {ownedV1Nfts.map((nft) => (
-                      <NFTCard key={`v1-${nft.serialNumber}`} nft={nft} isOwned />
+                    {ownedV1WithImages.map((nft) => (
+                      <NFTCard key={`v1-${nft.serialNumber}-${nft.tokenId}`} nft={nft} isOwned />
                     ))}
                   </div>
                 </div>
               )}
-
-              {/* V2 owned */}
               {ownedV2FromCollection.length > 0 && (
                 <div>
                   <p className="text-text-muted text-xs uppercase tracking-widest mb-4">
@@ -84,7 +282,6 @@ export default function CollectionClient() {
               )}
             </>
           )}
-
           <div className="mt-8 h-px bg-border" />
         </motion.section>
       )}
@@ -103,13 +300,50 @@ export default function CollectionClient() {
           </>
         )}
       </h1>
-      <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
-        500 uniquely designed 3D NFTs — Music + Fashion + Survival on Hedera
-      </p>
-      <NFTGrid
-        nfts={COLLECTION}
-        ownedSerials={isConnected ? ownedV2Serials : undefined}
-      />
+
+      {/* Collection filter */}
+      <div className="mb-8">
+        <select
+          value={activeFilter}
+          onChange={(e) => setActiveFilter(e.target.value)}
+          className="bg-surface dark:bg-bg border border-black/[0.08] dark:border-border text-text-secondary text-xs dark:text-[10px] px-4 py-2 rounded-full dark:rounded-none font-body cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2 min-w-[200px]"
+        >
+          {FILTER_GROUPS.map((group) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.items.map((col) => (
+                <option key={col.key} value={col.key}>
+                  {col.label}{col.count != null ? ` (${col.count})` : ""}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+
+        {activeCollection && (
+          <span className="ml-3 text-text-muted text-[10px] uppercase tracking-widest">
+            Token: {activeCollection.tokenId}
+          </span>
+        )}
+      </div>
+
+      {/* Collection grid */}
+      {activeFilter === "v2" ? (
+        <>
+          <p className="text-text-muted text-sm dark:text-[10px] tracking-normal dark:tracking-[2px] dark:uppercase mb-8">
+            500 uniquely designed 3D NFTs — Music + Fashion + Survival on Hedera
+          </p>
+          <NFTGrid
+            nfts={COLLECTION}
+            ownedSerials={isConnected ? ownedV2Serials : undefined}
+          />
+        </>
+      ) : mirrorLoading ? (
+        <p className="text-text-muted text-sm py-12">Loading collection...</p>
+      ) : mirrorNfts.length === 0 ? (
+        <p className="text-text-muted text-sm py-12">No NFTs found for this token.</p>
+      ) : (
+        <NFTGrid nfts={mirrorNfts} />
+      )}
     </>
   );
 }
