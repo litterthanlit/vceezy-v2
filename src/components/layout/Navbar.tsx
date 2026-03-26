@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
 
 const NAV_LINKS = [
+  { label: "History", darkLabel: "ARCHIVE", href: "/#history" },
+  { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/#lost-tapes" },
   { label: "Player", darkLabel: "PLAYER", href: "/player" },
   { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
 ];
@@ -29,11 +32,21 @@ export default function Navbar() {
       <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
         {/* Brand */}
         <Link href="/" className="flex items-center group">
+          {/* Light mode: SVG logo */}
+          <Image
+            src="/vceezy-logo.svg"
+            alt="VCEEZY"
+            width={90}
+            height={40}
+            priority
+            className="dark:hidden transition-opacity duration-150 group-hover:opacity-70"
+          />
+          {/* Dark mode: text treatment */}
           <span
             className={cn(
-              "font-display font-medium tracking-[-0.02em] text-lg text-text-primary",
-              "transition-opacity duration-150 group-hover:opacity-70",
-              "dark:text-[10px] dark:font-normal dark:tracking-[3px] dark:text-accent dark:group-hover:opacity-100"
+              "hidden dark:inline",
+              "font-display font-normal tracking-[3px] text-[10px] text-accent dark:group-hover:opacity-100",
+              "transition-opacity duration-150"
             )}
           >
             VCEEZY
@@ -43,7 +56,7 @@ export default function Navbar() {
         {/* Nav links — desktop */}
         <div className="hidden md:flex items-center gap-8 dark:gap-6">
           {NAV_LINKS.map(({ label, darkLabel, href }) => {
-            const isActive = pathname === href;
+            const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
             return (
               <Link
                 key={href}
@@ -128,7 +141,7 @@ export default function Navbar() {
           )}
         >
           {NAV_LINKS.map(({ label, darkLabel, href }) => {
-            const isActive = pathname === href;
+            const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
             return (
               <Link
                 key={href}

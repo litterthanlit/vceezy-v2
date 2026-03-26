@@ -21,17 +21,24 @@ import Link from "next/link";
 
 // ---------------------------------------------------------------------------
 // Fade-in-up animation variant for light mode sections
+// Spring-based physics (Emil Kowalski style) — blur-in + y offset
 // ---------------------------------------------------------------------------
-// cubic-bezier easing — typed as a 4-tuple so framer-motion accepts it
+// cubic-bezier easing kept only for non-spring usages (e.g. CTA scale)
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-function useFadeUp() {
+function useFadeUp(delay = 0) {
   const reduced = useReducedMotion();
   return {
-    initial: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-60px" },
-    transition: { duration: 0.55, ease: EASE_OUT_EXPO },
+    initial: reduced ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 20, filter: "blur(4px)" },
+    whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
+    viewport: { once: true, margin: "-80px" },
+    transition: {
+      type: "spring" as const,
+      stiffness: 100,
+      damping: 30,
+      mass: 1,
+      delay,
+    },
   };
 }
 
@@ -40,7 +47,7 @@ function useFadeUp() {
 // ---------------------------------------------------------------------------
 
 function LightHomePage() {
-  const fadeUp = useFadeUp();
+  const fadeUp = useFadeUp(0);
 
   // Staggered hero words
   const heroWords = "A Universe of Sound".split(" ");
@@ -146,33 +153,34 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full text-center px-4 sm:px-6 pt-28 pb-32 overflow-hidden"
+        className="relative w-full px-4 sm:px-6 pt-28 pb-32 overflow-hidden"
       >
         <div className="relative z-10 max-w-4xl mx-auto">
-          {/* Thin horizontal rule separator — replaces colored badge */}
+          {/* Thin horizontal rule separator */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-            className="w-12 h-px bg-[--color-border-active] mx-auto mb-10"
+            className="w-12 h-px bg-[--color-border-active] mb-10"
             aria-hidden="true"
           />
 
-          {/* Headline — staggered word-by-word reveal */}
+          {/* Headline — staggered word-by-word reveal with spring physics */}
           <h1
             id="hero-heading"
-            className="font-heading text-5xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-[--color-text-primary] mb-6"
+            className="font-heading text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[--color-text-primary] mb-6"
             aria-label="A Universe of Sound"
           >
             {heroWords.map((word, i) => (
               <motion.span
                 key={i}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{
-                  duration: 0.55,
-                  ease: EASE_OUT_EXPO,
-                  delay: 0.1 + i * 0.1,
+                  type: "spring",
+                  stiffness: 120,
+                  damping: 30,
+                  delay: 0.08 + i * 0.06,
                 }}
                 className="inline-block mr-[0.25em] last:mr-0"
                 aria-hidden="true"
@@ -185,8 +193,8 @@ function LightHomePage() {
           {/* Subtitle */}
           <motion.p
             {...fadeUp}
-            transition={{ ...fadeUp.transition, delay: 0.55 }}
-            className="text-lg text-[--color-text-secondary] font-normal max-w-2xl mx-auto mb-10 leading-relaxed"
+            transition={{ ...fadeUp.transition, delay: 0.4 }}
+            className="text-lg text-[--color-text-secondary] font-normal max-w-2xl mb-10 leading-relaxed"
           >
             VCEEZY is a new form of music. Alive, evolving and connected. Built
             for a future where fans don&apos;t just listen&nbsp;— they own a
@@ -196,8 +204,8 @@ function LightHomePage() {
           {/* CTAs */}
           <motion.div
             {...fadeUp}
-            transition={{ ...fadeUp.transition, delay: 0.65 }}
-            className="flex flex-col sm:flex-row gap-3 justify-center"
+            transition={{ ...fadeUp.transition, delay: 0.5 }}
+            className="flex flex-col sm:flex-row gap-3 justify-start"
           >
             <Link
               href="/player"
@@ -237,8 +245,8 @@ function LightHomePage() {
               id="what-heading"
               initial={{ clipPath: "inset(100% 0 0 0)" }}
               whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ type: "spring", stiffness: 80, damping: 30 }}
               className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-3"
             >
               What is VCEEZY?
@@ -257,8 +265,8 @@ function LightHomePage() {
           {/* Card 1 — Own */}
           <motion.article
             {...fadeUp}
-            whileHover={{ y: -4 }}
-            transition={{ ...fadeUp.transition, delay: 0, type: "spring", stiffness: 300, damping: 24 }}
+            transition={{ ...fadeUp.transition, delay: 0 }}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
             className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
@@ -297,8 +305,8 @@ function LightHomePage() {
           {/* Card 2 — Listen */}
           <motion.article
             {...fadeUp}
-            whileHover={{ y: -4 }}
-            transition={{ ...fadeUp.transition, delay: 0.1, type: "spring", stiffness: 300, damping: 24 }}
+            transition={{ ...fadeUp.transition, delay: 0.08 }}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
             className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
@@ -337,8 +345,8 @@ function LightHomePage() {
           {/* Card 3 — Connect */}
           <motion.article
             {...fadeUp}
-            whileHover={{ y: -4 }}
-            transition={{ ...fadeUp.transition, delay: 0.2, type: "spring", stiffness: 300, damping: 24 }}
+            transition={{ ...fadeUp.transition, delay: 0.16 }}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
             className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
@@ -385,57 +393,42 @@ function LightHomePage() {
       </section>
 
       {/* ─────────────────────────────────────────────
-          3. JOURNEY — Timeline
+          3. HISTORY — Timeline
       ───────────────────────────────────────────── */}
       <section
-        aria-labelledby="journey-heading"
+        id="history"
+        aria-labelledby="history-heading"
         className="w-full py-24 px-4 sm:px-6"
         style={{ background: "var(--color-bg)" }}
       >
         <div className="max-w-2xl mx-auto">
-          <motion.div className="text-center mb-16" {...fadeUp}>
+          <motion.div className="mb-16" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
-                id="journey-heading"
+                id="history-heading"
                 initial={{ clipPath: "inset(100% 0 0 0)" }}
                 whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
-                The Journey
+                History
               </motion.h2>
             </div>
             <p className="text-base text-[--color-text-secondary]">
-              From a bold idea on Hedera to a living music universe.
+              From 2021 to today.
             </p>
           </motion.div>
 
-          {/* Timeline */}
-          <ol className="relative pl-8" aria-label="VCEEZY milestones">
-            {/* Vertical rule */}
-            <div
-              aria-hidden="true"
-              className="absolute left-3 top-2 bottom-2 w-px"
-              style={{ background: "var(--color-border)" }}
-            />
-
+          {/* Timeline — clean list, no vertical rule or dots */}
+          <ol aria-label="VCEEZY milestones">
             {timeline.map((entry, i) => (
               <motion.li
                 key={entry.title}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.12 }}
-                className="relative mb-10 last:mb-0"
+                transition={{ ...fadeUp.transition, delay: i * 0.06 }}
+                className="mb-10 last:mb-0"
               >
-                {/* Timeline dot */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2"
-                  style={{
-                    background: "var(--color-bg)",
-                    borderColor: "var(--color-border-active)",
-                  }}
-                />
                 <span
                   className="text-xs font-medium tracking-wide uppercase mb-1 block text-[--color-text-muted]"
                 >
@@ -457,12 +450,13 @@ function LightHomePage() {
           4. LOST TAPES — Feature section
       ───────────────────────────────────────────── */}
       <section
+        id="lost-tapes"
         aria-labelledby="lost-tapes-heading"
         className="w-full py-24 px-4 sm:px-6"
         style={{ background: "var(--color-accent-soft)" }}
       >
         <div className="max-w-5xl mx-auto">
-          <motion.div className="text-center mb-14" {...fadeUp}>
+          <motion.div className="mb-14" {...fadeUp}>
             <span className="inline-block text-xs font-medium tracking-widest uppercase mb-4 text-[--color-text-muted]">
               2025 Collection
             </span>
@@ -471,14 +465,14 @@ function LightHomePage() {
                 id="lost-tapes-heading"
                 initial={{ clipPath: "inset(100% 0 0 0)" }}
                 whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 Lost Tapes
               </motion.h2>
             </div>
-            <p className="text-base text-[--color-text-secondary] max-w-xl mx-auto leading-relaxed">
+            <p className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed">
               Music has been static for centuries. LOST TAPES changes that.
               Fans and collectors step inside the creative process,
               collaborating with Vcente! and select artists to unlock tracks
@@ -495,7 +489,7 @@ function LightHomePage() {
               <motion.div
                 key={stem.num}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.12 }}
+                transition={{ ...fadeUp.transition, delay: i * 0.06 }}
                 className="rounded-2xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] p-6"
               >
                 <div className="text-xs font-medium tracking-widest uppercase mb-3 text-[--color-text-muted]">
@@ -522,14 +516,14 @@ function LightHomePage() {
         style={{ background: "var(--color-bg)" }}
       >
         <div className="max-w-4xl mx-auto">
-          <motion.div className="text-center mb-12" {...fadeUp}>
+          <motion.div className="mb-12" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
                 id="artist-heading"
                 initial={{ clipPath: "inset(100% 0 0 0)" }}
                 whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 Meet the Artist
@@ -600,14 +594,14 @@ function LightHomePage() {
         style={{ background: "var(--color-bg)" }}
       >
         <div className="max-w-5xl mx-auto">
-          <motion.div className="text-center mb-12" {...fadeUp}>
+          <motion.div className="mb-12" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
                 id="team-heading"
                 initial={{ clipPath: "inset(100% 0 0 0)" }}
                 whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary] mb-4"
               >
                 The Team
@@ -623,7 +617,7 @@ function LightHomePage() {
               <motion.div
                 key={member.name}
                 {...fadeUp}
-                transition={{ ...fadeUp.transition, delay: i * 0.07 }}
+                transition={{ ...fadeUp.transition, delay: i * 0.05 }}
               >
                 <CrewCard
                   name={member.name}
@@ -645,14 +639,14 @@ function LightHomePage() {
         style={{ background: "var(--color-accent-soft)" }}
       >
         <div className="max-w-2xl mx-auto">
-          <motion.div className="text-center mb-12" {...fadeUp}>
+          <motion.div className="mb-12" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
                 id="collaborators-heading"
                 initial={{ clipPath: "inset(100% 0 0 0)" }}
                 whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ type: "spring", stiffness: 80, damping: 30 }}
                 className="font-heading text-3xl sm:text-4xl font-medium tracking-tight text-[--color-text-primary]"
               >
                 Collaborators
@@ -691,22 +685,22 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="cta-heading"
-        className="w-full py-28 px-4 sm:px-6 text-center bg-[--color-accent-soft]"
+        className="w-full py-28 px-4 sm:px-6 bg-[--color-accent-soft]"
       >
         <motion.div
           className="max-w-2xl mx-auto"
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ type: "spring", stiffness: 60, damping: 25 }}
         >
           <div className="overflow-hidden mb-5">
             <motion.h2
               id="cta-heading"
               initial={{ clipPath: "inset(100% 0 0 0)" }}
               whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, ease: EASE_OUT_EXPO, delay: 0.1 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ type: "spring", stiffness: 80, damping: 30, delay: 0.05 }}
               className="font-heading text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-[--color-text-primary]"
             >
               Ready to enter the universe?
