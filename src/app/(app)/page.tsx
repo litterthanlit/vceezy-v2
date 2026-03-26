@@ -13,6 +13,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, useReducedMotion, useInView } from "framer-motion";
 import DarkTerminal from "@/components/terminal/DarkTerminal";
 import CrewCard from "@/components/archive/CrewCard";
+import { useColorScheme } from "@/hooks/useColorScheme";
 import Link from "next/link";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
 import { COLLECTION } from "@/data/collection";
@@ -255,7 +256,7 @@ function LightHomePage() {
   ];
 
   return (
-    <div className="dark:hidden bg-[--color-bg]">
+    <div className="bg-[--color-bg]">
 
       {/* ─────────────────────────────────────────────
           0. SCROLL VIDEO INTRO — cinematic entrance
@@ -1057,26 +1058,17 @@ function LightHomePage() {
 }
 
 // ---------------------------------------------------------------------------
-// DARK MODE — Interactive Vercury Terminal
-// ---------------------------------------------------------------------------
-
-function DarkHomePage() {
-  return (
-    <div className="dark-only min-h-dvh">
-      <DarkTerminal />
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// PAGE — render both, CSS handles which one is visible
+// PAGE — React-conditional rendering based on theme
 // ---------------------------------------------------------------------------
 
 export default function HomePage() {
+  const { scheme } = useColorScheme();
+  const isDark = scheme === "dark";
+
   return (
     <>
-      <LightHomePage />
-      <DarkHomePage />
+      {!isDark && <LightHomePage />}
+      {isDark && <DarkTerminal />}
     </>
   );
 }
