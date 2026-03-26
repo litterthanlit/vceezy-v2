@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/cn";
 
 export const COMMANDS = [
+  { script: "vercury", label: "Emergency transmission", loading: "Decrypting emergency broadcast..." },
   { script: "transmissions", label: "View the transmission log", loading: "Loading transmission log..." },
   { script: "crew", label: "Load crew manifest", loading: "Loading crew manifest..." },
   { script: "operator", label: "Access operator file", loading: "Loading operator file..." },

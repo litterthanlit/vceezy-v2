@@ -19,10 +19,14 @@ export default function CrewCard({ name, role, bio, image }: CrewCardProps) {
         "dark:transition-none"
       )}
     >
-      {/* Avatar — visible in light mode only, hidden in dark (terminal dossiers don't have photos) */}
+      {/* Avatar */}
       {image && (
-        <div className="w-20 h-20 rounded-2xl overflow-hidden mb-4 shrink-0 dark:hidden">
-          <img src={image} alt={name} className="w-full h-full object-cover" />
+        <div className="w-20 h-20 rounded-2xl dark:rounded-none overflow-hidden mb-4 shrink-0">
+          <img
+            src={image}
+            alt={name}
+            className="w-full h-full object-cover dark:grayscale dark:brightness-75 dark:contrast-150 dark:sepia dark:hue-rotate-[80deg] dark:saturate-[3]"
+          />
         </div>
       )}
 

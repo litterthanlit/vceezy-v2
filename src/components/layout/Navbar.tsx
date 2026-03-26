@@ -11,7 +11,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 const NAV_LINKS = [
-  { label: "History", darkLabel: "ARCHIVE", href: "/#history" },
+  { label: "History", darkLabel: null, href: "/#history" },
   { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/#lost-tapes" },
   { label: "Player", darkLabel: "PLAYER", href: "/player" },
   { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
@@ -115,11 +115,12 @@ export default function Navbar() {
                     "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                     isActive
                       ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal"
-                      : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal"
+                      : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal",
+                    !darkLabel && "dark:hidden"
                   )}
                 >
                   <span className="dark:hidden">{label}</span>
-                  <span className="hidden dark:inline">{darkLabel}</span>
+                  {darkLabel && <span className="hidden dark:inline">{darkLabel}</span>}
                 </Link>
               );
             })}
@@ -202,11 +203,12 @@ export default function Navbar() {
                   "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                   isActive
                     ? "bg-accent-soft text-text-primary font-medium dark:bg-transparent dark:text-text-secondary dark:font-normal"
-                    : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal dark:font-normal dark:text-text-muted dark:hover:bg-transparent dark:hover:text-text-secondary"
+                    : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal dark:font-normal dark:text-text-muted dark:hover:bg-transparent dark:hover:text-text-secondary",
+                  !darkLabel && "dark:hidden"
                 )}
               >
                 <span className="dark:hidden">{label}</span>
-                <span className="hidden dark:inline">{darkLabel}</span>
+                {darkLabel && <span className="hidden dark:inline">{darkLabel}</span>}
               </Link>
             );
           })}

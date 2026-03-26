@@ -91,6 +91,34 @@ export default function DarkTerminal() {
 
         {/* Section content — animated in/out */}
         <AnimatePresence mode="wait">
+          {activeSection === "vercury" && (
+            <motion.div key="vercury" {...sectionAnim}>
+              {backButton}
+              <div className="border border-error/40 p-6 sm:p-8 mb-6">
+                <h2 className="font-display text-[clamp(14px,3vw,20px)] text-error tracking-[4px] mb-6">
+                  EMERGENCY MESSAGE
+                </h2>
+                <div className="space-y-4 text-sm text-text-secondary leading-relaxed">
+                  <p>
+                    If you are reading this, you&apos;re one of the last VCEEZY on Vercury.
+                  </p>
+                  <p>
+                    We are under attack by Vrometheus. They are seeking our music energy source.
+                  </p>
+                  <p className="text-accent font-medium">
+                    Evacuate or join the battle immediately.
+                  </p>
+                  <p>
+                    What you need to know is in this space.
+                  </p>
+                  <p className="text-error font-medium tracking-[2px] uppercase pt-4 border-t border-error/20">
+                    Good Luck.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
           {activeSection === "transmissions" && (
             <motion.div key="transmissions" {...sectionAnim}>
               {backButton}
