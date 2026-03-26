@@ -1,26 +1,31 @@
 @import "tailwindcss";
 
 /* ============================================================
-   VCEEZY V2 — TERMINAL DESIGN SYSTEM
-   Tailwind CSS 4 — @theme inline syntax
+   VCEEZY V2 — DUAL THEME DESIGN SYSTEM
+   Light: Clean, modern, Geist typography, rounded, shadows
+   Dark:  Hacker terminal, monospace, square, CRT effects
+   Inspired by liftkit golden-ratio scaling (1.618)
    ============================================================ */
 
 @theme inline {
-  /* Color tokens */
-  --color-bg:              #f4f1ec;
-  --color-surface:         #ebe8e2;
-  --color-accent:          #2b6940;
-  --color-text-primary:    #1a1a1a;
-  --color-text-secondary:  #3d7a52;
-  --color-text-muted:      rgba(55, 131, 80, 0.55);
-  --color-border:          rgba(55, 131, 80, 0.12);
-  --color-border-active:   rgba(55, 131, 80, 0.25);
-  --color-error:           #c4003a;
+  /* Color tokens (light defaults) */
+  --color-bg:              #FAFAF9;
+  --color-surface:         #FFFFFF;
+  --color-accent:          #18181B;
+  --color-accent-soft:     #F4F4F5;
+  --color-text-primary:    #18181B;
+  --color-text-secondary:  #52525B;
+  --color-text-muted:      #A1A1AA;
+  --color-border:          #E4E4E7;
+  --color-border-active:   #D4D4D8;
+  --color-error:           #E5484D;
+  --color-success:         #2b6940;
 
-  /* Typography */
-  --font-display: var(--font-press-start);
-  --font-heading: var(--font-vt323);
-  --font-body:    var(--font-jetbrains);
+  /* Typography — switch via prefers-color-scheme */
+  --font-display: var(--font-geist-sans);
+  --font-heading: var(--font-geist-sans);
+  --font-body:    var(--font-geist-sans);
+  --font-mono:    var(--font-geist-mono);
 
   /* Animation */
   --animate-blink: blink 1.4s step-end infinite;
@@ -33,22 +38,42 @@
 
 /* ============================================================
    LIGHT MODE — DEFAULT
+   Clean, warm, rounded, shadowed
    ============================================================ */
 
 :root {
-  --color-bg:             #f4f1ec;
-  --color-surface:        #ebe8e2;
-  --color-accent:         #2b6940;
-  --color-text-primary:   #1a1a1a;
-  --color-text-secondary: #3d7a52;
-  --color-text-muted:     rgba(55, 131, 80, 0.55);
-  --color-border:         rgba(55, 131, 80, 0.12);
-  --color-border-active:  rgba(55, 131, 80, 0.25);
-  --color-error:          #c4003a;
+  --color-bg:             #FAFAF9;
+  --color-surface:        #FFFFFF;
+  --color-accent:         #18181B;
+  --color-accent-soft:    #F4F4F5;
+  --color-text-primary:   #18181B;
+  --color-text-secondary: #52525B;
+  --color-text-muted:     #A1A1AA;
+  --color-border:         #E4E4E7;
+  --color-border-active:  #D4D4D8;
+  --color-error:          #E5484D;
+  --color-success:        #2b6940;
+
+  /* Light mode fonts */
+  --font-display: var(--font-geist-sans);
+  --font-heading: var(--font-geist-sans);
+  --font-body:    var(--font-geist-sans);
+  --font-mono:    var(--font-geist-mono);
+
+  /* Light mode shape */
+  --radius-panel:  16px;
+  --radius-button: 10px;
+  --radius-badge:  9999px;
+  --radius-input:  8px;
+
+  /* Light mode elevation */
+  --shadow-card:   0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --shadow-hover:  0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06);
+  --shadow-dropdown: 0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
 }
 
 /* ============================================================
-   DARK MODE
+   DARK MODE — TERMINAL AESTHETIC
    ============================================================ */
 
 @media (prefers-color-scheme: dark) {
@@ -56,12 +81,31 @@
     --color-bg:             #0c0c0f;
     --color-surface:        #111116;
     --color-accent:         #85FF89;
+    --color-accent-soft:    rgba(133, 255, 137, 0.06);
     --color-text-primary:   #85FF89;
     --color-text-secondary: rgba(133, 255, 137, 0.6);
     --color-text-muted:     rgba(133, 255, 137, 0.35);
     --color-border:         rgba(133, 255, 137, 0.08);
     --color-border-active:  rgba(133, 255, 137, 0.18);
     --color-error:          #FF006E;
+    --color-success:        #85FF89;
+
+    /* Dark mode fonts — terminal */
+    --font-display: var(--font-press-start);
+    --font-heading: var(--font-vt323);
+    --font-body:    var(--font-jetbrains);
+    --font-mono:    var(--font-jetbrains);
+
+    /* Dark mode shape — sharp edges */
+    --radius-panel:  0;
+    --radius-button: 0;
+    --radius-badge:  0;
+    --radius-input:  0;
+
+    /* Dark mode elevation — none (borders only) */
+    --shadow-card:     none;
+    --shadow-hover:    none;
+    --shadow-dropdown: none;
   }
 }
 
@@ -103,7 +147,7 @@ html {
 }
 
 body {
-  font-family: var(--font-body, monospace);
+  font-family: var(--font-body, system-ui, sans-serif);
   background: var(--color-bg);
   color: var(--color-text-primary);
   min-height: 100%;
@@ -156,10 +200,6 @@ body {
       rgba(133, 255, 137, 0.006) 6px
     );
   }
-
-  /* ============================================================
-     SOFT VIGNETTE — DARK MODE ONLY
-     ============================================================ */
 
   body::after {
     content: "";
