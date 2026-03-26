@@ -15,7 +15,7 @@ export default function DataGutter() {
           100% { transform: translateY(-50%); }
         }
       `}</style>
-      <div className="fixed top-12 left-0 bottom-0 w-12 border-r border-border overflow-hidden pointer-events-none z-10 hidden lg:block">
+      <div className="fixed top-12 left-0 bottom-0 w-12 border-r border-border overflow-hidden pointer-events-none z-10 hidden dark:lg:block">
         <div
           style={{
             animation: reducedMotion ? "none" : "scroll-gutter 60s linear infinite",

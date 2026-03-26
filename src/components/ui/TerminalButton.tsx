@@ -23,7 +23,12 @@ export function TerminalButton({
   const baseStyles = cn(
     "font-body text-[13px] dark:text-[9px] uppercase tracking-[1px] dark:tracking-[2px] transition-all duration-150 inline-flex items-center justify-center",
     "rounded-[--radius-button]",
-    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+    // Light mode: physical press effect
+    "hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)]",
+    "active:scale-[0.97] active:shadow-[0_1px_2px_rgba(0,0,0,0.1)]",
+    // Dark mode: cancel transforms — terminal buttons don't bounce
+    "dark:hover:scale-100 dark:active:scale-100 dark:hover:shadow-none dark:active:shadow-none"
   );
 
   const variantStyles = {

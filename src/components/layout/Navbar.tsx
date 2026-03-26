@@ -9,7 +9,6 @@ import ConnectButton from "@/components/wallet/ConnectButton";
 const NAV_LINKS = [
   { label: "Player", darkLabel: "PLAYER", href: "/player" },
   { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
-  { label: "Archive", darkLabel: "ARCHIVE", href: "/archive" },
 ];
 
 export default function Navbar() {
@@ -21,35 +20,50 @@ export default function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-30",
         "pt-[env(safe-area-inset-top)]",
-        "bg-bg/80 backdrop-blur-lg dark:backdrop-blur-none dark:bg-bg border-b border-border"
+        // Light: frosted glass + soft drop shadow instead of a hard border
+        "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-bg",
+        "shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-none",
+        "border-b border-transparent dark:border-border"
       )}
     >
-      <div className="flex items-center justify-between px-4 sm:px-6 h-14 dark:h-12 max-w-7xl mx-auto dark:mx-0">
+      <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
         {/* Brand */}
-        <Link href="/" className="flex items-center">
-          <span className="font-display text-lg dark:text-[10px] font-bold dark:font-normal tracking-tight dark:tracking-[3px] text-text-primary dark:text-accent">
+        <Link href="/" className="flex items-center group">
+          <span
+            className={cn(
+              "font-display font-medium tracking-[-0.02em] text-lg text-text-primary",
+              "transition-opacity duration-150 group-hover:opacity-70",
+              "dark:text-[10px] dark:font-normal dark:tracking-[3px] dark:text-accent dark:group-hover:opacity-100"
+            )}
+          >
             VCEEZY
           </span>
         </Link>
 
-        {/* Nav links (desktop) */}
+        {/* Nav links — desktop */}
         <div className="hidden md:flex items-center gap-8 dark:gap-6">
-          {NAV_LINKS.map(({ label, darkLabel, href }) => (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px] transition-colors",
-                "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                pathname === href
-                  ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal"
-                  : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary"
-              )}
-            >
-              <span className="dark:hidden">{label}</span>
-              <span className="hidden dark:inline">{darkLabel}</span>
-            </Link>
-          ))}
+          {NAV_LINKS.map(({ label, darkLabel, href }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "relative text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                  "transition-colors duration-150",
+                  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                  isActive
+                    ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal border-b border-[--color-text-primary] pb-0.5 dark:border-transparent"
+                    : "text-text-secondary hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal"
+                )}
+              >
+                {/* Light mode label */}
+                <span className="dark:hidden">{label}</span>
+                {/* Dark mode label */}
+                <span className="hidden dark:inline">{darkLabel}</span>
+              </Link>
+            );
+          })}
         </div>
 
         {/* Right side */}
@@ -62,11 +76,40 @@ export default function Navbar() {
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="md:hidden text-text-muted hover:text-text-primary dark:hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+            className={cn(
+              "md:hidden p-1 rounded-lg",
+              "text-text-secondary hover:text-text-primary hover:bg-accent-soft",
+              "dark:hover:bg-transparent dark:hover:text-text-secondary",
+              "transition-colors duration-150",
+              "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+            )}
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" className="dark:hidden">
-              <path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            {/* Light mode — clean SVG */}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              aria-hidden="true"
+              className="dark:hidden"
+            >
+              {menuOpen ? (
+                <path
+                  d="M4 4l10 10M14 4L4 14"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M2 4.5h14M2 9h14M2 13.5h14"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              )}
             </svg>
+            {/* Dark mode — text glyph */}
             <span className="hidden dark:inline text-base leading-none">☰</span>
           </button>
         </div>
@@ -74,24 +117,39 @@ export default function Navbar() {
 
       {/* Mobile dropdown */}
       {menuOpen && (
-        <div className="md:hidden flex flex-col border-t border-border bg-bg px-4 sm:px-6 py-3 gap-4">
-          {NAV_LINKS.map(({ label, darkLabel, href }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMenuOpen(false)}
-              className={cn(
-                "text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px] transition-colors",
-                "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                pathname === href
-                  ? "text-text-primary dark:text-text-secondary"
-                  : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary"
-              )}
-            >
-              <span className="dark:hidden">{label}</span>
-              <span className="hidden dark:inline">{darkLabel}</span>
-            </Link>
-          ))}
+        <div
+          className={cn(
+            "md:hidden flex flex-col",
+            // Light: rounded card with shadow, floating below the bar
+            "mx-3 mb-3 rounded-[--radius-panel] shadow-[--shadow-dropdown]",
+            "bg-surface dark:bg-bg dark:rounded-none dark:shadow-none dark:mx-0 dark:mb-0",
+            "border border-border",
+            "px-4 py-3 gap-1 dark:gap-4 dark:px-4 dark:py-3"
+          )}
+        >
+          {NAV_LINKS.map(({ label, darkLabel, href }) => {
+            const isActive = pathname === href;
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMenuOpen(false)}
+                className={cn(
+                  // Light: row with hover background
+                  "flex items-center gap-2 px-3 py-2.5 rounded-lg dark:rounded-none dark:px-0 dark:py-0",
+                  "text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                  "transition-colors duration-150",
+                  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                  isActive
+                    ? "bg-accent-soft text-text-primary font-medium dark:bg-transparent dark:text-text-secondary dark:font-normal"
+                    : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal dark:font-normal dark:text-text-muted dark:hover:bg-transparent dark:hover:text-text-secondary"
+                )}
+              >
+                <span className="dark:hidden">{label}</span>
+                <span className="hidden dark:inline">{darkLabel}</span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </nav>

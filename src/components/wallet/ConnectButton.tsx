@@ -40,8 +40,11 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
     };
   }, [dropdownOpen]);
 
+  // Light: text-sm, rounded, comfortable padding
+  // Dark: tiny monospace, square, tight
   const baseButtonClass =
-    "text-[13px] dark:text-[9px] px-3 py-1.5 uppercase tracking-[1px] dark:tracking-[2px] rounded-[--radius-button] font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2";
+    "text-sm dark:text-[9px] px-4 py-2 dark:px-3 dark:py-1.5 tracking-normal dark:uppercase dark:tracking-[2px] rounded-[--radius-button] font-body transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2" +
+    " hover:scale-[1.02] active:scale-[0.97] dark:hover:scale-100 dark:active:scale-100";
 
   if (isConnecting) {
     return (
@@ -49,7 +52,9 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
         disabled
         className={cn(
           baseButtonClass,
+          // Light: filled with muted accent-soft
           "bg-accent-soft text-text-muted",
+          // Dark: terminal border
           "dark:bg-transparent dark:border dark:border-border",
           "opacity-70",
           className
@@ -72,8 +77,10 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
           aria-expanded={dropdownOpen}
           className={cn(
             baseButtonClass,
-            "bg-accent-soft text-text-secondary hover:bg-border",
-            "dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/50 dark:hover:text-accent/80",
+            // Light: subtle filled chip
+            "bg-accent-soft text-text-secondary hover:bg-border font-medium",
+            // Dark: terminal bracketed
+            "dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent/60 dark:hover:border-accent/50 dark:hover:text-accent/80 dark:font-normal",
             className
           )}
         >
@@ -82,14 +89,33 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
         </button>
 
         {dropdownOpen && (
-          <div className="absolute right-0 top-full mt-2 dark:mt-1 rounded-[--radius-panel] shadow-[--shadow-dropdown] bg-surface dark:bg-bg border border-border p-4 dark:p-3 min-w-[220px] dark:min-w-[200px] z-50">
+          <div
+            className={cn(
+              "absolute right-0 top-full mt-2 dark:mt-1 z-50",
+              "rounded-[--radius-panel] dark:rounded-none",
+              "shadow-[--shadow-dropdown] dark:shadow-none",
+              "bg-surface dark:bg-bg",
+              "border border-border",
+              "p-4 dark:p-3",
+              "min-w-[240px] dark:min-w-[200px]"
+            )}
+          >
             {/* Account ID + copy */}
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] text-text-secondary font-body">{accountId}</span>
+            <div className="flex items-center justify-between mb-3 dark:mb-2">
+              <span className="text-xs dark:text-[10px] text-text-secondary font-body font-normal dark:font-normal">
+                {accountId}
+              </span>
               <button
                 onClick={() => void navigator.clipboard.writeText(accountId)}
                 aria-label="Copy account ID"
-                className="text-[9px] text-text-muted hover:text-text-secondary ml-2 font-body cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+                className={cn(
+                  "ml-3 text-xs dark:text-[9px] font-body cursor-pointer",
+                  "px-2 py-0.5 rounded-md dark:rounded-none dark:px-0 dark:py-0",
+                  "bg-accent-soft hover:bg-border dark:bg-transparent",
+                  "text-text-secondary hover:text-text-primary dark:text-text-muted dark:hover:text-text-secondary",
+                  "transition-colors duration-100",
+                  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+                )}
               >
                 <span className="dark:hidden">Copy</span>
                 <span className="hidden dark:inline">[copy]</span>
@@ -97,12 +123,17 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
             </div>
 
             {/* Balance */}
-            <div className="text-success dark:text-accent font-medium dark:font-normal text-[10px] font-body mb-1">
+            <div className="text-text-primary dark:text-accent font-medium dark:font-normal text-sm dark:text-[10px] font-body mb-1">
               ℏ {balance?.toLocaleString() || "0"}
             </div>
 
             {/* Network */}
-            <div className="text-text-muted text-[9px] font-body mb-3">{network}</div>
+            <div className="text-text-muted text-xs dark:text-[9px] font-body mb-4 dark:mb-3">
+              {network}
+            </div>
+
+            {/* Divider — light only */}
+            <div className="border-t border-border dark:hidden mb-3" />
 
             {/* Disconnect */}
             <button
@@ -110,9 +141,17 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
                 void disconnect();
                 setDropdownOpen(false);
               }}
-              className="text-error text-[9px] font-body hover:underline cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              className={cn(
+                "font-body cursor-pointer transition-colors duration-100",
+                "text-xs dark:text-[9px]",
+                // Light: subtle error text, underline on hover
+                "text-error hover:text-error/80 hover:underline",
+                // Dark: same
+                "dark:text-error dark:hover:underline",
+                "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              )}
             >
-              <span className="dark:hidden">Disconnect</span>
+              <span className="dark:hidden">Disconnect wallet</span>
               <span className="hidden dark:inline">disconnect</span>
             </button>
           </div>
@@ -127,8 +166,10 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
       onClick={() => void connect()}
       className={cn(
         baseButtonClass,
-        "bg-accent text-white hover:bg-accent/90",
-        "dark:bg-transparent dark:text-text-muted dark:border dark:border-border dark:hover:border-border-active dark:hover:text-text-secondary",
+        // Light: filled solid — accent bg, white text, slight shadow on hover
+        "bg-accent text-white font-medium hover:bg-accent/85 hover:shadow-[0_2px_8px_rgba(0,0,0,0.12)]",
+        // Dark: terminal hollow
+        "dark:bg-transparent dark:text-text-muted dark:border dark:border-border dark:hover:border-border-active dark:hover:text-text-secondary dark:font-normal dark:shadow-none",
         className
       )}
     >

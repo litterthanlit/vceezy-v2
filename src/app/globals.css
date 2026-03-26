@@ -42,15 +42,15 @@
    ============================================================ */
 
 :root {
-  --color-bg:             #FAFAF9;
+  --color-bg:             #FCFCFC;
   --color-surface:        #FFFFFF;
-  --color-accent:         #18181B;
-  --color-accent-soft:    #F4F4F5;
-  --color-text-primary:   #18181B;
-  --color-text-secondary: #52525B;
-  --color-text-muted:     #A1A1AA;
-  --color-border:         #E4E4E7;
-  --color-border-active:  #D4D4D8;
+  --color-accent:         #1A1A1A;
+  --color-accent-soft:    #F0F0ED;
+  --color-text-primary:   #1A1A1A;
+  --color-text-secondary: #6B6B6B;
+  --color-text-muted:     #ABABAB;
+  --color-border:         rgba(0, 0, 0, 0.10);
+  --color-border-active:  rgba(0, 0, 0, 0.15);
   --color-error:          #E5484D;
   --color-success:        #2b6940;
 
@@ -61,15 +61,35 @@
   --font-mono:    var(--font-geist-mono);
 
   /* Light mode shape */
-  --radius-panel:  16px;
-  --radius-button: 10px;
+  --radius-panel:  20px;
+  --radius-button: 9999px;
   --radius-badge:  9999px;
-  --radius-input:  8px;
+  --radius-input:  12px;
+  --radius-card:   24px;
 
   /* Light mode elevation */
-  --shadow-card:   0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
-  --shadow-hover:  0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06);
-  --shadow-dropdown: 0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-card:     0 1px 2px rgba(0,0,0,0.03);
+  --shadow-hover:    0 4px 12px rgba(0,0,0,0.05);
+  --shadow-lg:       0 8px 24px rgba(0,0,0,0.06);
+  --shadow-dropdown: 0 4px 12px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.03);
+
+  /* Brand accent — monochrome */
+  --color-accent-brand:      #1A1A1A;
+  --color-accent-brand-soft: #F0F0ED;
+
+  /* Golden-ratio scaling (inspired by liftkit) */
+  --scale:     1.618;
+  --space-xs:  0.382rem;  /* 1/scale^2 */
+  --space-sm:  0.618rem;  /* 1/scale   */
+  --space-md:  1rem;
+  --space-lg:  1.618rem;
+  --space-xl:  2.618rem;  /* scale^2   */
+  --space-2xl: 4.236rem;  /* scale^3   */
+  --space-3xl: 6.854rem;  /* scale^4   */
+
+  /* Section spacing */
+  --section-py:  5rem;
+  --section-gap: 3rem;
 }
 
 /* ============================================================
@@ -105,7 +125,12 @@
     /* Dark mode elevation — none (borders only) */
     --shadow-card:     none;
     --shadow-hover:    none;
+    --shadow-lg:       none;
     --shadow-dropdown: none;
+
+    /* Brand accent */
+    --color-accent-brand:      #85FF89;
+    --color-accent-brand-soft: rgba(133, 255, 137, 0.06);
   }
 }
 

@@ -33,26 +33,46 @@ export default function TransmissionSection({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
     >
-      <div className="flex items-center gap-2 mb-4 pb-2 border-b border-border">
+      {/* Section header — light: clean label row / dark: terminal transmission line */}
+      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+        {/* Light mode: subtle accent dot. Dark mode: same dot, pulsing */}
         <span
           className={cn(
-            "w-1.5 h-1.5 rounded-full animate-pulse",
-            dotColor === "accent" ? "bg-accent" : "bg-error"
+            "w-2 h-2 rounded-full shrink-0",
+            "dark:animate-pulse dark:w-1.5 dark:h-1.5",
+            dotColor === "accent" ? "bg-accent/20 dark:bg-accent" : "bg-error/20 dark:bg-error"
           )}
         />
-        <span className="text-[9px] tracking-[2px] text-text-muted uppercase font-body">
+
+        {/* Light mode: clean year label only */}
+        <span className="text-xs font-medium text-text-muted tracking-wide dark:hidden">
+          {year}
+        </span>
+
+        {/* Dark mode: full terminal string */}
+        <span className="hidden dark:inline text-[9px] tracking-[2px] text-text-muted uppercase font-body">
           › transmission_{id} // {codename}
         </span>
-        <span className="ml-auto text-[9px] tabular-nums text-accent/10">
+
+        {/* Date — subtle in light, barely-there in dark */}
+        <span className="ml-auto text-xs tabular-nums text-text-muted/50 dark:text-[9px] dark:text-accent/10">
           {date}
         </span>
       </div>
-      <h2 className="font-heading text-2xl text-accent tracking-[3px]">
+
+      {/* Title — light: large clean heading / dark: tracked terminal heading */}
+      <h2 className="font-heading text-2xl sm:text-3xl text-accent tracking-normal dark:tracking-[3px] dark:text-2xl mb-1">
         {title}
       </h2>
-      <p className="text-[10px] text-text-muted tracking-[2px] uppercase mb-3">
+
+      {/* Subtitle — light: hidden (year shown in header) / dark: shown below title */}
+      <p className="hidden dark:block text-[10px] text-text-muted tracking-[2px] uppercase mb-3">
         {year}
       </p>
+
+      {/* Light mode spacing between title and content */}
+      <div className="mb-4 dark:hidden" />
+
       {children}
     </motion.section>
   );
