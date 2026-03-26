@@ -203,12 +203,12 @@ export default function DarkTerminal() {
               {backButton}
               <TransmissionSection id="007" codename="crew" date="6 ACTIVE" title="CREW" year="THE TEAM">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <CrewCard name="BATTY HATTIE" role="V1 Artist" bio="OG day one. Peak British energy. Makes unhinged GIFs and talks spotted dick like it's a personality trait." />
-                  <CrewCard name="FISHWALLET" role="Community Manager" bio="Meme engine, audiophile carpenter, backyard farmer. If he's not building something, he's dropping a pun no one asked for." />
-                  <CrewCard name="R3N_LY!" role="Mod / Collaborator" bio="OG, music fiend, HGraph Punk co-founder, Philly cat whisperer. GO BIRDS!" />
-                  <CrewCard name="LITT" role="Mod / Visual Artist" bio="Website architect, Discord guardian, LOST TAPES font mastermind. Mention Clipse or Kanye and he breaks from the matrix." />
-                  <CrewCard name="FRESH" role="Moderator" bio="VCEEZY OG, sushi and crypto obsessive. Posts stickers like an Olympic sport." />
-                  <CrewCard name="ANN" role="3D Artist" bio="Mysterious wizard behind V2 and LOST TAPES. No one really knows her… which only makes her art hit harder." />
+                  <CrewCard name="BATTY HATTIE" role="V1 Artist" bio="OG day one. Peak British energy. Makes unhinged GIFs and talks spotted dick like it's a personality trait." darkImage="/images/team-batty-hattie-dithered.jpg" />
+                  <CrewCard name="FISHWALLET" role="Community Manager" bio="Meme engine, audiophile carpenter, backyard farmer. If he's not building something, he's dropping a pun no one asked for." darkImage="/images/team-fishwallet-dithered.jpg" />
+                  <CrewCard name="R3N_LY!" role="Mod / Collaborator" bio="OG, music fiend, HGraph Punk co-founder, Philly cat whisperer. GO BIRDS!" darkImage="/images/team-r3n-ly-dithered.jpg" />
+                  <CrewCard name="LITT" role="Mod / Visual Artist" bio="Website architect, Discord guardian, LOST TAPES font mastermind. Mention Clipse or Kanye and he breaks from the matrix." darkImage="/images/team-litt-dithered.jpg" />
+                  <CrewCard name="FRESH" role="Moderator" bio="VCEEZY OG, sushi and crypto obsessive. Posts stickers like an Olympic sport." darkImage="/images/team-fresh-dithered.jpg" />
+                  <CrewCard name="ANN" role="3D Artist" bio="Mysterious wizard behind V2 and LOST TAPES. No one really knows her… which only makes her art hit harder." darkImage="/images/team-ann-dithered.jpg" />
                 </div>
               </TransmissionSection>
             </motion.div>

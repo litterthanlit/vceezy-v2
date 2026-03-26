@@ -5,9 +5,10 @@ interface CrewCardProps {
   role: string;
   bio: string;
   image?: string;
+  darkImage?: string;
 }
 
-export default function CrewCard({ name, role, bio, image }: CrewCardProps) {
+export default function CrewCard({ name, role, bio, image, darkImage }: CrewCardProps) {
   return (
     <div
       className={cn(
@@ -20,13 +21,14 @@ export default function CrewCard({ name, role, bio, image }: CrewCardProps) {
       )}
     >
       {/* Avatar */}
-      {image && (
+      {(image || darkImage) && (
         <div className="w-20 h-20 rounded-2xl dark:rounded-none overflow-hidden mb-4 shrink-0">
-          <img
-            src={image}
-            alt={name}
-            className="w-full h-full object-cover dark:grayscale dark:brightness-75 dark:contrast-150 dark:sepia dark:hue-rotate-[80deg] dark:saturate-[3]"
-          />
+          {darkImage && (
+            <img src={darkImage} alt={name} className="hidden dark:block w-full h-full object-cover" />
+          )}
+          {image && (
+            <img src={image} alt={name} className={`w-full h-full object-cover ${darkImage ? "dark:hidden" : ""}`} />
+          )}
         </div>
       )}
 
