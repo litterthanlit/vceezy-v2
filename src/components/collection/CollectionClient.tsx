@@ -115,6 +115,32 @@ export default function CollectionClient() {
 
   const totalOwned = ownedV1WithImages.length + ownedV2FromCollection.length;
 
+  // Resolve IPFS JSON metadata to get image + name
+  const resolveIpfsMetadata = useCallback(async (metadataBase64: string): Promise<{ name: string; image: string } | null> => {
+    try {
+      const decoded = atob(metadataBase64);
+      if (!decoded.startsWith("ipfs://") || !decoded.includes(".json")) return null;
+      // Use path-style gateway (better CORS than subdomain)
+      const cid = decoded.replace("ipfs://", "");
+      const res = await fetch(`https://ipfs.io/ipfs/${cid}`);
+      if (!res.ok) {
+        // Fallback gateway
+        const res2 = await fetch(`https://gateway.pinata.cloud/ipfs/${cid}`);
+        if (!res2.ok) return null;
+        const json = await res2.json();
+        const image = json.image?.startsWith("ipfs://")
+          ? `https://ipfs.io/ipfs/${json.image.replace("ipfs://", "")}`
+          : json.image || "";
+        return { name: json.name || "", image };
+      }
+      const json = await res.json();
+      const image = json.image?.startsWith("ipfs://")
+        ? `https://ipfs.io/ipfs/${json.image.replace("ipfs://", "")}`
+        : json.image || "";
+      return { name: json.name || "", image };
+    } catch { return null; }
+  }, []);
+
   // Fetch NFTs from mirror node when selecting non-V2 collections
   const fetchMirrorCollection = useCallback(async (tokenId: string) => {
     setMirrorLoading(true);
@@ -127,23 +153,48 @@ export default function CollectionClient() {
       const data = await res.json();
       const localImage = localImageMap.get(tokenId) || "";
       const col = COLLECTIONS.find((c) => c.tokenId === tokenId);
-      const nfts: CollectionNFT[] = (data.nfts || []).map((nft: any) => ({
-        serialNumber: nft.serial_number,
-        tokenId: nft.token_id,
-        name: col ? `${col.label} #${nft.serial_number}` : `#${nft.serial_number}`,
-        description: "",
-        image: localImage,
-        modelUrl: null,
-        owner: nft.account_id,
-        attributes: [],
-      }));
+
+      // If no local image, try resolving IPFS metadata for each NFT
+      const rawNfts = data.nfts || [];
+      let nfts: CollectionNFT[];
+
+      if (!localImage && rawNfts.length > 0) {
+        // Resolve metadata in parallel for collections with JSON metadata (like Punks)
+        const resolved = await Promise.all(
+          rawNfts.map(async (nft: any) => {
+            const meta = await resolveIpfsMetadata(nft.metadata);
+            return {
+              serialNumber: nft.serial_number,
+              tokenId: nft.token_id,
+              name: meta?.name || `${col?.label || ""} #${nft.serial_number}`,
+              description: "",
+              image: meta?.image || "",
+              modelUrl: null,
+              owner: nft.account_id,
+              attributes: [],
+            };
+          })
+        );
+        nfts = resolved;
+      } else {
+        nfts = rawNfts.map((nft: any) => ({
+          serialNumber: nft.serial_number,
+          tokenId: nft.token_id,
+          name: col ? `${col.label} #${nft.serial_number}` : `#${nft.serial_number}`,
+          description: "",
+          image: localImage,
+          modelUrl: null,
+          owner: nft.account_id,
+          attributes: [],
+        }));
+      }
       setMirrorNfts(nfts);
     } catch {
       setMirrorNfts([]);
     } finally {
       setMirrorLoading(false);
     }
-  }, [localImageMap]);
+  }, [localImageMap, resolveIpfsMetadata]);
 
   // Fetch all VIP CDs across multiple token IDs
   const fetchVipCollection = useCallback(async (tokenIds: string[], localImage: string, label: string) => {
