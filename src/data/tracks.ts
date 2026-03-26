@@ -183,6 +183,8 @@ export const MOCK_TRACKS: MusicNFT[] = [
     bpm: 132,
     description:
       "Step 1 of 5 in LOST TAPES — the first dynamic Web3 music experience. The Foundation stem: drums only. Fans unlock this layer first, beginning the collaborative journey toward the complete track.",
+    // Stem type drives the cassette tape color in the player (see CassetteTape.tsx)
+    stem: "drums",
     nft: {
       tokenId: "0.0.1234507",
       serialNumber: 1112,
@@ -211,6 +213,8 @@ export const MOCK_TRACKS: MusicNFT[] = [
     bpm: 132,
     description:
       "The completed LOST TAPES experience — all five stems unlocked: Foundation, Vocals, Guitars, Full Stack, and Completion. The culmination of VCEEZY's interactive collaborative vision for Web3 music.",
+    // Stem type drives the cassette tape color in the player (see CassetteTape.tsx)
+    stem: "full-stack",
     nft: {
       tokenId: "0.0.1234508",
       serialNumber: 1611,

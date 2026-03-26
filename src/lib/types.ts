@@ -31,6 +31,12 @@ export interface MusicNFT extends Track {
   nft: NFTMetadata;
   description: string;
   attributes: { trait: string; value: string }[];
+  /**
+   * Stem type for Lost Tapes tracks — drives the cassette tape color in
+   * the player. One of: "drums" | "vocals" | "guitars" | "bass" | "full-stack"
+   * Undefined for all non-Lost-Tapes tracks.
+   */
+  stem?: string;
 }
 
 // ── V2 Collection types ──────────────────────────────────────

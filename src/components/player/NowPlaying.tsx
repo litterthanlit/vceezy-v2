@@ -2,7 +2,10 @@
 
 import { useRef } from "react";
 import { usePlayer } from "@/hooks/usePlayer";
+import { useWallet } from "@/hooks/useWallet";
+import { useOwnsLostTape } from "@/hooks/useOwnsLostTape";
 import Waveform from "@/components/player/Waveform";
+import CassetteTape from "@/components/player/CassetteTape";
 import { cn } from "@/lib/cn";
 
 function formatTime(seconds: number): string {
@@ -24,7 +27,22 @@ export default function NowPlaying() {
     seek,
   } = usePlayer();
 
+  const { isConnected } = useWallet();
+  const { ownsLostTape } = useOwnsLostTape();
+
   const barRef = useRef<HTMLDivElement>(null);
+
+  // Show the animated cassette when:
+  //   1. Wallet is connected
+  //   2. User owns at least one Lost Tape NFT
+  //   3. The current track is from the Lost Tapes collection
+  const isLostTapesTrack =
+    currentTrack?.attributes.some(
+      (a) => a.trait === "Collection" && a.value === "Lost Tapes"
+    ) ?? false;
+
+  // Show cassette for any Lost Tapes track (wallet check comes later with real token ID)
+  const showCassette = isLostTapesTrack;
 
   const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = barRef.current?.getBoundingClientRect();
@@ -48,19 +66,31 @@ export default function NowPlaying() {
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 p-8">
-      {/* Album art */}
-      <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-2xl dark:rounded-none flex items-center justify-center mb-4">
-        {/* Light mode: track title placeholder */}
-        <span className="text-text-muted text-sm dark:hidden">{currentTrack.title}</span>
-        {/* Dark mode: ASCII cassette art */}
-        <pre className="text-[8px] text-text-muted leading-tight select-none hidden dark:block">
+      {/* Album art / cassette */}
+      {showCassette ? (
+        // Lost Tapes: animated SVG cassette with per-stem color
+        <div className="mb-4">
+          <CassetteTape
+            stem={currentTrack.stem ?? "full-stack"}
+            isPlaying={isPlaying}
+            size={200}
+          />
+        </div>
+      ) : (
+        // Standard album art placeholder (non-Lost-Tapes tracks)
+        <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-2xl dark:rounded-none flex items-center justify-center mb-4">
+          {/* Light mode: track title placeholder */}
+          <span className="text-text-muted text-sm dark:hidden">{currentTrack.title}</span>
+          {/* Dark mode: ASCII cassette art */}
+          <pre className="text-[8px] text-text-muted leading-tight select-none hidden dark:block">
 {`  ╔══════╗
   ║ ◉    ║
   ║   ♫  ║
   ║    ◉ ║
   ╚══════╝`}
-        </pre>
-      </div>
+          </pre>
+        </div>
+      )}
 
       {/* Waveform */}
       <Waveform isPlaying={isPlaying} className="my-6 h-10 w-60" />
