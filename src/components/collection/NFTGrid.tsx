@@ -9,9 +9,10 @@ const PAGE_SIZE = 50;
 
 interface NFTGridProps {
   nfts: CollectionNFT[];
+  ownedSerials?: Set<number>;
 }
 
-export default function NFTGrid({ nfts }: NFTGridProps) {
+export default function NFTGrid({ nfts, ownedSerials }: NFTGridProps) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("serial-asc");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -75,7 +76,11 @@ export default function NFTGrid({ nfts }: NFTGridProps) {
       {/* Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
         {displayed.map((nft) => (
-          <NFTCard key={nft.serialNumber} nft={nft} />
+          <NFTCard
+            key={nft.serialNumber}
+            nft={nft}
+            isOwned={ownedSerials?.has(nft.serialNumber)}
+          />
         ))}
       </div>
 

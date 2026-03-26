@@ -4,9 +4,10 @@ import type { CollectionNFT } from "@/lib/types";
 
 interface NFTCardProps {
   nft: CollectionNFT;
+  isOwned?: boolean;
 }
 
-export default function NFTCard({ nft }: NFTCardProps) {
+export default function NFTCard({ nft, isOwned }: NFTCardProps) {
   const visibleTraits = nft.attributes
     .filter((a) => a.value !== "None")
     .slice(0, 3);
@@ -16,15 +17,26 @@ export default function NFTCard({ nft }: NFTCardProps) {
       href={`/nft/${nft.serialNumber}`}
       className="group block focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
     >
-      <TerminalPanel className="rounded-2xl dark:rounded-none group-hover:shadow-[--shadow-hover] dark:group-hover:shadow-none group-hover:border-border-active transition-all duration-200">
+      <TerminalPanel
+        className={`rounded-2xl dark:rounded-none group-hover:shadow-[--shadow-hover] dark:group-hover:shadow-none group-hover:border-border-active transition-all duration-200 ${
+          isOwned ? "shadow-[0_0_16px_rgba(0,255,65,0.12)] dark:shadow-[0_0_16px_rgba(0,255,65,0.15)]" : ""
+        }`}
+      >
         {/* NFT image */}
-        <div className="aspect-square bg-accent-soft dark:bg-accent/[0.03] rounded-xl dark:rounded-none border border-border overflow-hidden -mx-4 -mt-4 mb-0">
+        <div className="relative aspect-square bg-accent-soft dark:bg-accent/[0.03] rounded-xl dark:rounded-none border border-border overflow-hidden -mx-4 -mt-4 mb-0">
           <img
             src={nft.image}
             alt={nft.name}
             loading="lazy"
             className="w-full h-full object-cover"
           />
+          {isOwned && (
+            <span className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded-full bg-[#22c55e] dark:bg-[#85FF89]" aria-label="Owned">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M2 5.5L4 7.5L8 3" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="dark:stroke-[#0c0c0f]" />
+              </svg>
+            </span>
+          )}
         </div>
 
         {/* Info */}

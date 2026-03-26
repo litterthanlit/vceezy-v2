@@ -1,109 +1,108 @@
 // ============================================================
-// VCEEZY V2 — Hedera client helpers
-// ============================================================
-// All blockchain calls are currently mock/stub implementations.
-// Real mirror-node and SDK calls will replace them in a later
-// sprint once HashPack credentials are available.
+// VCEEZY V2 — Hedera mirror node queries (mainnet)
 // ============================================================
 
 import type { CollectionNFT } from "@/lib/types";
-import { COLLECTION } from "@/data/collection";
 
-// ── Network resolution ────────────────────────────────────────
+const MIRROR_NODE = "https://mainnet.mirrornode.hedera.com/api/v1";
+export const VCEEZY_TOKEN_ID = "0.0.1380808";
 
-type HederaNetwork = "testnet" | "mainnet";
-
-function resolveNetwork(): HederaNetwork {
-  const env = process.env.NEXT_PUBLIC_HEDERA_NETWORK;
-  if (env === "mainnet") return "mainnet";
-  return "testnet";
-}
-
-// ── Client factory ────────────────────────────────────────────
-
-/**
- * Returns a Hedera Client configured for the current network.
- *
- * In a production app you would supply operator credentials so
- * the client can submit fee-payer transactions.  For now the
- * client is returned without an operator — sufficient for
- * read-only queries and for building unsigned transactions that
- * HashPack will sign.
- */
 export async function getHederaClient() {
   const { Client } = await import("@hashgraph/sdk");
-  const network = resolveNetwork();
-  if (network === "mainnet") {
-    return Client.forMainnet();
-  }
-  return Client.forTestnet();
+  return Client.forMainnet();
 }
 
-// ── NFT query ─────────────────────────────────────────────────
+// Fetch HBAR balance (mirror node returns tinybars)
+export async function queryAccountBalance(accountId: string): Promise<number> {
+  const res = await fetch(`${MIRROR_NODE}/accounts/${accountId}`, {
+    headers: { Accept: "application/json" },
+  });
 
-/**
- * Returns CollectionNFTs owned by `accountId`.
- *
- * Filters the imported V2 collection by the owner field.
- * A future iteration could call the Mirror Node live:
- *   GET /api/v1/accounts/{accountId}/nfts
- */
+  if (!res.ok) throw new Error(`Mirror node error: ${res.status}`);
+  const data = (await res.json()) as { balance?: { balance?: number } };
+  const tinybars = data.balance?.balance ?? 0;
+  return tinybars / 1e8;
+}
+
+// Fetch VCEEZY V2 NFTs owned by accountId
+export interface MirrorNFT {
+  serial_number: number;
+  token_id: string;
+  account_id: string;
+  metadata: string; // base64-encoded
+}
+
 export async function queryNFTsForAccount(
-  accountId: string,
+  accountId: string
 ): Promise<CollectionNFT[]> {
-  // Simulate a short network round-trip
-  await new Promise<void>((resolve) => setTimeout(resolve, 400));
+  let url: string | null =
+    `${MIRROR_NODE}/accounts/${accountId}/nfts?token.id=${VCEEZY_TOKEN_ID}&limit=100&order=asc`;
 
-  return COLLECTION.filter((nft) => nft.owner === accountId);
+  const allNFTs: MirrorNFT[] = [];
+
+  while (url) {
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
+    });
+
+    if (!res.ok) {
+      if (res.status === 404) break;
+      throw new Error(`Mirror node error: ${res.status}`);
+    }
+
+    const data = (await res.json()) as {
+      nfts: MirrorNFT[];
+      links?: { next?: string | null };
+    };
+    allNFTs.push(...data.nfts);
+    url = data.links?.next
+      ? `https://mainnet.mirrornode.hedera.com${data.links.next}`
+      : null;
+  }
+
+  return allNFTs.map((nft) => {
+    let metadataStr = "";
+    try {
+      metadataStr = atob(nft.metadata);
+    } catch {
+      /* ignore decode errors */
+    }
+
+    return {
+      serialNumber: nft.serial_number,
+      tokenId: nft.token_id,
+      name: `VCEEZY V2 #${nft.serial_number}`,
+      description: "",
+      image: metadataStr.startsWith("ipfs://")
+        ? `https://ipfs.io/ipfs/${metadataStr.replace("ipfs://", "")}`
+        : "",
+      modelUrl: null,
+      owner: accountId,
+      attributes: [],
+    };
+  });
 }
 
-// ── Token info ────────────────────────────────────────────────
-
-/**
- * Fetches token-level metadata for a given Hedera token ID.
- *
- * Placeholder — will call Mirror Node:
- *   GET /api/v1/tokens/{tokenId}
- */
+// Fetch token-level metadata
 export async function queryTokenInfo(tokenId: string): Promise<unknown> {
-  await new Promise<void>((resolve) => setTimeout(resolve, 200));
-
-  return {
-    tokenId,
-    name: "VCEEZY Music NFT",
-    symbol: "VCEEZY",
-    type: "NON_FUNGIBLE_UNIQUE",
-    network: resolveNetwork(),
-  };
+  const res = await fetch(`${MIRROR_NODE}/tokens/${tokenId}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`Mirror node error: ${res.status}`);
+  return res.json();
 }
 
-// ── Mint transaction builder ──────────────────────────────────
-
+// Mint transaction builder (placeholder for future use)
 interface MintTransactionDraft {
   tokenId: string;
   metadata: string;
-  network: HederaNetwork;
-  /** Populated once the real SDK call is wired up */
+  network: "mainnet";
   transaction: null;
 }
 
-/**
- * Builds a draft transaction object for minting an NFT serial.
- *
- * Placeholder — will use `TokenMintTransaction` from the SDK
- * once an operator key is available.  Returns a plain object
- * today so callers can begin building UI against the shape.
- */
 export async function prepareMintTransaction(
   tokenId: string,
   metadata: string
 ): Promise<MintTransactionDraft> {
-  await new Promise<void>((resolve) => setTimeout(resolve, 100));
-
-  return {
-    tokenId,
-    metadata,
-    network: resolveNetwork(),
-    transaction: null,
-  };
+  return { tokenId, metadata, network: "mainnet", transaction: null };
 }

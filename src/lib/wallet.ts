@@ -1,13 +1,9 @@
 // ============================================================
-// VCEEZY V2 — Wallet connection abstraction
+// VCEEZY V2 — HashConnect v3 wallet connection
 // ============================================================
-// Simulated wallet connection for development.
-// When ready for production, wire in HashConnect or
-// @hashgraph/hedera-wallet-connect with a real WalletConnect
-// project ID.
+// Requires NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID in .env.local
+// Get a free ID at https://cloud.walletconnect.com
 // ============================================================
-
-// ── Types ─────────────────────────────────────────────────────
 
 export interface WalletConnectionResult {
   accountId: string;
@@ -23,49 +19,100 @@ export interface SignResult {
 type ConnectionCallback = (result: WalletConnectionResult) => void;
 type DisconnectionCallback = () => void;
 
-// ── Internal state ────────────────────────────────────────────
-
-let _isConnected = false;
+let _hc: any = null;
 let _accountId: string | null = null;
+let _isConnected = false;
 let _onConnect: ConnectionCallback | null = null;
 let _onDisconnect: DisconnectionCallback | null = null;
 
-// ── Mock helpers ──────────────────────────────────────────────
-
-function generateMockAccountId(): string {
-  const num = Math.floor(100_000 + Math.random() * 899_999);
-  return `0.0.${num}`;
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// ── Public API ────────────────────────────────────────────────
+const APP_METADATA = {
+  name: "VCEEZY",
+  description: "A Universe of Sound — Music NFTs on Hedera",
+  icons: ["https://vceezy.com/icon.png"],
+  url: typeof window !== "undefined" ? window.location.origin : "https://vceezy.com",
+};
 
 export async function initWallet(): Promise<void> {
-  // No-op for mock mode. When wiring HashConnect, initialize here.
+  if (typeof window === "undefined") return;
+  if (_hc) return;
+
+  const { HashConnect, HashConnectConnectionState } = await import("hashconnect");
+  const { LedgerId } = await import("@hashgraph/sdk");
+
+  const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "";
+  if (!projectId) {
+    console.warn(
+      "[wallet] NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is not set. " +
+      "Get a free ID at https://cloud.walletconnect.com"
+    );
+  }
+
+  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, false);
+
+  _hc.pairingEvent.on((sessionData: { accountIds: string[]; network: string }) => {
+    const id = sessionData.accountIds[0] ?? null;
+    if (id) {
+      _accountId = id;
+      _isConnected = true;
+      _onConnect?.({ accountId: id, network: "mainnet" });
+    }
+  });
+
+  _hc.disconnectionEvent.on(() => {
+    _accountId = null;
+    _isConnected = false;
+    _onDisconnect?.();
+  });
+
+  _hc.connectionStatusChangeEvent.on((status: string) => {
+    if (status === HashConnectConnectionState.Paired) {
+      const ids: string[] =
+        _hc.connectedAccountIds?.map((a: { toString: () => string }) => a.toString()) ?? [];
+      if (ids.length > 0 && !_isConnected) {
+        _accountId = ids[0];
+        _isConnected = true;
+        _onConnect?.({ accountId: ids[0], network: "mainnet" });
+      }
+    } else if (status === HashConnectConnectionState.Disconnected && _isConnected) {
+      _accountId = null;
+      _isConnected = false;
+      _onDisconnect?.();
+    }
+  });
+
+  await _hc.init();
 }
 
 export async function connectWallet(): Promise<WalletConnectionResult> {
   await initWallet();
 
-  // Simulate connection latency
-  await delay(1200);
+  if (_isConnected && _accountId) {
+    return { accountId: _accountId, network: "mainnet" };
+  }
 
-  const accountId = generateMockAccountId();
-  _isConnected = true;
-  _accountId = accountId;
+  return new Promise<WalletConnectionResult>((resolve, reject) => {
+    const timeout = setTimeout(
+      () => reject(new Error("Wallet connection timed out")),
+      5 * 60 * 1000
+    );
 
-  const result: WalletConnectionResult = { accountId, network: "testnet" };
-  _onConnect?.(result);
-  return result;
+    const prev = _onConnect;
+    _onConnect = (result) => {
+      clearTimeout(timeout);
+      _onConnect = prev ?? null;
+      resolve(result);
+    };
+
+    void _hc.openPairingModal("dark");
+  });
 }
 
 export async function disconnectWallet(): Promise<void> {
-  _isConnected = false;
+  if (_hc) {
+    try { await _hc.disconnect(); } catch { /* best-effort */ }
+  }
   _accountId = null;
-  _onDisconnect?.();
+  _isConnected = false;
 }
 
 export function getAccountId(): string | null {
@@ -76,29 +123,31 @@ export function isWalletConnected(): boolean {
   return _isConnected;
 }
 
-export async function signTransaction(
-  transaction: unknown
-): Promise<SignResult> {
-  if (!_isConnected || !_accountId) {
-    return { success: false, transactionId: null, error: "No wallet connected" };
-  }
-
-  // Simulate user approving in HashPack (~1.5s)
-  await delay(1500);
-
-  const mockTxId = `0.0.${Date.now()}@${Math.floor(Date.now() / 1000)}.000000000`;
-
-  console.debug("[wallet] Simulated transaction sign:", transaction);
-
-  return { success: true, transactionId: mockTxId };
-}
-
-// ── Event registration ────────────────────────────────────────
-
 export function onConnect(cb: ConnectionCallback): void {
   _onConnect = cb;
 }
 
 export function onDisconnect(cb: DisconnectionCallback): void {
   _onDisconnect = cb;
+}
+
+export async function signTransaction(transaction: unknown): Promise<SignResult> {
+  if (!_isConnected || !_accountId || !_hc) {
+    return { success: false, transactionId: null, error: "No wallet connected" };
+  }
+  try {
+    const { AccountId } = await import("@hashgraph/sdk");
+    const accountId = AccountId.fromString(_accountId);
+    const receipt = await _hc.sendTransaction(accountId, transaction as any);
+    return {
+      success: true,
+      transactionId: receipt?.transactionId?.toString() ?? null,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      transactionId: null,
+      error: err instanceof Error ? err.message : "Transaction failed",
+    };
+  }
 }
