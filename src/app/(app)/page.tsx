@@ -153,9 +153,9 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full px-4 sm:px-6 pt-28 pb-32 overflow-hidden"
+        className="relative w-full px-6 sm:px-8 pt-28 pb-24 overflow-hidden"
       >
-        <div className="relative z-10 max-w-4xl mx-auto">
+        <div className="relative z-10 max-w-5xl mx-auto">
           {/* Thin horizontal rule separator */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
@@ -237,8 +237,9 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="what-heading"
-        className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-24"
+        className="w-full px-6 sm:px-8 py-24"
       >
+        <div className="max-w-5xl mx-auto">
         <motion.div className="mb-14" {...fadeUp}>
           <div className="overflow-hidden">
             <motion.h2
@@ -267,7 +268,7 @@ function LightHomePage() {
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: 0 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
+            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
               <h3 className="text-lg font-medium text-[--color-text-primary] mb-2">
@@ -307,7 +308,7 @@ function LightHomePage() {
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: 0.08 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
+            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
               <h3 className="text-lg font-medium text-[--color-text-primary] mb-2">
@@ -347,7 +348,7 @@ function LightHomePage() {
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: 0.16 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-3xl bg-white border border-[--color-border] shadow-[--shadow-card] overflow-hidden"
+            className="rounded-3xl bg-white border border-black/[0.04] shadow-[--shadow-card] overflow-hidden"
           >
             <div className="p-8">
               <h3 className="text-lg font-medium text-[--color-text-primary] mb-2">
@@ -390,6 +391,7 @@ function LightHomePage() {
             </div>
           </motion.article>
         </div>
+        </div>
       </section>
 
       {/* ─────────────────────────────────────────────
@@ -398,10 +400,10 @@ function LightHomePage() {
       <section
         id="history"
         aria-labelledby="history-heading"
-        className="w-full py-24 px-4 sm:px-6"
+        className="w-full py-24 px-6 sm:px-8"
         style={{ background: "var(--color-bg)" }}
       >
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <motion.div className="mb-16" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
@@ -452,7 +454,7 @@ function LightHomePage() {
       <section
         id="lost-tapes"
         aria-labelledby="lost-tapes-heading"
-        className="w-full py-24 px-4 sm:px-6"
+        className="w-full py-24 px-6 sm:px-8"
         style={{ background: "var(--color-accent-soft)" }}
       >
         <div className="max-w-5xl mx-auto">
@@ -512,10 +514,10 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="artist-heading"
-        className="w-full py-24 px-4 sm:px-6"
+        className="w-full py-24 px-6 sm:px-8"
         style={{ background: "var(--color-bg)" }}
       >
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <motion.div className="mb-12" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
@@ -590,7 +592,7 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="team-heading"
-        className="w-full py-24 px-4 sm:px-6"
+        className="w-full py-24 px-6 sm:px-8"
         style={{ background: "var(--color-bg)" }}
       >
         <div className="max-w-5xl mx-auto">
@@ -635,10 +637,10 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="collaborators-heading"
-        className="w-full py-24 px-4 sm:px-6"
+        className="w-full py-24 px-6 sm:px-8"
         style={{ background: "var(--color-accent-soft)" }}
       >
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <motion.div className="mb-12" {...fadeUp}>
             <div className="overflow-hidden">
               <motion.h2
@@ -685,10 +687,10 @@ function LightHomePage() {
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="cta-heading"
-        className="w-full py-28 px-4 sm:px-6 bg-[--color-accent-soft]"
+        className="w-full py-24 px-6 sm:px-8 bg-[--color-accent-soft]"
       >
         <motion.div
-          className="max-w-2xl mx-auto"
+          className="max-w-5xl mx-auto"
           initial={{ opacity: 0, scale: 0.97 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-80px" }}

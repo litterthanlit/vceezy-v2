@@ -49,7 +49,7 @@ export default function NowPlaying() {
   return (
     <div className="flex flex-col items-center justify-center flex-1 p-8">
       {/* Album art */}
-      <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-[--radius-panel] flex items-center justify-center mb-4">
+      <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-2xl dark:rounded-none flex items-center justify-center mb-4">
         {/* Light mode: track title placeholder */}
         <span className="text-text-muted text-sm dark:hidden">{currentTrack.title}</span>
         {/* Dark mode: ASCII cassette art */}
@@ -66,7 +66,7 @@ export default function NowPlaying() {
       <Waveform isPlaying={isPlaying} className="my-6 h-10 w-60" />
 
       {/* Title */}
-      <h2 className="font-heading text-2xl font-semibold dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">
+      <h2 className="font-heading text-2xl font-medium dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">
         {currentTrack.title}
       </h2>
 

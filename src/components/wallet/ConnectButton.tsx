@@ -43,7 +43,7 @@ export default function ConnectButton({ className }: ConnectButtonProps) {
   // Light: text-sm, rounded, comfortable padding
   // Dark: tiny monospace, square, tight
   const baseButtonClass =
-    "text-sm dark:text-[9px] px-4 py-2 dark:px-3 dark:py-1.5 tracking-normal dark:uppercase dark:tracking-[2px] rounded-[--radius-button] font-body transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2" +
+    "text-sm dark:text-[9px] px-4 py-2 dark:px-3 dark:py-1.5 tracking-normal dark:uppercase dark:tracking-[2px] rounded-full dark:rounded-none font-body transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2" +
     " hover:scale-[1.02] active:scale-[0.97] dark:hover:scale-100 dark:active:scale-100";
 
   if (isConnecting) {

@@ -42,9 +42,9 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
               aria-label={`Play ${track.title}`}
               aria-pressed={isActive}
               className={cn(
-                "px-3 py-2 border text-[12px] dark:text-[10px] whitespace-nowrap rounded-[--radius-button] dark:rounded-none transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                "px-3 py-2 border text-[12px] dark:text-[10px] whitespace-nowrap rounded-full dark:rounded-none transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
                 isActive
-                  ? "bg-accent-soft dark:bg-transparent text-text-primary dark:text-accent border-border dark:border-accent/30"
+                  ? "bg-accent-soft rounded-xl dark:rounded-none dark:bg-transparent text-text-primary dark:text-accent border-border dark:border-accent/30"
                   : "border-border text-text-muted hover:text-text-secondary"
               )}
             >
@@ -58,7 +58,7 @@ export default function TrackList({ layout = "vertical" }: TrackListProps) {
 
   return (
     <div>
-      <div className="text-xs dark:text-[9px] tracking-[2px] text-text-muted uppercase p-4 border-b border-border">
+      <div className="text-xs text-text-muted font-medium dark:text-[9px] dark:tracking-[2px] dark:uppercase p-4 border-b border-border">
         <span className="dark:hidden">Tracks</span>
         <span className="hidden dark:inline">archive // tracks</span>
       </div>

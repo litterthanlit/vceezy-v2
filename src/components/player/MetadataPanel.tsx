@@ -23,7 +23,7 @@ function Row({
 }) {
   return (
     <div className={cn("flex justify-between py-1 text-[12px] dark:text-[10px]", className)}>
-      <span className="text-text-muted uppercase text-[11px] dark:text-[9px]">{label}</span>
+      <span className="text-text-muted text-[11px] dark:text-[9px] dark:uppercase">{label}</span>
       <span className="text-text-secondary tabular-nums">{children}</span>
     </div>
   );
@@ -35,7 +35,7 @@ export default function MetadataPanel() {
   if (!currentTrack) {
     return (
       <div className="p-4">
-        <span className="text-text-muted text-xs dark:text-[9px] tracking-[2px] uppercase">
+        <span className="text-text-muted text-xs dark:text-[9px] dark:tracking-[2px] dark:uppercase">
           <span className="dark:hidden">No track selected</span>
           <span className="hidden dark:inline">no track selected</span>
         </span>
@@ -53,7 +53,7 @@ export default function MetadataPanel() {
         <Row label="Serial">#{nft.serialNumber}</Row>
         <Row label="Edition">{nft.edition}</Row>
         <div className="flex justify-between py-1 text-[12px] dark:text-[10px]">
-          <span className="text-text-muted uppercase text-[11px] dark:text-[9px]">Rarity</span>
+          <span className="text-text-muted text-[11px] dark:text-[9px] dark:uppercase">Rarity</span>
           <TerminalBadge variant={nft.rarity}>{nft.rarity}</TerminalBadge>
         </div>
       </TerminalPanel>
@@ -68,7 +68,7 @@ export default function MetadataPanel() {
       {/* Ownership */}
       <TerminalPanel header="ownership">
         <Row label="Price">
-          <span className="text-success dark:text-accent font-semibold dark:font-normal">
+          <span className="text-text-primary font-medium dark:text-accent dark:font-normal">
             ℏ {nft.price.toLocaleString()}
           </span>
         </Row>

@@ -53,34 +53,32 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Nav links — desktop */}
-        <div className="hidden md:flex items-center gap-8 dark:gap-6">
-          {NAV_LINKS.map(({ label, darkLabel, href }) => {
-            const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "relative text-sm dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
-                  "transition-colors duration-150",
-                  "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                  isActive
-                    ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal border-b border-[--color-text-primary] pb-0.5 dark:border-transparent"
-                    : "text-text-secondary hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal"
-                )}
-              >
-                {/* Light mode label */}
-                <span className="dark:hidden">{label}</span>
-                {/* Dark mode label */}
-                <span className="hidden dark:inline">{darkLabel}</span>
-              </Link>
-            );
-          })}
-        </div>
+        {/* Right side — nav links + connect button pushed right */}
+        <div className="flex items-center gap-8 dark:gap-6">
+          {/* Nav links — desktop */}
+          <div className="hidden md:flex items-center gap-7 dark:gap-6">
+            {NAV_LINKS.map(({ label, darkLabel, href }) => {
+              const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "relative text-[13px] dark:text-[9px] dark:uppercase tracking-normal dark:tracking-[2px]",
+                    "transition-colors duration-150",
+                    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+                    isActive
+                      ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal"
+                      : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal"
+                  )}
+                >
+                  <span className="dark:hidden">{label}</span>
+                  <span className="hidden dark:inline">{darkLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
 
-        {/* Right side */}
-        <div className="flex items-center gap-3">
           <ConnectButton />
 
           {/* Hamburger */}
