@@ -18,6 +18,7 @@ import StemFlow from "@/components/archive/StemFlow";
 import CrewCard from "@/components/archive/CrewCard";
 import TerminalButton from "@/components/ui/TerminalButton";
 import Link from "next/link";
+import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
 
 // ---------------------------------------------------------------------------
 // Fade-in-up animation variant for light mode sections
@@ -149,38 +150,25 @@ function LightHomePage() {
     <div className="dark:hidden bg-[--color-bg]">
 
       {/* ─────────────────────────────────────────────
+          0. SCROLL VIDEO INTRO — cinematic entrance
+      ───────────────────────────────────────────── */}
+      <ScrollVideoHero />
+
+      {/* ─────────────────────────────────────────────
           1. HERO
       ───────────────────────────────────────────── */}
       <section
         aria-labelledby="hero-heading"
-        className="relative w-full px-6 sm:px-8 pt-28 pb-24 overflow-hidden"
+        className="relative w-full px-6 sm:px-8 pt-16 pb-24 overflow-hidden"
       >
         <div className="relative z-10 max-w-5xl mx-auto">
-          {/* Hero video loop — centered above headline */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 80, damping: 30, delay: 0.1 }}
-            className="flex justify-start mb-10"
-          >
-            <video
-              src="/media/vceezy-hero.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              className="w-full max-w-xl rounded-2xl border"
-              style={{ borderColor: "var(--color-border)" }}
-            />
-          </motion.div>
-
           {/* Thin horizontal rule separator */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-            className="w-12 h-px bg-[--color-border-active] mb-10"
+            className="w-12 h-px bg-[--color-border-active] mb-10 origin-left"
             aria-hidden="true"
           />
 
@@ -194,12 +182,13 @@ function LightHomePage() {
               <motion.span
                 key={i}
                 initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-40px" }}
                 transition={{
                   type: "spring",
                   stiffness: 120,
                   damping: 30,
-                  delay: 0.08 + i * 0.06,
+                  delay: i * 0.06,
                 }}
                 className="inline-block mr-[0.25em] last:mr-0"
                 aria-hidden="true"

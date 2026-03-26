@@ -215,7 +215,7 @@ body {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: -2;
     pointer-events: none;
     background: repeating-linear-gradient(
       0deg,
@@ -230,7 +230,7 @@ body {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 49;
+    z-index: -1;
     pointer-events: none;
     background: radial-gradient(
       ellipse at center,
@@ -238,10 +238,4 @@ body {
       rgba(0, 0, 0, 0.4) 100%
     );
   }
-}
-
-/* Keep content above pseudo-elements */
-body > * {
-  position: relative;
-  z-index: 1;
 }

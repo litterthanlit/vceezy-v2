@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -17,17 +17,42 @@ const NAV_LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isHome = pathname === "/";
+
+  // Show navbar on scroll up, hide on scroll down
+  const [navVisible, setNavVisible] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    lastY.current = window.scrollY;
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY.current) > 5) {
+        setNavVisible(y < lastY.current);
+        lastY.current = y;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-30",
+        "fixed top-0 left-0 right-0 z-[9999]",
         "pt-[env(safe-area-inset-top)]",
         // Light: frosted glass + soft drop shadow instead of a hard border
         "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-bg",
         "shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-none",
         "border-b border-transparent dark:border-border"
       )}
+      style={{
+        transform: navVisible ? "translateY(0)" : "translateY(-100%)",
+        transition: "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+        pointerEvents: navVisible ? "auto" : "none",
+      }}
     >
       <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-12 max-w-7xl mx-auto dark:mx-0">
         {/* Brand */}
