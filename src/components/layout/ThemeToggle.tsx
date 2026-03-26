@@ -88,7 +88,7 @@ export default function ThemeToggle() {
         glitching && "glitching"
       )}
     >
-      {displayTheme === "light" ? <SunIcon /> : <MoonIcon />}
+      {displayTheme === "light" ? <MoonIcon /> : <SunIcon />}
     </button>
   );
 }

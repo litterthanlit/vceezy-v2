@@ -87,49 +87,48 @@ function runDarkTransition(): void {
     return el;
   }
 
-  // Phase 1: small flickery squares
-  const p1 = vw <= 768 ? 30 : 50;
-  for (let i = 0; i < p1; i++) {
-    const size = randInt(8, 20);
-    const birthTime = rand(0, 280);
-    const blinkCount = randInt(3, 5);
-    const blinkPattern: number[] = [];
-    for (let b = 0; b < blinkCount; b++) {
-      blinkPattern.push(birthTime + rand(b * 40, b * 40 + 30));
-    }
-    const el = createSquare(size, randInt(0, vw - size), randInt(0, vh - size));
-    container.appendChild(el);
-    glitches.push({ el, birthTime, blinkPattern, settled: false, firstBlinkTime: -1, hasAppeared: false });
-  }
+  // Waves: each wave spawns N squares. Early waves are slow and gradual,
+  // late waves fire rapidly. Fibonacci-like escalation.
+  //                count:  1  2  3  5  8  14  20  30  44
+  //                 size: tiny → medium → large (overlapping)
+  const waves = [
+    { count: 1,  sizeMin: 4,  sizeMax: 8,   settled: false, blinkCount: [4, 5] as [number, number] },
+    { count: 2,  sizeMin: 4,  sizeMax: 10,  settled: false, blinkCount: [3, 5] as [number, number] },
+    { count: 3,  sizeMin: 6,  sizeMax: 14,  settled: false, blinkCount: [3, 4] as [number, number] },
+    { count: 5,  sizeMin: 8,  sizeMax: 18,  settled: false, blinkCount: [3, 4] as [number, number] },
+    { count: 8,  sizeMin: 10, sizeMax: 25,  settled: false, blinkCount: [2, 4] as [number, number] },
+    { count: 14, sizeMin: 15, sizeMax: 40,  settled: true,  blinkCount: [2, 3] as [number, number] },
+    { count: 20, sizeMin: 25, sizeMax: 60,  settled: true,  blinkCount: [1, 3] as [number, number] },
+    { count: 30, sizeMin: 40, sizeMax: 100, settled: true,  blinkCount: [1, 2] as [number, number] },
+    { count: 44, sizeMin: 60, sizeMax: 160, settled: true,  blinkCount: [1, 2] as [number, number] },
+  ];
 
-  // Phase 2: medium squares, some settle
-  const p2 = vw <= 768 ? 60 : 100;
-  for (let i = 0; i < p2; i++) {
-    const size = randInt(15, 45);
-    const birthTime = rand(200, 550);
-    const blinkCount = randInt(2, 4);
-    const blinkPattern: number[] = [];
-    for (let b = 0; b < blinkCount; b++) {
-      blinkPattern.push(birthTime + rand(b * 35, b * 35 + 25));
-    }
-    const el = createSquare(size, randInt(0, vw - size), randInt(0, vh - size));
-    container.appendChild(el);
-    glitches.push({ el, birthTime, blinkPattern, settled: birthTime > 350, firstBlinkTime: -1, hasAppeared: false });
-  }
+  // First 8 waves spread across 0-900ms (gradual)
+  // Last wave compressed into 900-1200ms (explosive)
+  const waveTimes = [0, 120, 260, 400, 530, 660, 780, 900, 1000];
 
-  // Phase 3: large squares fill gaps
-  const p3 = vw <= 768 ? 40 : 80;
-  for (let i = 0; i < p3; i++) {
-    const size = randInt(40, 100);
-    const birthTime = rand(400, 650);
-    const blinkCount = randInt(1, 3);
-    const blinkPattern: number[] = [];
-    for (let b = 0; b < blinkCount; b++) {
-      blinkPattern.push(birthTime + rand(b * 30, b * 30 + 20));
+  for (let w = 0; w < waves.length; w++) {
+    const wave = waves[w];
+    const waveStart = waveTimes[w];
+    const waveEnd = w < waves.length - 1 ? waveTimes[w + 1] : waveStart + 200;
+    const isMobile = vw <= 768;
+    const count = isMobile ? Math.ceil(wave.count * 0.6) : wave.count;
+
+    for (let i = 0; i < count; i++) {
+      const size = randInt(wave.sizeMin, wave.sizeMax);
+      const birthTime = rand(waveStart, waveEnd) + rand(-10, 10);
+
+      const blinkCount = randInt(wave.blinkCount[0], wave.blinkCount[1]);
+      const blinkInterval = wave.settled ? rand(20, 30) : rand(35, 45);
+      const blinkPattern: number[] = [];
+      for (let b = 0; b < blinkCount; b++) {
+        blinkPattern.push(Math.max(0, birthTime) + rand(b * blinkInterval, b * blinkInterval + blinkInterval * 0.7));
+      }
+
+      const el = createSquare(size, randInt(0, vw - size), randInt(0, vh - size));
+      container.appendChild(el);
+      glitches.push({ el, birthTime: Math.max(0, birthTime), blinkPattern, settled: wave.settled, firstBlinkTime: -1, hasAppeared: false });
     }
-    const el = createSquare(size, randInt(0, vw - size), randInt(0, vh - size));
-    container.appendChild(el);
-    glitches.push({ el, birthTime, blinkPattern, settled: true, firstBlinkTime: -1, hasAppeared: false });
   }
 
   // Backdrop for full coverage
@@ -138,30 +137,11 @@ function runDarkTransition(): void {
     "position:absolute;inset:0;background:#0c0c0f;opacity:0;will-change:opacity";
   container.appendChild(backdrop);
 
-  // Afterglow
-  const afterglow = document.createElement("div");
-  afterglow.style.cssText =
-    "position:fixed;inset:0;z-index:99998;pointer-events:none;background:#85FF89;opacity:0;will-change:opacity";
-
-  // Screen shake
-  const body = document.body;
-  const originalTransform = body.style.transform;
-
   let themeSwapped = false;
   const startTime = performance.now();
 
   function tick(now: number) {
     const elapsed = now - startTime;
-
-    // Screen shake (100-700ms)
-    if (elapsed >= 100 && elapsed < 700) {
-      const intensity = elapsed < 400 ? 2 : 3;
-      const sx = (Math.random() - 0.5) * intensity;
-      const sy = (Math.random() - 0.5) * intensity;
-      body.style.transform = `translate(${sx}px, ${sy}px)`;
-    } else if (elapsed >= 700) {
-      body.style.transform = originalTransform;
-    }
 
     // Animate squares
     for (const g of glitches) {
@@ -197,40 +177,33 @@ function runDarkTransition(): void {
       }
     }
 
-    // Backdrop
-    if (elapsed >= 550 && elapsed < 700) {
-      backdrop.style.opacity = String(Math.min(1, (elapsed - 550) / 150));
-    } else if (elapsed >= 700) {
+    // Backdrop — fade in to fully cover
+    if (elapsed >= 1050 && elapsed < 1300) {
+      backdrop.style.opacity = String(Math.min(1, (elapsed - 1050) / 250));
+    } else if (elapsed >= 1300) {
       backdrop.style.opacity = "1";
     }
 
-    // Theme swap
-    if (!themeSwapped && elapsed >= 700) {
+    // Theme swap — while fully covered, give the eye a moment
+    if (!themeSwapped && elapsed >= 1400) {
       themeSwapped = true;
       applyTheme("dark");
-      document.body.appendChild(afterglow);
-      afterglow.style.opacity = "0.04";
     }
 
-    // Afterglow fade
-    if (themeSwapped && elapsed >= 700 && elapsed < 1200) {
-      afterglow.style.opacity = String(Math.max(0, 0.04 * (1 - (elapsed - 700) / 500)));
-    }
-
-    // Dissolve
-    if (elapsed >= 750) {
-      const dissolveProgress = Math.min(1, (elapsed - 750) / 350);
-      const opacity = String(Math.max(0, 1 - dissolveProgress));
+    // Dissolve — slow, smooth fade out after theme has settled
+    if (elapsed >= 1550) {
+      const dissolveProgress = Math.min(1, (elapsed - 1550) / 600);
+      // Ease-out: fast at start, slow at end for smooth reveal
+      const eased = 1 - Math.pow(1 - dissolveProgress, 2);
+      const opacity = String(Math.max(0, 1 - eased));
       backdrop.style.opacity = opacity;
       for (const g of glitches) {
         g.el.style.opacity = opacity;
       }
     }
 
-    if (elapsed >= 1200) {
+    if (elapsed >= 2250) {
       container.remove();
-      afterglow.remove();
-      body.style.transform = originalTransform;
       running = false;
       return;
     }
