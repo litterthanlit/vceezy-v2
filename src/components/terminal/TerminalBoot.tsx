@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 type BootLineType = "progress" | "glitch" | "prompt" | "blank" | "text";
 
@@ -28,21 +28,19 @@ interface TerminalBootProps {
 export default function TerminalBoot({ onComplete }: TerminalBootProps) {
   const [visibleLines, setVisibleLines] = useState(0);
   const [glitchText, setGlitchText] = useState("▓▒░█▓▒░█▓▒░▓▒░█▓▒░");
-  const hasStarted = useRef(false);
 
   useEffect(() => {
-    if (hasStarted.current) return;
-    hasStarted.current = true;
-
     const timers: ReturnType<typeof setTimeout>[] = [];
     let glitchInterval: ReturnType<typeof setInterval> | undefined;
 
-    BOOT_LINES.forEach((line, i) => {
+    // Schedule each line
+    BOOT_LINES.forEach((_, i) => {
       timers.push(
-        setTimeout(() => setVisibleLines(i + 1), line.delay)
+        setTimeout(() => setVisibleLines(i + 1), BOOT_LINES[i].delay)
       );
     });
 
+    // Glitch scramble for "decrypting" line
     const glitchPool = "▓▒░█";
     timers.push(
       setTimeout(() => {
@@ -51,6 +49,7 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
           count++;
           if (count > 8) {
             clearInterval(glitchInterval);
+            glitchInterval = undefined;
             setGlitchText("ready");
             return;
           }
@@ -63,6 +62,7 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
       }, 2000)
     );
 
+    // Boot complete
     timers.push(setTimeout(onComplete, 4000));
 
     return () => {
