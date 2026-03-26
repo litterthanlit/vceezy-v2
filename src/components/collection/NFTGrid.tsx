@@ -44,10 +44,10 @@ export default function NFTGrid({ nfts }: NFTGridProps) {
             onClick={() => setFilter(option)}
             aria-pressed={filter === option}
             className={cn(
-              "text-[9px] uppercase tracking-[1px] px-2.5 py-1 border font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+              "text-xs dark:text-[9px] uppercase tracking-[1px] px-3 dark:px-2.5 py-1.5 dark:py-1 rounded-[--radius-button] font-body transition-colors cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
               filter === option
-                ? "border-accent/30 text-accent"
-                : "border-border text-text-muted hover:text-text-secondary"
+                ? "bg-accent text-white dark:bg-transparent dark:border dark:border-accent/30 dark:text-accent"
+                : "bg-accent-soft dark:bg-transparent text-text-muted dark:border dark:border-border hover:text-text-secondary"
             )}
           >
             {option}
@@ -57,7 +57,7 @@ export default function NFTGrid({ nfts }: NFTGridProps) {
         <select
           value={sort}
           onChange={(e) => setSort(e.target.value as SortOption)}
-          className="bg-bg border border-border text-text-muted text-[9px] p-1 font-body ml-auto cursor-pointer"
+          className="bg-surface dark:bg-bg border border-border text-text-muted text-xs dark:text-[9px] p-1 rounded-[--radius-input] font-body ml-auto cursor-pointer"
         >
           <option value="price-asc">Price: Low</option>
           <option value="price-desc">Price: High</option>
@@ -73,7 +73,7 @@ export default function NFTGrid({ nfts }: NFTGridProps) {
       </div>
 
       {filtered.length === 0 && (
-        <p className="text-text-muted text-[10px] font-body mt-8">No NFTs found for this filter.</p>
+        <p className="text-text-muted text-sm dark:text-[10px] font-body mt-8">No NFTs found for this filter.</p>
       )}
     </div>
   );

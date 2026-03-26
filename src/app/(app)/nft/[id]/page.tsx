@@ -15,15 +15,15 @@ export default function NFTDetailPage() {
 
   if (!track) {
     return (
-      <div className="pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div className="pt-20 dark:pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
         <Link
           href="/collection"
-          className="text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-secondary mb-8 inline-block"
+          className="text-sm dark:text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
         >
-          ← Back to Archive
+          ← Back to Collection
         </Link>
         <h1 className="font-heading text-3xl text-error tracking-[3px] mt-8">NFT NOT FOUND</h1>
-        <p className="text-text-muted text-[10px] mt-2">
+        <p className="text-text-muted text-sm dark:text-[10px] mt-2">
           The requested NFT does not exist in the archive.
         </p>
       </div>
@@ -33,29 +33,29 @@ export default function NFTDetailPage() {
   const relatedNfts = MOCK_TRACKS.filter((t) => t.id !== track.id).slice(0, 4);
 
   return (
-    <div className="pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div className="pt-20 dark:pt-16 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
       {/* Back link */}
       <Link
         href="/collection"
-        className="text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-secondary mb-8 inline-block"
+        className="text-sm dark:text-[9px] text-text-muted uppercase tracking-[2px] hover:text-text-primary dark:hover:text-text-secondary mb-8 inline-block"
       >
-        ← Back to Archive
+        ← Back to Collection
       </Link>
 
       {/* Main 2-col grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mt-4">
         {/* Left: album art */}
         <TerminalPanel>
-          <div className="aspect-square bg-accent/[0.03] border border-border flex items-center justify-center text-[10px] text-text-muted font-body -mx-4 -my-4">
+          <div className="aspect-square bg-accent-soft dark:bg-accent/[0.03] rounded-[--radius-input] dark:rounded-none border border-border flex items-center justify-center text-[10px] text-text-muted font-body -mx-4 -my-4">
             {track.title}
           </div>
         </TerminalPanel>
 
         {/* Right: data readout */}
         <div>
-          <h1 className="font-heading text-4xl text-accent tracking-[3px]">{track.title}</h1>
+          <h1 className="font-heading text-3xl dark:text-4xl font-bold dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">{track.title}</h1>
           <p className="text-text-secondary text-sm mt-1">{track.artist}</p>
-          <p className="text-text-muted text-[10px] leading-relaxed mt-4 mb-6">
+          <p className="text-text-muted text-sm dark:text-[10px] leading-relaxed mt-4 mb-6">
             {track.description}
           </p>
 
@@ -68,8 +68,8 @@ export default function NFTDetailPage() {
               { key: "Rarity", value: null },
               { key: "Mint Date", value: track.nft.mintDate ?? "—" },
             ].map(({ key, value }) => (
-              <div key={key} className="flex justify-between py-1.5 text-[10px]">
-                <span className="text-text-muted uppercase text-[9px]">{key}</span>
+              <div key={key} className="flex justify-between py-2 dark:py-1.5 text-sm dark:text-[10px]">
+                <span className="text-text-muted uppercase text-xs dark:text-[9px]">{key}</span>
                 {key === "Rarity" ? (
                   <TerminalBadge variant={track.nft.rarity}>
                     {track.nft.rarity.toUpperCase()}
@@ -83,16 +83,19 @@ export default function NFTDetailPage() {
 
           {/* Price + mint */}
           <div className="flex items-center justify-between mt-6">
-            <span className="text-accent font-heading text-3xl">
+            <span className="text-success dark:text-accent font-heading text-2xl dark:text-3xl font-bold dark:font-normal">
               ℏ {track.nft.price.toLocaleString()}
             </span>
-            <TerminalButton variant="accent">Mint This NFT →</TerminalButton>
+            <TerminalButton variant="accent">
+              <span className="dark:hidden">Mint NFT</span>
+              <span className="hidden dark:inline">Mint This NFT →</span>
+            </TerminalButton>
           </div>
 
           {/* Attributes */}
           <div className="flex flex-wrap gap-2 mt-6">
             {track.attributes.map((attr) => (
-              <div key={attr.trait} className="border border-border px-3 py-2">
+              <div key={attr.trait} className="border border-border px-3 py-2 rounded-[--radius-input]">
                 <p className="text-[8px] text-text-muted uppercase tracking-[1px]">{attr.trait}</p>
                 <p className="text-[10px] text-text-secondary mt-0.5">{attr.value}</p>
               </div>
@@ -103,7 +106,10 @@ export default function NFTDetailPage() {
 
       {/* More from archive */}
       <div className="mt-16">
-        <h2 className="font-heading text-xl text-accent tracking-[3px] mb-2">MORE FROM ARCHIVE</h2>
+        <h2 className="font-heading text-xl text-text-primary dark:text-accent tracking-tight dark:tracking-[3px] font-bold dark:font-normal mb-2">
+          <span className="dark:hidden">More from Collection</span>
+          <span className="hidden dark:inline">MORE FROM ARCHIVE</span>
+        </h2>
         <p className="text-text-muted text-[9px] uppercase tracking-[2px] mb-6">Related tracks</p>
 
         {/* Mobile: horizontal scroll; lg: grid */}
