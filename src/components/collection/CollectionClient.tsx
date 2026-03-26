@@ -178,11 +178,12 @@ export default function CollectionClient() {
         );
         nfts = resolved;
       } else {
+        const totalSupplyLocal = col?.count || rawNfts.length;
         nfts = rawNfts.map((nft: any) => ({
           serialNumber: nft.serial_number,
           tokenId: nft.token_id,
           name: col ? `${col.label} #${nft.serial_number}` : `#${nft.serial_number}`,
-          description: "",
+          description: `#${nft.serial_number} of ${totalSupplyLocal}`,
           image: localImage,
           modelUrl: null,
           owner: nft.account_id,
@@ -200,9 +201,10 @@ export default function CollectionClient() {
   // Fetch all VIP CDs across multiple token IDs
   const fetchVipCollection = useCallback(async (tokenIds: string[], localImage: string, label: string) => {
     setMirrorLoading(true);
+    const total = tokenIds.length;
     try {
       const results = await Promise.all(
-        tokenIds.map(async (tokenId) => {
+        tokenIds.map(async (tokenId, idx) => {
           const res = await fetch(
             `https://mainnet.mirrornode.hedera.com/api/v1/tokens/${tokenId}/nfts?limit=100&order=asc`,
             { headers: { Accept: "application/json" } }
@@ -210,10 +212,10 @@ export default function CollectionClient() {
           if (!res.ok) return [];
           const data = await res.json();
           return (data.nfts || []).map((nft: any) => ({
-            serialNumber: nft.serial_number,
+            serialNumber: idx + 1,
             tokenId: nft.token_id,
-            name: `${label} #${nft.serial_number}`,
-            description: "",
+            name: `${label} #${idx + 1}`,
+            description: `#${idx + 1} of ${total}`,
             image: localImage,
             modelUrl: null,
             owner: nft.account_id,
