@@ -137,9 +137,6 @@ export default function TerminalPrompt({
             </span>
           )}
         </div>
-        {!input && !isTyping && (
-          <span className="text-accent blink">_</span>
-        )}
       </div>
 
       {error && (
