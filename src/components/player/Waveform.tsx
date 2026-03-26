@@ -51,7 +51,7 @@ export default function Waveform({ isPlaying, className }: WaveformProps) {
           return (
             <div
               key={i}
-              className="bg-accent opacity-25"
+              className="bg-text-primary/20 dark:bg-accent opacity-100 dark:opacity-25"
               style={style}
             />
           );

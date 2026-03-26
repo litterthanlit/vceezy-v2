@@ -36,8 +36,9 @@ export default function NowPlaying() {
   if (!currentTrack) {
     return (
       <div className="flex flex-col items-center justify-center flex-1 p-8">
-        <span className="text-text-muted text-[11px] tracking-[2px] uppercase">
-          select a track from the archive
+        <span className="text-text-muted text-sm dark:text-[11px] tracking-normal dark:tracking-[2px] dark:uppercase">
+          <span className="dark:hidden">Select a track to play</span>
+          <span className="hidden dark:inline">select a track from the archive</span>
         </span>
       </div>
     );
@@ -48,8 +49,11 @@ export default function NowPlaying() {
   return (
     <div className="flex flex-col items-center justify-center flex-1 p-8">
       {/* Album art */}
-      <div className="w-[160px] h-[160px] border border-border bg-accent/[0.03] flex items-center justify-center mb-4">
-        <pre className="text-[8px] text-text-muted leading-tight select-none">
+      <div className="w-[200px] h-[200px] dark:w-[160px] dark:h-[160px] border border-border bg-accent-soft dark:bg-accent/[0.03] rounded-[--radius-panel] flex items-center justify-center mb-4">
+        {/* Light mode: track title placeholder */}
+        <span className="text-text-muted text-sm dark:hidden">{currentTrack.title}</span>
+        {/* Dark mode: ASCII cassette art */}
+        <pre className="text-[8px] text-text-muted leading-tight select-none hidden dark:block">
 {`  ╔══════╗
   ║ ◉    ║
   ║   ♫  ║
@@ -62,18 +66,18 @@ export default function NowPlaying() {
       <Waveform isPlaying={isPlaying} className="my-6 h-10 w-60" />
 
       {/* Title */}
-      <h2 className="font-heading text-2xl text-accent tracking-[3px]">
+      <h2 className="font-heading text-2xl font-semibold dark:font-normal text-text-primary dark:text-accent tracking-tight dark:tracking-[3px]">
         {currentTrack.title}
       </h2>
 
       {/* Artist */}
-      <p className="text-[9px] text-text-muted tracking-[4px] uppercase mt-1 mb-8">
+      <p className="text-sm dark:text-[9px] text-text-muted tracking-normal dark:tracking-[4px] dark:uppercase mt-1 mb-8">
         {currentTrack.artist}
       </p>
 
       {/* Progress bar */}
       <div className="flex items-center gap-3 w-full max-w-xs">
-        <span className="tabular-nums text-[9px] text-text-muted">
+        <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted">
           {formatTime(currentTime)}
         </span>
         <div
@@ -85,18 +89,18 @@ export default function NowPlaying() {
           aria-valuemax={Math.round(duration)}
           tabIndex={0}
           onClick={handleSeek}
-          className="relative flex-1 h-[1px] bg-border cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-4"
+          className="relative flex-1 h-1 dark:h-[1px] bg-border cursor-pointer focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-4"
         >
           <div
-            className="absolute inset-y-0 left-0 bg-accent/40"
+            className="absolute inset-y-0 left-0 bg-text-primary dark:bg-accent/40 rounded-full dark:rounded-none"
             style={{ width: `${progress * 100}%` }}
           />
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-[6px] h-[6px] bg-accent rounded-full -translate-x-1/2"
+            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 dark:w-[6px] dark:h-[6px] bg-text-primary dark:bg-accent rounded-full -translate-x-1/2"
             style={{ left: `${progress * 100}%` }}
           />
         </div>
-        <span className="tabular-nums text-[9px] text-text-muted">
+        <span className="tabular-nums text-xs dark:text-[9px] font-mono text-text-muted">
           {formatTime(duration)}
         </span>
       </div>
@@ -109,17 +113,28 @@ export default function NowPlaying() {
           aria-label="Previous track"
           className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
-          ⟨⟨
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M4 4h2v12H4V4zm12 6L8 16V4l8 6z" /></svg>
+          <span className="hidden dark:inline">⟨⟨</span>
         </button>
         <button
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? "Pause" : "Play"}
           className={cn(
-            "flex items-center justify-center w-[44px] h-[44px] border border-border-active rounded-full text-accent hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+            "flex items-center justify-center w-12 h-12 dark:w-[44px] dark:h-[44px] rounded-full bg-text-primary text-bg dark:bg-transparent dark:text-accent dark:border dark:border-border-active hover:opacity-80 dark:hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
           )}
         >
-          {isPlaying ? "▮▮" : "▶"}
+          {isPlaying ? (
+            <>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><rect x="3" y="2" width="4" height="12" rx="1" /><rect x="9" y="2" width="4" height="12" rx="1" /></svg>
+              <span className="hidden dark:inline">▮▮</span>
+            </>
+          ) : (
+            <>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><path d="M4 2l10 6-10 6V2z" /></svg>
+              <span className="hidden dark:inline">▶</span>
+            </>
+          )}
         </button>
         <button
           type="button"
@@ -127,7 +142,8 @@ export default function NowPlaying() {
           aria-label="Next track"
           className="text-text-muted hover:text-text-secondary transition-colors text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
         >
-          ⟩⟩
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M14 4h2v12h-2V4zM4 10l8-6v12l-8-6z" /></svg>
+          <span className="hidden dark:inline">⟩⟩</span>
         </button>
       </div>
     </div>
