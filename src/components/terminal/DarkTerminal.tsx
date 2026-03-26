@@ -176,8 +176,8 @@ export default function DarkTerminal() {
               {backButton}
               <TransmissionSection id="006" codename="vcente!" date="CLASSIFIED" title="VCENTE!" year="FOUNDER // ARTIST // PRODUCER" dotColor="error">
                 <div className="border border-border-active p-5 mb-4 rounded-none">
-                  <div className="w-20 h-20 rounded-none overflow-hidden mb-4">
-                    <img src="/images/vcente-dithered.jpg" alt="Vcente!" className="w-full h-full object-cover" />
+                  <div className="w-24 rounded-none overflow-hidden mb-4">
+                    <img src="/images/vcente-dithered.jpg" alt="Vcente!" className="w-full h-auto" />
                   </div>
                   <div className="space-y-1">
                     {[
