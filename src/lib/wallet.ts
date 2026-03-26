@@ -47,7 +47,7 @@ export async function initWallet(): Promise<void> {
     );
   }
 
-  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, true);
+  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, false);
 
   _hc.pairingEvent.on((sessionData: { accountIds: string[]; network: string }) => {
     const id = sessionData.accountIds[0] ?? null;
@@ -112,17 +112,7 @@ export async function connectWallet(): Promise<WalletConnectionResult> {
       resolve(result);
     };
 
-    // On mobile, try deep-linking to HashPack if the modal won't work
-    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-    const isInIframe = window !== window.parent;
-
-    if (isMobile && !isInIframe) {
-      // Open pairing modal — WalletConnect handles mobile deep-linking
-      void _hc.openPairingModal("dark");
-    } else {
-      // Desktop or inside HashPack iframe
-      void _hc.openPairingModal("dark");
-    }
+    void _hc.openPairingModal("dark");
   });
 }
 
