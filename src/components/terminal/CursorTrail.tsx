@@ -60,26 +60,26 @@ export default function CursorTrail() {
         if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
       }
 
-      // Live cursor glow — big, soft, barely there
-      const liveGlow = ctx.createRadialGradient(mx, my, 0, mx, my, 200);
-      liveGlow.addColorStop(0, "rgba(133, 255, 137, 0.04)");
-      liveGlow.addColorStop(0.5, "rgba(133, 255, 137, 0.02)");
+      // Live cursor glow — massive, barely visible
+      const liveGlow = ctx.createRadialGradient(mx, my, 0, mx, my, 350);
+      liveGlow.addColorStop(0, "rgba(133, 255, 137, 0.025)");
+      liveGlow.addColorStop(0.5, "rgba(133, 255, 137, 0.01)");
       liveGlow.addColorStop(1, "rgba(133, 255, 137, 0)");
       ctx.beginPath();
-      ctx.arc(mx, my, 200, 0, Math.PI * 2);
+      ctx.arc(mx, my, 350, 0, Math.PI * 2);
       ctx.fillStyle = liveGlow;
       ctx.fill();
 
-      // Trail: huge diffuse glow patches
+      // Trail: massive diffuse glow patches
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         const life = 1 - p.age / POINT_LIFETIME;
-        const radius = 160 + (1 - life) * 80; // 160–240px
-        const alpha = life * 0.035;
+        const radius = 280 + (1 - life) * 120; // 280–400px
+        const alpha = life * 0.02;
 
         const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
         g.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
-        g.addColorStop(0.6, `rgba(133, 255, 137, ${alpha * 0.3})`);
+        g.addColorStop(0.5, `rgba(133, 255, 137, ${alpha * 0.3})`);
         g.addColorStop(1, "rgba(133, 255, 137, 0)");
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
