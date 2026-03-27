@@ -12,13 +12,15 @@ interface BootLine {
 
 const BOOT_LINES: BootLine[] = [
   { text: "vceezy v2.0.0", delay: 0, type: "text" },
-  { text: "connecting to hedera_mainnet...", delay: 400, type: "text" },
-  { text: "████████████████████████ 100%", delay: 1000, type: "progress" },
-  { text: "signal locked // frequency: 85FF89", delay: 1400, type: "text" },
-  { text: "decrypting vercury... ready", delay: 2000, type: "glitch" },
-  { text: "vercury loaded. 8 transmissions found.", delay: 2800, type: "text" },
-  { text: "", delay: 3200, type: "blank" },
-  { text: "vceezy@vercury:~$ npm run", delay: 3200, type: "prompt" },
+  { text: "initializing system...", delay: 600, type: "text" },
+  { text: "connecting to hedera_mainnet...", delay: 1200, type: "text" },
+  { text: "████████████████████████ 100%", delay: 2000, type: "progress" },
+  { text: "signal locked // frequency: 85FF89", delay: 2600, type: "text" },
+  { text: "loading vercury modules...", delay: 3200, type: "text" },
+  { text: "decrypting vercury... ready", delay: 3800, type: "glitch" },
+  { text: "vercury loaded. 8 transmissions found.", delay: 4800, type: "text" },
+  { text: "", delay: 5400, type: "blank" },
+  { text: "vceezy@vercury:~$ npm run", delay: 5400, type: "prompt" },
 ];
 
 interface TerminalBootProps {
@@ -47,7 +49,7 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
         let count = 0;
         glitchInterval = setInterval(() => {
           count++;
-          if (count > 8) {
+          if (count > 10) {
             clearInterval(glitchInterval);
             glitchInterval = undefined;
             setGlitchText("ready");
@@ -59,11 +61,11 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
             ).join("")
           );
         }, 80);
-      }, 2000)
+      }, 3800)
     );
 
     // Boot complete
-    timers.push(setTimeout(onComplete, 4000));
+    timers.push(setTimeout(onComplete, 6200));
 
     return () => {
       timers.forEach(clearTimeout);
