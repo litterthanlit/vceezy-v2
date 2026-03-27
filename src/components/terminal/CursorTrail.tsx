@@ -65,6 +65,16 @@ export default function CursorTrail() {
         if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
       }
 
+      // Neon bloom — tight bright core that bleeds out
+      const bloomCore = ctx.createRadialGradient(mx, my, 0, mx, my, 60);
+      bloomCore.addColorStop(0, "rgba(200, 255, 200, 0.06)");
+      bloomCore.addColorStop(0.5, "rgba(133, 255, 137, 0.03)");
+      bloomCore.addColorStop(1, "rgba(133, 255, 137, 0)");
+      ctx.beginPath();
+      ctx.arc(mx, my, 60, 0, Math.PI * 2);
+      ctx.fillStyle = bloomCore;
+      ctx.fill();
+
       // Live cursor glow — huge ambient wash
       const liveGlow = ctx.createRadialGradient(mx, my, 0, mx, my, 500);
       liveGlow.addColorStop(0, "rgba(133, 255, 137, 0.018)");
