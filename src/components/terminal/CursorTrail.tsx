@@ -1,64 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useCallback } from "react";
+
+// Green arrow cursor without stem — just the arrowhead
+const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" viewBox="0 0 16 20"><polygon points="1,1 1,17 6,13 13,13" fill="%2385FF89"/></svg>`;
 
 export default function CursorTrail() {
-  const crosshairRef = useRef<HTMLCanvasElement>(null);
-  const rafRef = useRef<number>(0);
-  const mouseRef = useRef({ x: 0, y: 0 });
-
   const handleMouseMove = useCallback((e: MouseEvent) => {
-    mouseRef.current = { x: e.clientX, y: e.clientY };
-    // Update CSS custom properties for the background glow
     document.body.style.setProperty("--mouse-x", `${e.clientX}px`);
     document.body.style.setProperty("--mouse-y", `${e.clientY}px`);
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const crosshair = crosshairRef.current;
-    if (!crosshair) return;
-    const cCtx = crosshair.getContext("2d");
-    if (!cCtx) return;
-
-    const resize = () => {
-      crosshair.width = window.innerWidth;
-      crosshair.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener("resize", resize);
     window.addEventListener("mousemove", handleMouseMove);
 
-    const draw = () => {
-      const mx = mouseRef.current.x;
-      const my = mouseRef.current.y;
-
-      cCtx.clearRect(0, 0, crosshair.width, crosshair.height);
-      cCtx.strokeStyle = "rgba(133, 255, 137, 0.8)";
-      cCtx.lineWidth = 1;
-      cCtx.beginPath(); cCtx.moveTo(mx, my - 10); cCtx.lineTo(mx, my - 3); cCtx.stroke();
-      cCtx.beginPath(); cCtx.moveTo(mx, my + 3); cCtx.lineTo(mx, my + 10); cCtx.stroke();
-      cCtx.beginPath(); cCtx.moveTo(mx - 10, my); cCtx.lineTo(mx - 3, my); cCtx.stroke();
-      cCtx.beginPath(); cCtx.moveTo(mx + 3, my); cCtx.lineTo(mx + 10, my); cCtx.stroke();
-
-      rafRef.current = requestAnimationFrame(draw);
+    // Apply custom cursor in dark mode
+    const applyDarkCursor = () => {
+      if (document.documentElement.classList.contains("dark")) {
+        document.body.style.cursor = `url("data:image/svg+xml,${CURSOR_SVG}") 1 1, auto`;
+      } else {
+        document.body.style.cursor = "";
+      }
     };
 
-    rafRef.current = requestAnimationFrame(draw);
+    applyDarkCursor();
+
+    // Watch for theme changes
+    const observer = new MutationObserver(applyDarkCursor);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
+      observer.disconnect();
+      document.body.style.cursor = "";
     };
   }, [handleMouseMove]);
 
-  return (
-    <canvas
-      ref={crosshairRef}
-      className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
-      aria-hidden="true"
-    />
-  );
+  return null;
 }
