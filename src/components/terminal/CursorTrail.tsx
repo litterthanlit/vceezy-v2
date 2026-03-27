@@ -2,8 +2,13 @@
 
 import { useEffect, useCallback } from "react";
 
-// Green arrow cursor without stem — just the arrowhead
-const CURSOR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" viewBox="0 0 16 20"><polygon points="1,1 1,17 6,13 13,13" fill="%2385FF89"/></svg>`;
+// CRT hacker cursor — blocky green arrow with glow, no anti-aliasing
+const CURSOR_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 20 24" shape-rendering="crispEdges">` +
+  `<polygon points="2,0 2,20 7,16 12,22 15,20 10,14 16,14" fill="#000" stroke="#85FF89" stroke-width="2"/>` +
+  `<polygon points="3,2 3,18 7,15 12,20 13,19 9,13 15,13" fill="#85FF89" fill-opacity="0.9"/>` +
+  `</svg>`
+);
 
 export default function CursorTrail() {
   const handleMouseMove = useCallback((e: MouseEvent) => {
@@ -14,10 +19,9 @@ export default function CursorTrail() {
   useEffect(() => {
     window.addEventListener("mousemove", handleMouseMove);
 
-    // Apply custom cursor in dark mode
     const applyDarkCursor = () => {
       if (document.documentElement.classList.contains("dark")) {
-        document.body.style.cursor = `url("data:image/svg+xml,${CURSOR_SVG}") 1 1, auto`;
+        document.body.style.cursor = `url("data:image/svg+xml,${CURSOR_SVG}") 2 0, auto`;
       } else {
         document.body.style.cursor = "";
       }
@@ -25,7 +29,6 @@ export default function CursorTrail() {
 
     applyDarkCursor();
 
-    // Watch for theme changes
     const observer = new MutationObserver(applyDarkCursor);
     observer.observe(document.documentElement, {
       attributes: true,
