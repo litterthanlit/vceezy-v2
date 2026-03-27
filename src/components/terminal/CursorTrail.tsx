@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useCallback } from "react";
 
-const MAX_POINTS = 24;
-const POINT_LIFETIME = 800;
-const MIN_DISTANCE = 6;
+const MAX_POINTS = 10;
+const POINT_LIFETIME = 1400;
+const MIN_DISTANCE = 24;
 
 export default function CursorTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointsRef = useRef<{ x: number; y: number; age: number; flicker: number }[]>([]);
+  const pointsRef = useRef<{ x: number; y: number; age: number }[]>([]);
   const rafRef = useRef<number>(0);
   const lastPosRef = useRef({ x: 0, y: 0 });
+  const mouseRef = useRef({ x: 0, y: 0 });
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
+    mouseRef.current = { x: e.clientX, y: e.clientY };
+
     const dx = e.clientX - lastPosRef.current.x;
     const dy = e.clientY - lastPosRef.current.y;
     if (dx * dx + dy * dy < MIN_DISTANCE * MIN_DISTANCE) return;
@@ -20,12 +23,7 @@ export default function CursorTrail() {
     lastPosRef.current = { x: e.clientX, y: e.clientY };
 
     const points = pointsRef.current;
-    points.push({
-      x: e.clientX,
-      y: e.clientY,
-      age: 0,
-      flicker: Math.random(), // unique phase per point
-    });
+    points.push({ x: e.clientX, y: e.clientY, age: 0 });
     if (points.length > MAX_POINTS) points.shift();
   }, []);
 
@@ -54,49 +52,39 @@ export default function CursorTrail() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const points = pointsRef.current;
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
 
       for (let i = points.length - 1; i >= 0; i--) {
         points[i].age += dt;
         if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
       }
 
-      if (points.length < 2) {
-        rafRef.current = requestAnimationFrame(draw);
-        return;
-      }
+      // Live cursor glow — big, soft, barely there
+      const liveGlow = ctx.createRadialGradient(mx, my, 0, mx, my, 200);
+      liveGlow.addColorStop(0, "rgba(133, 255, 137, 0.04)");
+      liveGlow.addColorStop(0.5, "rgba(133, 255, 137, 0.02)");
+      liveGlow.addColorStop(1, "rgba(133, 255, 137, 0)");
+      ctx.beginPath();
+      ctx.arc(mx, my, 200, 0, Math.PI * 2);
+      ctx.fillStyle = liveGlow;
+      ctx.fill();
 
-      // Draw connected trail as a flickering line
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      // Trail: huge diffuse glow patches
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const life = 1 - p.age / POINT_LIFETIME;
+        const radius = 160 + (1 - life) * 80; // 160–240px
+        const alpha = life * 0.035;
 
-      for (let i = 1; i < points.length; i++) {
-        const prev = points[i - 1];
-        const curr = points[i];
-        const life = 1 - curr.age / POINT_LIFETIME;
-
-        // Flicker: each segment randomly pulses in/out
-        const flickerSpeed = 12 + curr.flicker * 8;
-        const flicker = Math.sin(now * flickerSpeed * 0.001 + curr.flicker * 100);
-        const flickerAlpha = 0.5 + flicker * 0.5; // 0 to 1
-        const alpha = life * flickerAlpha * 0.6;
-
-        if (alpha < 0.01) continue;
-
-        // Main bright line
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        g.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
+        g.addColorStop(0.6, `rgba(133, 255, 137, ${alpha * 0.3})`);
+        g.addColorStop(1, "rgba(133, 255, 137, 0)");
         ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(curr.x, curr.y);
-        ctx.strokeStyle = `rgba(133, 255, 137, ${alpha})`;
-        ctx.lineWidth = life * 2 + 0.5;
-        ctx.stroke();
-
-        // Wider dim glow behind
-        ctx.beginPath();
-        ctx.moveTo(prev.x, prev.y);
-        ctx.lineTo(curr.x, curr.y);
-        ctx.strokeStyle = `rgba(133, 255, 137, ${alpha * 0.2})`;
-        ctx.lineWidth = life * 8;
-        ctx.stroke();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
       }
 
       rafRef.current = requestAnimationFrame(draw);
