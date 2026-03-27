@@ -318,7 +318,4 @@ body {
    DARK MODE CUSTOM CURSORS
    ============================================================ */
 
-.dark,
-.dark * {
-    cursor: none !important;
-}
+/* Custom cursor is applied via CursorTrail.tsx on document.body */
