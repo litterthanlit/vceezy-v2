@@ -70,33 +70,37 @@ function runDarkTransition(): void {
 
   const fontSize = 14;
   const columns = Math.floor(canvas.width / fontSize);
-  const drops: number[] = new Array(columns).fill(0).map(() => rand(-30, 0));
+  // One clean wave — all drops start near the top with slight stagger
+  const drops: number[] = new Array(columns).fill(0).map(() => rand(-20, 5));
 
   let themeSwapped = false;
   const startTime = performance.now();
-  const totalDuration = 2400;
+  const totalDuration = 3200;
 
   function tick(now: number) {
     const elapsed = now - startTime;
 
-    // Phase 1 (0-800ms): rain builds up, screen darkens
-    // Phase 2 (800-1200ms): fully covered, swap theme
-    // Phase 3 (1200-2400ms): rain fades out, dark theme revealed
+    // Phase 1 (0-1200ms): single wave sweeps down, screen darkens
+    // Phase 2 (1200ms): swap theme
+    // Phase 3 (1800-3200ms): rain fades out, dark theme revealed
 
-    const buildUp = Math.min(1, elapsed / 800);
-    const fadeOut = elapsed > 1600 ? Math.max(0, 1 - (elapsed - 1600) / 800) : 1;
+    const buildUp = Math.min(1, elapsed / 1200);
+    const fadeOut = elapsed > 2000 ? Math.max(0, 1 - (elapsed - 2000) / 1200) : 1;
 
     // Darken background progressively
-    const bgAlpha = elapsed < 800 ? 0.06 + buildUp * 0.12 : 0.15;
+    const bgAlpha = elapsed < 1200 ? 0.05 + buildUp * 0.13 : 0.15;
     ctx.fillStyle = `rgba(5, 10, 5, ${bgAlpha})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.font = `${fontSize}px monospace`;
 
-    // Speed increases during build-up
-    const speed = 0.4 + buildUp * 0.8;
+    // Steady speed — one clean sweep
+    const speed = 0.6 + buildUp * 0.4;
 
     for (let i = 0; i < drops.length; i++) {
+      // Skip if already past the screen — no recycling
+      if (drops[i] * fontSize > canvas.height + 50) continue;
+
       const char = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
       const brightness = 0.3 + Math.random() * 0.7;
       const g = Math.floor(200 + Math.random() * 55);
@@ -109,14 +113,11 @@ function runDarkTransition(): void {
         ctx.fillText(char, i * fontSize, drops[i] * fontSize);
       }
 
-      if (drops[i] * fontSize > canvas.height && Math.random() > 0.96) {
-        drops[i] = 0;
-      }
       drops[i] += speed;
     }
 
-    // Swap theme while rain is dense
-    if (!themeSwapped && elapsed >= 1000) {
+    // Swap theme as wave passes mid-screen
+    if (!themeSwapped && elapsed >= 1200) {
       themeSwapped = true;
       applyTheme("dark");
     }
