@@ -80,9 +80,11 @@ export default function ThemeToggle() {
       onClick={handleClick}
       className={cn(
         "theme-toggle-btn",
-        "p-2 rounded-full",
-        "text-text-muted hover:text-text-primary",
-        "transition-colors duration-150",
+        "w-9 h-9 rounded-full flex items-center justify-center",
+        "border transition-all duration-200",
+        displayTheme === "light"
+          ? "border-black/10 bg-[#1A1A1A] text-white hover:bg-black hover:scale-105 hover:shadow-[0_0_12px_rgba(0,0,0,0.15)]"
+          : "border-accent/30 bg-accent/10 text-accent hover:bg-accent/20 hover:border-accent/50 hover:scale-105",
         "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
         glitching && "glitching"
       )}
