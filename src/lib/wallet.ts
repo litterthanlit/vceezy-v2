@@ -40,14 +40,22 @@ export async function initWallet(): Promise<void> {
   const { LedgerId } = await import("@hashgraph/sdk");
 
   const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "";
+  console.log("[wallet] projectId:", projectId ? `${projectId.slice(0, 6)}...` : "EMPTY");
+  console.log("[wallet] origin:", APP_METADATA.url);
   if (!projectId) {
-    console.warn(
+    console.error(
       "[wallet] NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is not set. " +
       "Get a free ID at https://cloud.walletconnect.com"
     );
+    return;
   }
 
-  _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, false);
+  try {
+    _hc = new HashConnect(LedgerId.MAINNET, projectId, APP_METADATA, false);
+  } catch (err) {
+    console.error("[wallet] HashConnect constructor failed:", err);
+    return;
+  }
 
   _hc.pairingEvent.on((sessionData: { accountIds: string[]; network: string }) => {
     const id = sessionData.accountIds[0] ?? null;
@@ -80,7 +88,12 @@ export async function initWallet(): Promise<void> {
     }
   });
 
-  await _hc.init();
+  try {
+    await _hc.init();
+    console.log("[wallet] HashConnect init success");
+  } catch (err) {
+    console.error("[wallet] HashConnect init failed:", err);
+  }
 }
 
 export async function connectWallet(): Promise<WalletConnectionResult> {
