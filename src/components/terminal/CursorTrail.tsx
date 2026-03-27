@@ -65,7 +65,21 @@ export default function CursorTrail() {
         if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
       }
 
-      // Trail only — no live glow following cursor
+      // Draw custom crosshair at actual mouse position
+      const cx = mouseRef.current.x;
+      const cy = mouseRef.current.y;
+      ctx.strokeStyle = "rgba(133, 255, 137, 0.8)";
+      ctx.lineWidth = 1;
+      // Top
+      ctx.beginPath(); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy - 3); ctx.stroke();
+      // Bottom
+      ctx.beginPath(); ctx.moveTo(cx, cy + 3); ctx.lineTo(cx, cy + 10); ctx.stroke();
+      // Left
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 3, cy); ctx.stroke();
+      // Right
+      ctx.beginPath(); ctx.moveTo(cx + 3, cy); ctx.lineTo(cx + 10, cy); ctx.stroke();
+
+      // Trail wash
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         const fadeIn = Math.min(1, p.age / 400);
