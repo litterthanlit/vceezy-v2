@@ -268,21 +268,8 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* CRT scanline overlay — transparent lines over the base, glow bleeds through gaps */
-.dark body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.15) 0px,
-      rgba(0, 0, 0, 0.15) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-}
+/* CRT scanlines are now drawn on the cursor glow canvas (CursorTrail.tsx)
+   so the glow bleeds through the scanline gaps naturally */
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
 @keyframes ambient-drift {

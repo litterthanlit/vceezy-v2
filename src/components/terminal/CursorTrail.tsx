@@ -35,19 +35,39 @@ export default function CursorTrail() {
     const draw = () => {
       const mx = mouseRef.current.x;
       const my = mouseRef.current.y;
+      const w = glow.width;
+      const h = glow.height;
 
-      // --- Glow layer (behind scanlines) ---
-      gCtx.clearRect(0, 0, glow.width, glow.height);
-      const g = gCtx.createRadialGradient(mx, my, 0, mx, my, 280);
-      g.addColorStop(0, "rgba(0, 255, 0, 0.07)");
-      g.addColorStop(0.4, "rgba(0, 255, 0, 0.03)");
+      gCtx.clearRect(0, 0, w, h);
+
+      // --- Bloom layer (outer diffuse glow) ---
+      const bloom = gCtx.createRadialGradient(mx, my, 0, mx, my, 700);
+      bloom.addColorStop(0, "rgba(0, 255, 0, 0.04)");
+      bloom.addColorStop(0.3, "rgba(0, 255, 0, 0.02)");
+      bloom.addColorStop(1, "rgba(0, 255, 0, 0)");
+      gCtx.beginPath();
+      gCtx.arc(mx, my, 700, 0, Math.PI * 2);
+      gCtx.fillStyle = bloom;
+      gCtx.fill();
+
+      // --- Inner glow (brighter, tighter) ---
+      const g = gCtx.createRadialGradient(mx, my, 0, mx, my, 500);
+      g.addColorStop(0, "rgba(0, 255, 0, 0.09)");
+      g.addColorStop(0.3, "rgba(0, 255, 0, 0.05)");
+      g.addColorStop(0.7, "rgba(0, 255, 0, 0.02)");
       g.addColorStop(1, "rgba(0, 255, 0, 0)");
       gCtx.beginPath();
-      gCtx.arc(mx, my, 280, 0, Math.PI * 2);
+      gCtx.arc(mx, my, 500, 0, Math.PI * 2);
       gCtx.fillStyle = g;
       gCtx.fill();
 
-      // --- Crosshair layer (on top of everything) ---
+      // --- CRT scanlines (drawn ON TOP of glow — lines cut through it) ---
+      gCtx.fillStyle = "rgba(0, 0, 0, 0.18)";
+      for (let y = 0; y < h; y += 6) {
+        gCtx.fillRect(0, y, w, 2);
+      }
+
+      // --- Crosshair layer (separate canvas, on top of everything) ---
       cCtx.clearRect(0, 0, crosshair.width, crosshair.height);
       cCtx.strokeStyle = "rgba(133, 255, 137, 0.8)";
       cCtx.lineWidth = 1;
@@ -70,11 +90,11 @@ export default function CursorTrail() {
 
   return (
     <>
-      {/* Glow: sits ABOVE content but BELOW scanlines — bleeds through CRT gaps */}
+      {/* Glow + scanlines on one canvas — scanlines cut through the glow */}
       <canvas
         ref={glowRef}
         className="fixed inset-0 pointer-events-none hidden dark:block"
-        style={{ zIndex: 1 }}
+        style={{ zIndex: 2 }}
         aria-hidden="true"
       />
       {/* Crosshair: on top of everything */}
