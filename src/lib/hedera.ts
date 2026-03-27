@@ -75,7 +75,7 @@ export const VCEEZY_V1_ULTRA_RARE_TOKENS = [
 export const VCEEZY_V1_SPECIAL_TOKENS = [
   { id: "0.0.587039", title: "The One", mint: 1, image: "/images/v1/special/the-one.gif" },
   { id: "0.0.594002", title: "YGMI Club", mint: 15, image: "/images/v1/special/ygmi-club.gif" },
-  { id: "0.0.587289", title: "Vcente! UR #0", mint: 1, image: "" },
+  { id: "0.0.587289", title: "Vcente! UR #0", mint: 1, image: "/images/v1/ultra-rare/vcente-ur-0.webp" },
 ];
 
 export const VCEEZY_VIP_GREEN_TOKENS = [
