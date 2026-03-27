@@ -1068,7 +1068,7 @@ export default function HomePage() {
   return (
     <>
       {!isDark && <LightHomePage />}
-      {isDark && <DarkTerminal />}
+      {isDark && <DarkTerminal key="dark-terminal" />}
     </>
   );
 }
