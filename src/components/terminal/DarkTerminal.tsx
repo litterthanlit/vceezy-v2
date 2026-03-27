@@ -13,6 +13,7 @@ import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
 import MidiKeyboard from "@/components/terminal/MidiKeyboard";
 import MatrixRain from "@/components/terminal/MatrixRain";
+import TvTurnOn from "@/components/terminal/TvTurnOn";
 import TerminalWindow from "@/components/terminal/TerminalWindow";
 
 const sectionAnim = {
@@ -24,7 +25,7 @@ const sectionAnim = {
 
 export default function DarkTerminal() {
   const router = useRouter();
-  const [phase, setPhase] = useState<"boot" | "ready">("boot");
+  const [phase, setPhase] = useState<"tv-on" | "boot" | "ready">("tv-on");
   const [activeSection, setActiveSection] = useState<CommandScript | null>(null);
   const [loadingMsg, setLoadingMsg] = useState<string | null>(null);
   const [passwordMode, setPasswordMode] = useState(false);
@@ -33,6 +34,10 @@ export default function DarkTerminal() {
   const [accessGranted, setAccessGranted] = useState(false);
   const [matrixActive, setMatrixActive] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
+
+  const handleTvOnComplete = useCallback(() => {
+    setPhase("boot");
+  }, []);
 
   const handleBootComplete = useCallback(() => {
     setPhase("ready");
@@ -122,6 +127,10 @@ export default function DarkTerminal() {
 
   return (
     <>
+      {/* TV turn-on animation */}
+      {phase === "tv-on" && (
+        <TvTurnOn onComplete={handleTvOnComplete} />
+      )}
       {matrixActive && (
         <MatrixRain onComplete={() => setMatrixActive(false)} duration={5000} />
       )}
@@ -129,10 +138,29 @@ export default function DarkTerminal() {
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 min-h-dvh flex flex-col justify-center pt-20 sm:pt-24">
         {/* Single outer terminal window */}
+        {phase !== "tv-on" && (
         <TerminalWindow
           title={windowTitle}
           onClose={activeSection || passwordMode ? handleBack : undefined}
         >
+          {/* CRT Logo — persistent */}
+          {!activeSection && !passwordMode && !accessGranted && (
+            <div className="mb-4 relative w-full max-w-[240px] sm:max-w-[300px]">
+              <img
+                src="/images/vceezy-logo-vector.svg"
+                alt="VCEEZY"
+                className="w-full h-auto brightness-110"
+              />
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background: "repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(5,10,5,0.4) 2px, rgba(5,10,5,0.4) 4px)",
+                  mixBlendMode: "multiply",
+                }}
+              />
+            </div>
+          )}
+
           {/* Boot sequence */}
           {phase === "boot" && (
             <TerminalBoot onComplete={handleBootComplete} />
@@ -372,6 +400,7 @@ export default function DarkTerminal() {
             )}
           </AnimatePresence>
         </TerminalWindow>
+        )}
 
       </div>
     </>

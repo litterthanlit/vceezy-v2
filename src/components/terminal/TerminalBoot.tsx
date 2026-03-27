@@ -73,21 +73,7 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
 
   return (
     <div className="font-body text-xs sm:text-sm text-text-secondary space-y-1 mb-6">
-      {/* CRT Logo */}
-      <div className="mb-4 relative w-full max-w-[280px] sm:max-w-[360px]">
-        <img
-          src="/images/vceezy-logo-vector.svg"
-          alt="VCEEZY"
-          className="w-full h-auto brightness-110"
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: "repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(5,10,5,0.4) 2px, rgba(5,10,5,0.4) 4px)",
-            mixBlendMode: "multiply",
-          }}
-        />
-      </div>
+      {/* Logo is now rendered by DarkTerminal above the boot/prompt */}
       {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
         <div key={i} className="font-mono break-all sm:break-normal">
           {line.type === "glitch" ? (
