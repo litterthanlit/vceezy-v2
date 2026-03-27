@@ -184,12 +184,28 @@ const PADS: Pad[] = [
   { id: 15, name: "CRASH",   key: "v", play: (ctx) => hihat(ctx, true) },
 ];
 
+interface RecordedHit {
+  padId: number;
+  time: number; // ms offset from loop start
+}
+
+const LOOP_LENGTH = 8000; // 8 seconds (4 bars at 120 BPM)
+
 export default function DrumPad() {
   const [activePads, setActivePads] = useState<Set<number>>(new Set());
   const [lastHit, setLastHit] = useState<string>("—");
   const [hitCount, setHitCount] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
+
+  // Loop recorder state
+  const [mode, setMode] = useState<"idle" | "recording" | "playing">("idle");
+  const [progress, setProgress] = useState(0); // 0-1 progress through loop
+  const recordedHits = useRef<RecordedHit[]>([]);
+  const loopStartTime = useRef(0);
+  const playbackTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const progressInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const loopTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const getAudioContext = useCallback(() => {
     if (!audioCtxRef.current) {
@@ -201,27 +217,134 @@ export default function DrumPad() {
     return audioCtxRef.current;
   }, []);
 
+  const flashPad = useCallback((padId: number) => {
+    setActivePads((prev) => new Set(prev).add(padId));
+    const existing = timeoutsRef.current.get(padId);
+    if (existing) clearTimeout(existing);
+    const timeout = setTimeout(() => {
+      setActivePads((prev) => {
+        const next = new Set(prev);
+        next.delete(padId);
+        return next;
+      });
+      timeoutsRef.current.delete(padId);
+    }, 150);
+    timeoutsRef.current.set(padId, timeout);
+  }, []);
+
   const triggerPad = useCallback((pad: Pad) => {
     const ctx = getAudioContext();
     pad.play(ctx);
 
     setLastHit(pad.name);
     setHitCount((c) => c + 1);
-    setActivePads((prev) => new Set(prev).add(pad.id));
+    flashPad(pad.id);
 
-    const existing = timeoutsRef.current.get(pad.id);
-    if (existing) clearTimeout(existing);
+    // Record the hit if recording
+    if (mode === "recording") {
+      const offset = Date.now() - loopStartTime.current;
+      if (offset < LOOP_LENGTH) {
+        recordedHits.current.push({ padId: pad.id, time: offset });
+      }
+    }
+  }, [getAudioContext, flashPad, mode]);
 
-    const timeout = setTimeout(() => {
-      setActivePads((prev) => {
-        const next = new Set(prev);
-        next.delete(pad.id);
-        return next;
+  // Start progress tracker
+  const startProgress = useCallback(() => {
+    if (progressInterval.current) clearInterval(progressInterval.current);
+    const start = Date.now();
+    progressInterval.current = setInterval(() => {
+      const elapsed = (Date.now() - start) % LOOP_LENGTH;
+      setProgress(elapsed / LOOP_LENGTH);
+    }, 50);
+  }, []);
+
+  const stopProgress = useCallback(() => {
+    if (progressInterval.current) {
+      clearInterval(progressInterval.current);
+      progressInterval.current = null;
+    }
+    setProgress(0);
+  }, []);
+
+  // Play back recorded hits for one loop cycle, then schedule next
+  const playLoop = useCallback(() => {
+    // Clear any existing playback timers
+    playbackTimers.current.forEach(clearTimeout);
+    playbackTimers.current = [];
+
+    const padMap = new Map(PADS.map((p) => [p.id, p]));
+
+    for (const hit of recordedHits.current) {
+      const timer = setTimeout(() => {
+        const pad = padMap.get(hit.padId);
+        if (pad) {
+          const ctx = getAudioContext();
+          pad.play(ctx);
+          setLastHit(pad.name);
+          flashPad(pad.id);
+        }
+      }, hit.time);
+      playbackTimers.current.push(timer);
+    }
+
+    // Schedule next loop
+    loopTimeout.current = setTimeout(() => {
+      playLoop();
+    }, LOOP_LENGTH);
+  }, [getAudioContext, flashPad]);
+
+  // Recording
+  const startRecording = useCallback(() => {
+    recordedHits.current = [];
+    loopStartTime.current = Date.now();
+    setMode("recording");
+    startProgress();
+
+    // Auto-stop after one loop
+    loopTimeout.current = setTimeout(() => {
+      setMode((m) => {
+        if (m === "recording") {
+          stopProgress();
+          // Auto-play if we recorded hits
+          if (recordedHits.current.length > 0) {
+            startProgress();
+            playLoop();
+            return "playing";
+          }
+          return "idle";
+        }
+        return m;
       });
-      timeoutsRef.current.delete(pad.id);
-    }, 150);
-    timeoutsRef.current.set(pad.id, timeout);
-  }, [getAudioContext]);
+    }, LOOP_LENGTH);
+  }, [startProgress, stopProgress, playLoop]);
+
+  // Playback
+  const startPlayback = useCallback(() => {
+    if (recordedHits.current.length === 0) return;
+    setMode("playing");
+    startProgress();
+    playLoop();
+  }, [startProgress, playLoop]);
+
+  // Stop everything
+  const stopAll = useCallback(() => {
+    setMode("idle");
+    stopProgress();
+    playbackTimers.current.forEach(clearTimeout);
+    playbackTimers.current = [];
+    if (loopTimeout.current) {
+      clearTimeout(loopTimeout.current);
+      loopTimeout.current = null;
+    }
+  }, [stopProgress]);
+
+  // Clear pattern
+  const clearPattern = useCallback(() => {
+    stopAll();
+    recordedHits.current = [];
+    setLastHit("—");
+  }, [stopAll]);
 
   useEffect(() => {
     const keyMap = new Map<string, Pad>(PADS.map((p) => [p.key, p]));
@@ -239,11 +362,15 @@ export default function DrumPad() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [triggerPad]);
 
+  // Cleanup on unmount
   useEffect(() => {
     const timeouts = timeoutsRef.current;
     return () => {
       timeouts.forEach(clearTimeout);
       timeouts.clear();
+      playbackTimers.current.forEach(clearTimeout);
+      if (progressInterval.current) clearInterval(progressInterval.current);
+      if (loopTimeout.current) clearTimeout(loopTimeout.current);
     };
   }, []);
 
@@ -290,9 +417,15 @@ export default function DrumPad() {
             <div className="flex items-center gap-1.5">
               <div className={cn(
                 "w-1.5 h-1.5 transition-colors duration-75",
+                mode === "recording" ? "bg-error animate-pulse" :
                 activePads.size > 0 ? "bg-accent" : "bg-accent/20"
               )} />
-              <span className="font-mono text-[8px] text-accent/40 tracking-wider">SIG</span>
+              <span className={cn(
+                "font-mono text-[8px] tracking-wider",
+                mode === "recording" ? "text-error/60" : "text-accent/40"
+              )}>
+                {mode === "recording" ? "REC" : "SIG"}
+              </span>
             </div>
           </div>
         </div>
@@ -315,7 +448,13 @@ export default function DrumPad() {
           <div className="flex items-center justify-between relative">
             <div>
               <div className="font-mono text-[9px] text-accent/40 tracking-wider mb-1">
-                LAST HIT
+                {mode === "recording" ? (
+                  <span className="text-error/60">● REC</span>
+                ) : mode === "playing" ? (
+                  <span className="text-accent/60">▶ LOOP</span>
+                ) : (
+                  "LAST HIT"
+                )}
               </div>
               <div
                 className={cn(
@@ -358,6 +497,80 @@ export default function DrumPad() {
                 />
               );
             })}
+          </div>
+        </div>
+
+        {/* ─── TRANSPORT CONTROLS ─── */}
+        <div className="flex items-center gap-2 mb-4">
+          {/* REC */}
+          <button
+            type="button"
+            onClick={() => mode === "recording" ? stopAll() : startRecording()}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[10px] tracking-wider cursor-pointer transition-all duration-75",
+              mode === "recording"
+                ? "border-error/60 text-error bg-error/10"
+                : "border-accent/20 text-accent/50 hover:border-accent/40 hover:text-accent/80"
+            )}
+          >
+            <div className={cn(
+              "w-2 h-2 rounded-full",
+              mode === "recording" ? "bg-error animate-pulse" : "bg-error/40"
+            )} />
+            REC
+          </button>
+
+          {/* PLAY */}
+          <button
+            type="button"
+            onClick={() => mode === "playing" ? stopAll() : startPlayback()}
+            disabled={recordedHits.current.length === 0 && mode !== "playing"}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-1.5 border font-mono text-[10px] tracking-wider cursor-pointer transition-all duration-75",
+              mode === "playing"
+                ? "border-accent/60 text-accent bg-accent/10"
+                : "border-accent/20 text-accent/50 hover:border-accent/40 hover:text-accent/80",
+              recordedHits.current.length === 0 && mode !== "playing" && "opacity-30 cursor-not-allowed"
+            )}
+          >
+            {mode === "playing" ? "■" : "▶"}
+            <span>{mode === "playing" ? "STOP" : "PLAY"}</span>
+          </button>
+
+          {/* CLEAR */}
+          <button
+            type="button"
+            onClick={clearPattern}
+            className="px-3 py-1.5 border border-accent/20 text-accent/50 hover:border-accent/40 hover:text-accent/80 font-mono text-[10px] tracking-wider cursor-pointer transition-all duration-75"
+          >
+            CLR
+          </button>
+
+          {/* Loop progress bar */}
+          <div className="flex-1 ml-2">
+            <div className="h-1.5 bg-accent/[0.06] border border-accent/10 relative overflow-hidden">
+              <div
+                className={cn(
+                  "absolute inset-y-0 left-0 transition-none",
+                  mode === "recording" ? "bg-error/60" : "bg-accent/40"
+                )}
+                style={{ width: `${progress * 100}%` }}
+              />
+              {/* Beat markers — 4 bars */}
+              {[0.25, 0.5, 0.75].map((pos) => (
+                <div
+                  key={pos}
+                  className="absolute inset-y-0 w-px bg-accent/15"
+                  style={{ left: `${pos * 100}%` }}
+                />
+              ))}
+            </div>
+            <div className="flex justify-between mt-0.5">
+              <span className="font-mono text-[7px] text-accent/25">1</span>
+              <span className="font-mono text-[7px] text-accent/25">2</span>
+              <span className="font-mono text-[7px] text-accent/25">3</span>
+              <span className="font-mono text-[7px] text-accent/25">4</span>
+            </div>
           </div>
         </div>
 
