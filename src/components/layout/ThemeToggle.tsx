@@ -16,9 +16,9 @@ function SunIcon() {
 
 function MoonIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-      strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="theme-toggle-icon">
-      <path d="M14 9.35A6 6 0 116.65 2 4.5 4.5 0 0014 9.35z" />
+    <svg width="20" height="20" viewBox="0 0 131 131" fill="none" aria-hidden="true" className="theme-toggle-icon">
+      <circle cx="65.5" cy="65.5" r="65.5" fill="#131313" />
+      <path d="M68.5601 36.0306C68.8249 35.9827 69.1229 36.0046 69.3966 36.0075C69.7607 36.6413 67.1145 38.9554 66.5937 39.6641C52.0074 59.4984 64.3623 87.1382 90.551 87.8341C83.9674 92.8281 80.5288 94.4827 72.0649 95.4914C51.0252 96.0074 36.4796 76.9717 42.2858 57.0422C43.5275 52.7802 45.2386 49.6308 48.1671 46.2655C53.3515 40.3015 60.681 36.6234 68.5601 36.0306Z" fill="#F7F6F6" />
     </svg>
   );
 }
