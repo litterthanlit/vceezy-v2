@@ -75,27 +75,23 @@ function runDarkTransition(): void {
 
   let themeSwapped = false;
   const startTime = performance.now();
-  const totalDuration = 3200;
+  const totalDuration = 1800;
 
   function tick(now: number) {
     const elapsed = now - startTime;
 
-    // Phase 1 (0-1200ms): single wave sweeps down, screen darkens
-    // Phase 2 (1200ms): swap theme
-    // Phase 3 (1800-3200ms): rain fades out, dark theme revealed
+    // One fast clean wave — sweep and done
+    const buildUp = Math.min(1, elapsed / 600);
+    const fadeOut = elapsed > 1000 ? Math.max(0, 1 - (elapsed - 1000) / 800) : 1;
 
-    const buildUp = Math.min(1, elapsed / 1200);
-    const fadeOut = elapsed > 2000 ? Math.max(0, 1 - (elapsed - 2000) / 1200) : 1;
-
-    // Darken background progressively
-    const bgAlpha = elapsed < 1200 ? 0.05 + buildUp * 0.13 : 0.15;
+    const bgAlpha = elapsed < 600 ? 0.06 + buildUp * 0.14 : 0.18;
     ctx.fillStyle = `rgba(5, 10, 5, ${bgAlpha})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.font = `${fontSize}px monospace`;
 
-    // Steady speed — one clean sweep
-    const speed = 0.6 + buildUp * 0.4;
+    // Fast steady speed
+    const speed = 1.0 + buildUp * 0.5;
 
     for (let i = 0; i < drops.length; i++) {
       // Skip if already past the screen — no recycling
@@ -117,7 +113,7 @@ function runDarkTransition(): void {
     }
 
     // Swap theme as wave passes mid-screen
-    if (!themeSwapped && elapsed >= 1200) {
+    if (!themeSwapped && elapsed >= 700) {
       themeSwapped = true;
       applyTheme("dark");
     }
