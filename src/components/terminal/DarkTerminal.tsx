@@ -18,7 +18,7 @@ import TerminalWindow from "@/components/terminal/TerminalWindow";
 const sectionAnim = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
   animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-  exit: { opacity: 0 },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
   transition: { type: "spring" as const, stiffness: 100, damping: 30 },
 };
 
@@ -130,14 +130,25 @@ export default function DarkTerminal() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 min-h-dvh flex flex-col justify-center pt-20 sm:pt-24">
         {/* Terminal window with TV turn-on animation */}
         <motion.div
-          initial={{ scaleY: 0, opacity: 0 }}
+          initial={{ scaleY: 0.01, opacity: 1 }}
           animate={{ scaleY: 1, opacity: 1 }}
           transition={{
-            scaleY: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-            opacity: { duration: 0.3 },
+            scaleY: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 },
           }}
-          style={{ originY: "50%", transformOrigin: "center" }}
+          style={{ transformOrigin: "center" }}
+          className="relative"
         >
+          {/* Green scan line glow during expand */}
+          <motion.div
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 0 }}
+            transition={{ duration: 0.6, delay: 0.8 }}
+            className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] pointer-events-none z-10"
+            style={{
+              background: "linear-gradient(90deg, transparent 0%, #85FF89 15%, #85FF89 85%, transparent 100%)",
+              boxShadow: "0 0 15px 3px rgba(133,255,137,0.4), 0 0 40px 8px rgba(133,255,137,0.15)",
+            }}
+          />
         <TerminalWindow
           title={windowTitle}
           onClose={activeSection || passwordMode ? handleBack : undefined}
