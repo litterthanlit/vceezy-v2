@@ -12,15 +12,20 @@ interface BootLine {
 
 const BOOT_LINES: BootLine[] = [
   { text: "vceezy v2.0.0", delay: 0, type: "text" },
-  { text: "initializing system...", delay: 600, type: "text" },
-  { text: "connecting to hedera_mainnet...", delay: 1200, type: "text" },
-  { text: "████████████████████████ 100%", delay: 2000, type: "progress" },
-  { text: "signal locked // frequency: 85FF89", delay: 2600, type: "text" },
-  { text: "loading vercury modules...", delay: 3200, type: "text" },
-  { text: "decrypting vercury... ready", delay: 3800, type: "glitch" },
-  { text: "vercury loaded. 8 transmissions found.", delay: 4800, type: "text" },
-  { text: "", delay: 5400, type: "blank" },
-  { text: "vceezy@vercury:~$ npm run", delay: 5400, type: "prompt" },
+  { text: "initializing system...", delay: 80, type: "text" },
+  { text: "loading kernel modules...", delay: 160, type: "text" },
+  { text: "connecting to hedera_mainnet...", delay: 280, type: "text" },
+  { text: "████████████████████████ 100%", delay: 500, type: "progress" },
+  { text: "signal locked // frequency: 85FF89", delay: 620, type: "text" },
+  { text: "mounting /vercury/archive...", delay: 700, type: "text" },
+  { text: "loading vercury modules...", delay: 800, type: "text" },
+  { text: "resolving dependencies...", delay: 900, type: "text" },
+  { text: "decrypting vercury... ready", delay: 1100, type: "glitch" },
+  { text: "scanning transmissions...", delay: 2000, type: "text" },
+  { text: "indexing crew manifest...", delay: 2100, type: "text" },
+  { text: "vercury loaded. 8 transmissions found.", delay: 2300, type: "text" },
+  { text: "", delay: 2600, type: "blank" },
+  { text: "vceezy@vercury:~$ npm run", delay: 2600, type: "prompt" },
 ];
 
 interface TerminalBootProps {
@@ -61,11 +66,11 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
             ).join("")
           );
         }, 80);
-      }, 3800)
+      }, 1100)
     );
 
     // Boot complete
-    timers.push(setTimeout(onComplete, 6200));
+    timers.push(setTimeout(onComplete, 3200));
 
     return () => {
       timers.forEach(clearTimeout);
