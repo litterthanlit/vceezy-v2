@@ -211,11 +211,6 @@ html {
   height: 100%;
 }
 
-/* Dark mode: bg on html so glow canvas (z:-1, child of html) is visible above it */
-html.dark {
-  background: var(--color-bg);
-}
-
 body {
   font-family: var(--font-body, system-ui, sans-serif);
   background: var(--color-bg);
@@ -224,9 +219,29 @@ body {
   overflow-x: hidden;
 }
 
-/* Dark mode: body transparent so glow canvas behind body content shows through */
+/* Dark mode: scanlines + mouse glow + base color all in the background.
+   CSS backgrounds stack front-to-back: scanlines on top, glow in middle, base at bottom.
+   Everything is literally the background — always behind content, zero z-index issues. */
 .dark body {
-  background: transparent;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.35) 0px,
+      rgba(0, 0, 0, 0.35) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle 500px at var(--mouse-x) var(--mouse-y),
+      rgba(0, 255, 0, 0.10) 0%,
+      rgba(0, 255, 0, 0.05) 30%,
+      rgba(0, 255, 0, 0.01) 70%,
+      transparent 100%
+    ),
+    #050a05;
+  background-attachment: fixed;
 }
 
 
@@ -273,52 +288,8 @@ body {
   scrollbar-color: var(--color-border-active) var(--color-bg);
 }
 
-/* ============================================================
-   DARK MODE — ATMOSPHERIC BACKGROUND
-   Layer 1: dot-matrix + scan lines (static)
-   Layer 2: ambient drifting glow (user-requested animation)
-   ============================================================ */
-
-/* CRT scanlines — on top of content, pointer-events:none.
-   Glow canvas is appended to <html> at z:-1 (behind body content).
-   Scanlines sit above content — dark bands are visible, glow bleeds through gaps.
-   Stacking: html bg → glow(z:-1) → content(z:auto) → scanlines(z:2) → crosshair(z:9999) */
-.dark body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.35) 0px,
-      rgba(0, 0, 0, 0.35) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-}
-
-/* Ambient drifting glow — slow, subtle, atmospheric */
-@keyframes ambient-drift {
-  0%, 100% { transform: translate(0, 0); }
-  25%  { transform: translate(8%, -12%); }
-  50%  { transform: translate(-5%, 8%); }
-  75%  { transform: translate(-10%, -5%); }
-}
-
-.dark body::after {
-    content: "";
-    position: fixed;
-    top: -10%;
-    left: 10%;
-    width: 60vw;
-    height: 60vh;
-    z-index: -2;
-    pointer-events: none;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(133, 255, 137, 0.05) 0%, transparent 65%);
-    animation: ambient-drift 30s ease-in-out infinite;
-}
+/* Dark mode atmospheric background is now handled entirely via body background
+   layers (scanlines + mouse-following glow + base color). See .dark body rule above. */
 
 @media (prefers-reduced-motion: reduce) {
   .dark body::after {

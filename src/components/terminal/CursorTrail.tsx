@@ -9,6 +9,9 @@ export default function CursorTrail() {
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     mouseRef.current = { x: e.clientX, y: e.clientY };
+    // Update CSS custom properties for the background glow
+    document.body.style.setProperty("--mouse-x", `${e.clientX}px`);
+    document.body.style.setProperty("--mouse-y", `${e.clientY}px`);
   }, []);
 
   useEffect(() => {
@@ -19,18 +22,7 @@ export default function CursorTrail() {
     const cCtx = crosshair.getContext("2d");
     if (!cCtx) return;
 
-    // Create glow canvas directly on <html> to escape React stacking contexts
-    const glow = document.createElement("canvas");
-    glow.style.cssText =
-      "position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%";
-    glow.setAttribute("aria-hidden", "true");
-    document.documentElement.appendChild(glow);
-    const gCtx = glow.getContext("2d");
-    if (!gCtx) return;
-
     const resize = () => {
-      glow.width = window.innerWidth;
-      glow.height = window.innerHeight;
       crosshair.width = window.innerWidth;
       crosshair.height = window.innerHeight;
     };
@@ -42,30 +34,6 @@ export default function CursorTrail() {
       const mx = mouseRef.current.x;
       const my = mouseRef.current.y;
 
-      gCtx.clearRect(0, 0, glow.width, glow.height);
-
-      // --- Bloom (outer diffuse backlight) ---
-      const bloom = gCtx.createRadialGradient(mx, my, 0, mx, my, 700);
-      bloom.addColorStop(0, "rgba(0, 255, 0, 0.05)");
-      bloom.addColorStop(0.3, "rgba(0, 255, 0, 0.025)");
-      bloom.addColorStop(1, "rgba(0, 255, 0, 0)");
-      gCtx.beginPath();
-      gCtx.arc(mx, my, 700, 0, Math.PI * 2);
-      gCtx.fillStyle = bloom;
-      gCtx.fill();
-
-      // --- Inner glow (brighter core) ---
-      const g = gCtx.createRadialGradient(mx, my, 0, mx, my, 500);
-      g.addColorStop(0, "rgba(0, 255, 0, 0.10)");
-      g.addColorStop(0.3, "rgba(0, 255, 0, 0.06)");
-      g.addColorStop(0.7, "rgba(0, 255, 0, 0.02)");
-      g.addColorStop(1, "rgba(0, 255, 0, 0)");
-      gCtx.beginPath();
-      gCtx.arc(mx, my, 500, 0, Math.PI * 2);
-      gCtx.fillStyle = g;
-      gCtx.fill();
-
-      // --- Crosshair ---
       cCtx.clearRect(0, 0, crosshair.width, crosshair.height);
       cCtx.strokeStyle = "rgba(133, 255, 137, 0.8)";
       cCtx.lineWidth = 1;
@@ -83,18 +51,14 @@ export default function CursorTrail() {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
-      glow.remove();
     };
   }, [handleMouseMove]);
 
   return (
-    <>
-      {/* Crosshair: on top of everything */}
-      <canvas
-        ref={crosshairRef}
-        className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
-        aria-hidden="true"
-      />
-    </>
+    <canvas
+      ref={crosshairRef}
+      className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
+      aria-hidden="true"
+    />
   );
 }
