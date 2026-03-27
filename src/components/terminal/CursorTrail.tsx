@@ -12,6 +12,7 @@ export default function CursorTrail() {
   const rafRef = useRef<number>(0);
   const lastPosRef = useRef({ x: 0, y: 0 });
   const mouseRef = useRef({ x: 0, y: 0 });
+  const smoothRef = useRef({ x: 0, y: 0 });
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     mouseRef.current = { x: e.clientX, y: e.clientY };
@@ -52,8 +53,12 @@ export default function CursorTrail() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const points = pointsRef.current;
-      const mx = mouseRef.current.x;
-      const my = mouseRef.current.y;
+      // Lerp the glow position toward the cursor — creates drag/lag
+      const lerp = 0.04;
+      smoothRef.current.x += (mouseRef.current.x - smoothRef.current.x) * lerp;
+      smoothRef.current.y += (mouseRef.current.y - smoothRef.current.y) * lerp;
+      const mx = smoothRef.current.x;
+      const my = smoothRef.current.y;
 
       for (let i = points.length - 1; i >= 0; i--) {
         points[i].age += dt;
