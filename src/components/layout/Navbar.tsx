@@ -87,16 +87,12 @@ export default function Navbar() {
         <Link href="/" className="flex items-center group">
           {/* Light mode: inline SVG logo with pulse animation */}
           <VceezyLogo className="dark:hidden text-text-primary" />
-          {/* Dark mode: text treatment */}
-          <span
-            className={cn(
-              "hidden dark:inline",
-              "font-display font-normal tracking-[3px] text-sm text-accent dark:group-hover:opacity-100",
-              "transition-opacity duration-150"
-            )}
-          >
-            VCEEZY
-          </span>
+          {/* Dark mode: CRT scanlined logo — try h-5, h-6, h-7 and pick */}
+          <img
+            src="/images/vceezy-nav-logo-crt.png"
+            alt="VCEEZY"
+            className="hidden dark:inline h-6 w-auto"
+          />
         </Link>
 
         {/* Right side — nav links + connect button pushed right */}
