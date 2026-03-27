@@ -268,7 +268,7 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* CRT scanline overlay — 1px dark lines every 3-4px */
+/* CRT scanline overlay */
 .dark body::before {
     content: "";
     position: fixed;
@@ -277,11 +277,11 @@ body {
     pointer-events: none;
     background: repeating-linear-gradient(
       0deg,
-      transparent 0px,
-      transparent 3px,
-      rgba(0, 0, 0, 0.3) 3px,
-      rgba(0, 0, 0, 0.3) 4px
-    );
+      rgba(0, 0, 0, 0.4) 0px,
+      rgba(0, 0, 0, 0.4) 1px,
+      transparent 1px,
+      transparent 5px
+    ), #0a1a0a;
 }
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
