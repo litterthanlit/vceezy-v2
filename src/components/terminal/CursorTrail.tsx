@@ -3,7 +3,6 @@
 import { useEffect, useRef, useCallback } from "react";
 
 export default function CursorTrail() {
-  const glowRef = useRef<HTMLCanvasElement>(null);
   const crosshairRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
   const mouseRef = useRef({ x: 0, y: 0 });
@@ -15,12 +14,19 @@ export default function CursorTrail() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const glow = glowRef.current;
     const crosshair = crosshairRef.current;
-    if (!glow || !crosshair) return;
-    const gCtx = glow.getContext("2d");
+    if (!crosshair) return;
     const cCtx = crosshair.getContext("2d");
-    if (!gCtx || !cCtx) return;
+    if (!cCtx) return;
+
+    // Create glow canvas directly on <html> to escape React stacking contexts
+    const glow = document.createElement("canvas");
+    glow.style.cssText =
+      "position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%";
+    glow.setAttribute("aria-hidden", "true");
+    document.documentElement.appendChild(glow);
+    const gCtx = glow.getContext("2d");
+    if (!gCtx) return;
 
     const resize = () => {
       glow.width = window.innerWidth;
@@ -59,7 +65,7 @@ export default function CursorTrail() {
       gCtx.fillStyle = g;
       gCtx.fill();
 
-      // --- Crosshair (separate canvas) ---
+      // --- Crosshair ---
       cCtx.clearRect(0, 0, crosshair.width, crosshair.height);
       cCtx.strokeStyle = "rgba(133, 255, 137, 0.8)";
       cCtx.lineWidth = 1;
@@ -77,38 +83,12 @@ export default function CursorTrail() {
       cancelAnimationFrame(rafRef.current);
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
+      glow.remove();
     };
   }, [handleMouseMove]);
 
   return (
     <>
-      {/* CRT overlay container — glow BEHIND scanlines, guaranteed by DOM order */}
-      <div
-        className="fixed inset-0 pointer-events-none hidden dark:block"
-        style={{ zIndex: 9998 }}
-        aria-hidden="true"
-      >
-        {/* Layer 1: Glow canvas (behind scanlines) */}
-        <canvas
-          ref={glowRef}
-          className="absolute inset-0"
-          style={{ zIndex: 0 }}
-        />
-        {/* Layer 2: CRT scanlines (on top of glow — dark bands block it, gaps let it through) */}
-        <div
-          className="absolute inset-0"
-          style={{
-            zIndex: 1,
-            background: `repeating-linear-gradient(
-              0deg,
-              rgba(0, 0, 0, 0.55) 0px,
-              rgba(0, 0, 0, 0.55) 2px,
-              transparent 2px,
-              transparent 6px
-            )`,
-          }}
-        />
-      </div>
       {/* Crosshair: on top of everything */}
       <canvas
         ref={crosshairRef}

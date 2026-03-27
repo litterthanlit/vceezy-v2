@@ -211,6 +211,10 @@ html {
   height: 100%;
 }
 
+/* Dark mode: bg on html so glow canvas (z:-1, child of html) is visible above it */
+html.dark {
+  background: var(--color-bg);
+}
 
 body {
   font-family: var(--font-body, system-ui, sans-serif);
@@ -218,6 +222,11 @@ body {
   color: var(--color-text-primary);
   min-height: 100%;
   overflow-x: hidden;
+}
+
+/* Dark mode: body transparent so glow canvas behind body content shows through */
+.dark body {
+  background: transparent;
 }
 
 
@@ -270,9 +279,24 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* CRT scanlines + glow are handled together in CursorTrail.tsx
-   Glow canvas behind scanline div, both inside a single container.
-   Dark bands block the glow, transparent gaps let it through. */
+/* CRT scanlines — on top of content, pointer-events:none.
+   Glow canvas is appended to <html> at z:-1 (behind body content).
+   Scanlines sit above content — dark bands are visible, glow bleeds through gaps.
+   Stacking: html bg → glow(z:-1) → content(z:auto) → scanlines(z:2) → crosshair(z:9999) */
+.dark body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.35) 0px,
+      rgba(0, 0, 0, 0.35) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
 @keyframes ambient-drift {
