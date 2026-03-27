@@ -57,10 +57,10 @@ export default function TerminalWindow({
             <button
               type="button"
               onClick={onClose}
-              className="group w-2.5 h-2.5 border border-accent/50 hover:bg-accent/40 transition-colors cursor-pointer relative"
+              className="group w-2.5 h-2.5 border border-error/60 bg-error/30 hover:bg-error/60 transition-colors cursor-pointer relative"
               aria-label="Close window"
             >
-              <span className="absolute inset-0 flex items-center justify-center text-[6px] text-accent opacity-0 group-hover:opacity-100 transition-opacity leading-none">
+              <span className="absolute inset-0 flex items-center justify-center text-[6px] text-error opacity-0 group-hover:opacity-100 transition-opacity leading-none">
                 ×
               </span>
             </button>
