@@ -70,7 +70,7 @@ export default function CursorTrail() {
 
   return (
     <>
-      {/* Glow: sits BEHIND the scanline overlay (body::before is z-index -2) */}
+      {/* Glow: sits BEHIND the scanline overlay (body::before is z-index -1) */}
       <canvas
         ref={glowRef}
         className="fixed inset-0 pointer-events-none hidden dark:block"
