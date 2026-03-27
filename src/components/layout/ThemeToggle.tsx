@@ -133,11 +133,11 @@ export default function ThemeToggle() {
       {/* Sliding knob — rests on sun side, nudges toward moon on hover */}
       <span
         className={cn(
-          "absolute top-[3px] left-[3px] w-[18px] h-[18px] rounded-full",
-          "bg-text-secondary border border-black/[0.06]",
-          "shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
+          "absolute top-[4px] left-[4px] w-[16px] h-[16px] rounded-full",
+          "bg-white border border-black/[0.08]",
+          "shadow-[0_1px_3px_rgba(0,0,0,0.1)]",
           "transition-all duration-300 ease-out",
-          "group-hover/toggle:translate-x-[6px] group-hover/toggle:bg-text-primary",
+          "group-hover/toggle:translate-x-[6px]",
           "group-hover/toggle:shadow-[0_1px_6px_rgba(0,0,0,0.15)]",
         )}
       />
