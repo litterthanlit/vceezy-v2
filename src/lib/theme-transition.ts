@@ -148,7 +148,7 @@ function runLightTransition(): void {
   screen.style.cssText = [
     "position:absolute",
     "inset:0",
-    "background:#050a05",
+    "background:#FCFCFC",
     "will-change:transform,opacity",
   ].join(";");
   container.appendChild(screen);
@@ -162,8 +162,8 @@ function runLightTransition(): void {
     "top:50%",
     "height:2px",
     "transform:translateY(-50%)",
-    "background:linear-gradient(90deg, transparent 0%, #85FF89 15%, #85FF89 85%, transparent 100%)",
-    "box-shadow:0 0 20px 4px rgba(133,255,137,0.5), 0 0 60px 10px rgba(133,255,137,0.2)",
+    "background:linear-gradient(90deg, transparent 0%, #ffffff 15%, #ffffff 85%, transparent 100%)",
+    "box-shadow:0 0 20px 4px rgba(255,255,255,0.5), 0 0 60px 10px rgba(255,255,255,0.2)",
     "opacity:0",
     "will-change:opacity,transform",
   ].join(";");
@@ -178,9 +178,9 @@ function runLightTransition(): void {
     "width:6px",
     "height:6px",
     "transform:translate(-50%,-50%)",
-    "background:#85FF89",
+    "background:#ffffff",
     "border-radius:50%",
-    "box-shadow:0 0 15px 5px rgba(133,255,137,0.6), 0 0 40px 10px rgba(133,255,137,0.2)",
+    "box-shadow:0 0 15px 5px rgba(255,255,255,0.6), 0 0 40px 10px rgba(255,255,255,0.2)",
     "opacity:0",
     "will-change:opacity",
   ].join(";");
