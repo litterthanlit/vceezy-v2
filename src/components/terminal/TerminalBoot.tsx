@@ -12,20 +12,13 @@ interface BootLine {
 
 const BOOT_LINES: BootLine[] = [
   { text: "vceezy v2.0.0", delay: 0, type: "text" },
-  { text: "initializing system...", delay: 80, type: "text" },
-  { text: "loading kernel modules...", delay: 160, type: "text" },
-  { text: "connecting to hedera_mainnet...", delay: 280, type: "text" },
-  { text: "████████████████████████ 100%", delay: 500, type: "progress" },
-  { text: "signal locked // frequency: 85FF89", delay: 620, type: "text" },
-  { text: "mounting /vercury/archive...", delay: 700, type: "text" },
-  { text: "loading vercury modules...", delay: 800, type: "text" },
-  { text: "resolving dependencies...", delay: 900, type: "text" },
-  { text: "decrypting vercury... ready", delay: 1100, type: "glitch" },
-  { text: "scanning transmissions...", delay: 2000, type: "text" },
-  { text: "indexing crew manifest...", delay: 2100, type: "text" },
-  { text: "vercury loaded. 8 transmissions found.", delay: 2300, type: "text" },
-  { text: "", delay: 2600, type: "blank" },
-  { text: "vceezy@vercury:~$ npm run", delay: 2600, type: "prompt" },
+  { text: "connecting to hedera_mainnet...", delay: 400, type: "text" },
+  { text: "████████████████████████ 100%", delay: 1000, type: "progress" },
+  { text: "signal locked // frequency: 85FF89", delay: 1400, type: "text" },
+  { text: "decrypting vercury... ready", delay: 2000, type: "glitch" },
+  { text: "vercury loaded. 8 transmissions found.", delay: 2800, type: "text" },
+  { text: "", delay: 3200, type: "blank" },
+  { text: "vceezy@vercury:~$ npm run", delay: 3200, type: "prompt" },
 ];
 
 interface TerminalBootProps {
@@ -66,11 +59,11 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
             ).join("")
           );
         }, 80);
-      }, 1100)
+      }, 2000)
     );
 
     // Boot complete
-    timers.push(setTimeout(onComplete, 3200));
+    timers.push(setTimeout(onComplete, 4000));
 
     return () => {
       timers.forEach(clearTimeout);
