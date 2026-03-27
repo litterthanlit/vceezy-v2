@@ -159,9 +159,7 @@ export default function TerminalPrompt({
                 onClick={() => typeAndExecute(cmd.script)}
                 className={cn(
                   "font-mono text-sm px-3 py-1.5 border transition-colors cursor-pointer",
-                  cmd.script === "merch"
-                    ? "border-error/40 text-error hover:border-error hover:text-error"
-                    : "border-border text-text-secondary hover:border-accent hover:text-accent",
+                  "border-border text-text-secondary hover:border-accent hover:text-accent",
                   activeSection === cmd.script && "border-accent text-accent"
                 )}
               >
