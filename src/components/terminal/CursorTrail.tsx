@@ -65,16 +65,7 @@ export default function CursorTrail() {
         if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
       }
 
-      // Single ambient wash — no visible blob, just tints the area
-      const liveGlow = ctx.createRadialGradient(mx, my, 200, mx, my, 600);
-      liveGlow.addColorStop(0, "rgba(133, 255, 137, 0.012)");
-      liveGlow.addColorStop(1, "rgba(133, 255, 137, 0)");
-      ctx.beginPath();
-      ctx.arc(mx, my, 600, 0, Math.PI * 2);
-      ctx.fillStyle = liveGlow;
-      ctx.fill();
-
-      // Trail: flat ambient tint patches — no bright center
+      // Trail only — no live glow following cursor
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         const fadeIn = Math.min(1, p.age / 400);
