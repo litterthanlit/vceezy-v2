@@ -48,162 +48,81 @@ export function runThemeTransition(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LIGHT → DARK: Signal corruption — black squares blink and engulf
+// LIGHT → DARK: Matrix rain — green characters cascade down the screen
 // ─────────────────────────────────────────────────────────────────────────────
 
+const MATRIX_CHARS = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンVCEEZY";
+
 function runDarkTransition(): void {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "position:fixed;inset:0;z-index:99999;pointer-events:none";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
 
-  const container = document.createElement("div");
-  container.style.cssText =
-    "position:fixed;inset:0;z-index:99999;pointer-events:none;overflow:hidden";
-  document.body.appendChild(container);
-
-  interface Glitch {
-    el: HTMLDivElement;
-    birthTime: number;
-    blinkPattern: number[];
-    settled: boolean;
-    firstBlinkTime: number;
-    hasAppeared: boolean;
+  const ctx = canvas.getContext("2d")!;
+  if (!ctx) {
+    applyTheme("dark");
+    canvas.remove();
+    running = false;
+    return;
   }
 
-  const glitches: Glitch[] = [];
-
-  function createSquare(size: number, x: number, y: number): HTMLDivElement {
-    const el = document.createElement("div");
-    el.style.cssText = [
-      "position:absolute",
-      `left:${x}px`,
-      `top:${y}px`,
-      `width:${size}px`,
-      `height:${size}px`,
-      "background:#0c0c0f",
-      "opacity:0",
-      "transform:scale(0.8)",
-      "will-change:opacity,transform",
-    ].join(";");
-    return el;
-  }
-
-  // Waves: each wave spawns N squares. Early waves are slow and gradual,
-  // late waves fire rapidly. Fibonacci-like escalation.
-  //                count:  1  2  3  5  8  14  20  30  44
-  //                 size: tiny → medium → large (overlapping)
-  const waves = [
-    { count: 1,  sizeMin: 4,  sizeMax: 8,   settled: false, blinkCount: [4, 5] as [number, number] },
-    { count: 2,  sizeMin: 4,  sizeMax: 10,  settled: false, blinkCount: [3, 5] as [number, number] },
-    { count: 3,  sizeMin: 6,  sizeMax: 14,  settled: false, blinkCount: [3, 4] as [number, number] },
-    { count: 5,  sizeMin: 8,  sizeMax: 18,  settled: false, blinkCount: [3, 4] as [number, number] },
-    { count: 8,  sizeMin: 10, sizeMax: 25,  settled: false, blinkCount: [2, 4] as [number, number] },
-    { count: 14, sizeMin: 15, sizeMax: 40,  settled: true,  blinkCount: [2, 3] as [number, number] },
-    { count: 20, sizeMin: 25, sizeMax: 60,  settled: true,  blinkCount: [1, 3] as [number, number] },
-    { count: 30, sizeMin: 40, sizeMax: 100, settled: true,  blinkCount: [1, 2] as [number, number] },
-    { count: 44, sizeMin: 60, sizeMax: 160, settled: true,  blinkCount: [1, 2] as [number, number] },
-  ];
-
-  // First 8 waves spread across 0-900ms (gradual)
-  // Last wave compressed into 900-1200ms (explosive)
-  const waveTimes = [0, 120, 260, 400, 530, 660, 780, 900, 1000];
-
-  for (let w = 0; w < waves.length; w++) {
-    const wave = waves[w];
-    const waveStart = waveTimes[w];
-    const waveEnd = w < waves.length - 1 ? waveTimes[w + 1] : waveStart + 200;
-    const isMobile = vw <= 768;
-    const count = isMobile ? Math.ceil(wave.count * 0.6) : wave.count;
-
-    for (let i = 0; i < count; i++) {
-      const size = randInt(wave.sizeMin, wave.sizeMax);
-      const birthTime = rand(waveStart, waveEnd) + rand(-10, 10);
-
-      const blinkCount = randInt(wave.blinkCount[0], wave.blinkCount[1]);
-      const blinkInterval = wave.settled ? rand(20, 30) : rand(35, 45);
-      const blinkPattern: number[] = [];
-      for (let b = 0; b < blinkCount; b++) {
-        blinkPattern.push(Math.max(0, birthTime) + rand(b * blinkInterval, b * blinkInterval + blinkInterval * 0.7));
-      }
-
-      const el = createSquare(size, randInt(0, vw - size), randInt(0, vh - size));
-      container.appendChild(el);
-      glitches.push({ el, birthTime: Math.max(0, birthTime), blinkPattern, settled: wave.settled, firstBlinkTime: -1, hasAppeared: false });
-    }
-  }
-
-  // Backdrop for full coverage
-  const backdrop = document.createElement("div");
-  backdrop.style.cssText =
-    "position:absolute;inset:0;background:#0c0c0f;opacity:0;will-change:opacity";
-  container.appendChild(backdrop);
+  const fontSize = 14;
+  const columns = Math.floor(canvas.width / fontSize);
+  const drops: number[] = new Array(columns).fill(0).map(() => rand(-30, 0));
 
   let themeSwapped = false;
   const startTime = performance.now();
+  const totalDuration = 2400;
 
   function tick(now: number) {
     const elapsed = now - startTime;
 
-    // Animate squares
-    for (const g of glitches) {
-      if (elapsed < g.birthTime) continue;
+    // Phase 1 (0-800ms): rain builds up, screen darkens
+    // Phase 2 (800-1200ms): fully covered, swap theme
+    // Phase 3 (1200-2400ms): rain fades out, dark theme revealed
 
-      const age = elapsed - g.birthTime;
-      const lastBlink = g.blinkPattern[g.blinkPattern.length - 1] - g.birthTime;
+    const buildUp = Math.min(1, elapsed / 800);
+    const fadeOut = elapsed > 1600 ? Math.max(0, 1 - (elapsed - 1600) / 800) : 1;
 
-      if (age <= lastBlink + 30) {
-        let toggles = 0;
-        for (const bt of g.blinkPattern) {
-          if (elapsed >= bt) toggles++;
-        }
-        const visible = toggles % 2 === 1;
-        g.el.style.opacity = visible ? "1" : "0";
-        if (visible && !g.hasAppeared) {
-          g.hasAppeared = true;
-          g.firstBlinkTime = elapsed;
-        }
-      } else {
-        g.el.style.opacity = g.settled ? "1" : "0";
-        if (g.settled && !g.hasAppeared) {
-          g.hasAppeared = true;
-          g.firstBlinkTime = elapsed;
-        }
+    // Darken background progressively
+    const bgAlpha = elapsed < 800 ? 0.06 + buildUp * 0.12 : 0.15;
+    ctx.fillStyle = `rgba(5, 10, 5, ${bgAlpha})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.font = `${fontSize}px monospace`;
+
+    // Speed increases during build-up
+    const speed = 0.4 + buildUp * 0.8;
+
+    for (let i = 0; i < drops.length; i++) {
+      const char = MATRIX_CHARS[Math.floor(Math.random() * MATRIX_CHARS.length)];
+      const brightness = 0.3 + Math.random() * 0.7;
+      const g = Math.floor(200 + Math.random() * 55);
+      ctx.fillStyle = `rgba(${Math.floor(g * 0.3)}, ${g}, ${Math.floor(g * 0.35)}, ${brightness * fadeOut})`;
+      ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+      // Head character — brighter white-green
+      if (Math.random() > 0.92) {
+        ctx.fillStyle = `rgba(200, 255, 200, ${fadeOut})`;
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
       }
 
-      // Scale punch
-      if (g.hasAppeared && g.firstBlinkTime > 0) {
-        const scaleAge = elapsed - g.firstBlinkTime;
-        const scaleProgress = Math.min(1, scaleAge / 40);
-        g.el.style.transform = `scale(${0.8 + 0.2 * scaleProgress})`;
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.96) {
+        drops[i] = 0;
       }
+      drops[i] += speed;
     }
 
-    // Backdrop — fade in to fully cover
-    if (elapsed >= 1050 && elapsed < 1300) {
-      backdrop.style.opacity = String(Math.min(1, (elapsed - 1050) / 250));
-    } else if (elapsed >= 1300) {
-      backdrop.style.opacity = "1";
-    }
-
-    // Theme swap — while fully covered, give the eye a moment
-    if (!themeSwapped && elapsed >= 1400) {
+    // Swap theme while rain is dense
+    if (!themeSwapped && elapsed >= 1000) {
       themeSwapped = true;
       applyTheme("dark");
     }
 
-    // Dissolve — slow, smooth fade out after theme has settled
-    if (elapsed >= 1550) {
-      const dissolveProgress = Math.min(1, (elapsed - 1550) / 600);
-      // Ease-out: fast at start, slow at end for smooth reveal
-      const eased = 1 - Math.pow(1 - dissolveProgress, 2);
-      const opacity = String(Math.max(0, 1 - eased));
-      backdrop.style.opacity = opacity;
-      for (const g of glitches) {
-        g.el.style.opacity = opacity;
-      }
-    }
-
-    if (elapsed >= 2250) {
-      container.remove();
+    if (elapsed >= totalDuration) {
+      canvas.remove();
       running = false;
       return;
     }
