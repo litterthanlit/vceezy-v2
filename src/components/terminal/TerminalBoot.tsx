@@ -73,6 +73,14 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
 
   return (
     <div className="font-body text-xs sm:text-sm text-text-secondary space-y-1 mb-6">
+      {/* CRT Logo — appears immediately */}
+      <div className="mb-4 opacity-80">
+        <img
+          src="/images/vceezy-logo-crt.svg"
+          alt="VCEEZY"
+          className="w-full max-w-[280px] sm:max-w-[360px] h-auto"
+        />
+      </div>
       {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
         <div key={i} className="font-mono break-all sm:break-normal">
           {line.type === "glitch" ? (
