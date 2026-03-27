@@ -11,6 +11,7 @@ export const COMMANDS = [
   { script: "lost-tapes", label: "Enter Lost Tapes", loading: "Loading lost tapes...", hidden: false },
   { script: "collaborators", label: "Signal partners", loading: "Loading signal partners...", hidden: false },
   { script: "midi", label: "Play MIDI keyboard", loading: "Initializing synthesizer...", hidden: false },
+  { script: "drums", label: "Play drum machine", loading: "Loading drum machine...", hidden: false },
   { script: "merch", label: "Restricted area", loading: "", hidden: false },
   { script: "matrix", label: "???", loading: "", hidden: true },
 ] as const;

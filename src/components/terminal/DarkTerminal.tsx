@@ -12,6 +12,7 @@ import StemFlow from "@/components/archive/StemFlow";
 import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
 import MidiKeyboard from "@/components/terminal/MidiKeyboard";
+import DrumPad from "@/components/terminal/DrumPad";
 import MatrixRain from "@/components/terminal/MatrixRain";
 import TerminalWindow from "@/components/terminal/TerminalWindow";
 
@@ -406,6 +407,13 @@ export default function DarkTerminal() {
               <motion.div key="midi" {...sectionAnim} className="mt-4">
                 {backButton}
                 <MidiKeyboard />
+              </motion.div>
+            )}
+
+            {activeSection === "drums" && (
+              <motion.div key="drums" {...sectionAnim} className="mt-4">
+                {backButton}
+                <DrumPad />
               </motion.div>
             )}
           </AnimatePresence>
