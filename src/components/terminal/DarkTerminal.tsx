@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import TerminalBoot from "@/components/terminal/TerminalBoot";
 import TerminalPrompt, { COMMANDS, type CommandScript } from "@/components/terminal/TerminalPrompt";
@@ -10,6 +11,7 @@ import NoiseSeparator from "@/components/archive/NoiseSeparator";
 import StemFlow from "@/components/archive/StemFlow";
 import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
+import MidiKeyboard from "@/components/terminal/MidiKeyboard";
 
 const sectionAnim = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
@@ -19,9 +21,15 @@ const sectionAnim = {
 };
 
 export default function DarkTerminal() {
+  const router = useRouter();
   const [phase, setPhase] = useState<"boot" | "ready">("boot");
   const [activeSection, setActiveSection] = useState<CommandScript | null>(null);
   const [loadingMsg, setLoadingMsg] = useState<string | null>(null);
+  const [passwordMode, setPasswordMode] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
+  const [accessGranted, setAccessGranted] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const handleBootComplete = useCallback(() => {
     setPhase("ready");
@@ -31,12 +39,28 @@ export default function DarkTerminal() {
     if (script === null) {
       setActiveSection(null);
       setLoadingMsg(null);
+      setPasswordMode(false);
+      setPasswordInput("");
+      setPasswordError(false);
+      setAccessGranted(false);
+      return;
+    }
+
+    if (script === "merch") {
+      setActiveSection(null);
+      setLoadingMsg(null);
+      setPasswordMode(true);
+      setPasswordInput("");
+      setPasswordError(false);
+      setAccessGranted(false);
+      setTimeout(() => passwordRef.current?.focus(), 100);
       return;
     }
 
     const cmd = COMMANDS.find((c) => c.script === script);
     if (!cmd) return;
 
+    setPasswordMode(false);
     setLoadingMsg(cmd.loading);
     setActiveSection(null);
 
@@ -46,7 +70,21 @@ export default function DarkTerminal() {
     }, 400);
   }, []);
 
-  const showDirectory = activeSection === null && loadingMsg === null;
+  const handlePasswordSubmit = useCallback(() => {
+    if (passwordInput === "unemployment") {
+      setPasswordError(false);
+      setAccessGranted(true);
+      sessionStorage.setItem("vceezy-merch-access", "true");
+      setTimeout(() => {
+        router.push("/merch");
+      }, 800);
+    } else {
+      setPasswordError(true);
+      setPasswordInput("");
+    }
+  }, [passwordInput, router]);
+
+  const showDirectory = activeSection === null && loadingMsg === null && !passwordMode && !accessGranted;
 
   const handleBack = useCallback(() => {
     setActiveSection(null);
@@ -86,6 +124,49 @@ export default function DarkTerminal() {
         {loadingMsg && (
           <div className="font-mono text-sm text-text-muted mt-4">
             &gt; {loadingMsg}
+          </div>
+        )}
+
+        {/* Password prompt for merch */}
+        {passwordMode && !accessGranted && (
+          <div className="font-mono text-sm mt-4 space-y-2">
+            <div className="text-text-muted">&gt; Restricted area. Enter access code:</div>
+            <div className="flex items-center gap-2">
+              <span className="text-accent">&gt;</span>
+              <input
+                ref={passwordRef}
+                type="password"
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  setPasswordError(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handlePasswordSubmit();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setPasswordMode(false);
+                    setPasswordInput("");
+                  }
+                }}
+                className="bg-transparent text-accent outline-none font-mono text-sm caret-accent flex-1"
+                style={{ WebkitTextSecurity: "disc" } as React.CSSProperties}
+                autoComplete="off"
+                aria-label="Access code"
+              />
+            </div>
+            {passwordError && (
+              <div className="text-error">&gt; access denied. invalid credentials.</div>
+            )}
+          </div>
+        )}
+
+        {/* Access granted message */}
+        {accessGranted && (
+          <div className="font-mono text-sm text-accent mt-4">
+            &gt; Access granted. Loading merch store...
           </div>
         )}
 
@@ -252,6 +333,13 @@ export default function DarkTerminal() {
                   ))}
                 </div>
               </TransmissionSection>
+            </motion.div>
+          )}
+
+          {activeSection === "midi" && (
+            <motion.div key="midi" {...sectionAnim}>
+              {backButton}
+              <MidiKeyboard />
             </motion.div>
           )}
         </AnimatePresence>

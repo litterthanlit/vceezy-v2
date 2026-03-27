@@ -10,6 +10,8 @@ export const COMMANDS = [
   { script: "operator", label: "Access operator file", loading: "Loading operator file..." },
   { script: "lost-tapes", label: "Enter Lost Tapes", loading: "Loading lost tapes..." },
   { script: "collaborators", label: "Signal partners", loading: "Loading signal partners..." },
+  { script: "midi", label: "Play MIDI keyboard", loading: "Initializing synthesizer..." },
+  { script: "merch", label: "Restricted area", loading: "" },
 ] as const;
 
 export type CommandScript = typeof COMMANDS[number]["script"];
@@ -157,7 +159,9 @@ export default function TerminalPrompt({
                 onClick={() => typeAndExecute(cmd.script)}
                 className={cn(
                   "font-mono text-sm px-3 py-1.5 border transition-colors cursor-pointer",
-                  "border-border text-text-secondary hover:border-accent hover:text-accent",
+                  cmd.script === "merch"
+                    ? "border-error/40 text-error hover:border-error hover:text-error"
+                    : "border-border text-text-secondary hover:border-accent hover:text-accent",
                   activeSection === cmd.script && "border-accent text-accent"
                 )}
               >
