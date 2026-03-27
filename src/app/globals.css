@@ -211,10 +211,6 @@ html {
   height: 100%;
 }
 
-/* Dark mode: background on html so glow canvas can sit between bg and content */
-.dark {
-  background: #050a05;
-}
 
 body {
   font-family: var(--font-body, system-ui, sans-serif);
@@ -224,10 +220,6 @@ body {
   overflow-x: hidden;
 }
 
-/* In dark mode, body is transparent so glow canvas behind it is visible */
-.dark body {
-  background: transparent;
-}
 
 /* ============================================================
    SUBTLE DOT GRID — LIGHT MODE ONLY (Vercel-style)
@@ -278,23 +270,9 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* CRT scanlines — on top of EVERYTHING (including content and glow).
-   Glow canvas sits behind content, scanlines sit on top.
-   Dark bands stay dark, glow bleeds through the transparent gaps. */
-.dark body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9998;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.18) 0px,
-      rgba(0, 0, 0, 0.18) 2px,
-      transparent 2px,
-      transparent 6px
-    );
-}
+/* CRT scanlines + glow are handled together in CursorTrail.tsx
+   Glow canvas behind scanline div, both inside a single container.
+   Dark bands block the glow, transparent gaps let it through. */
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
 @keyframes ambient-drift {

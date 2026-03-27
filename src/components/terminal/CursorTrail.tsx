@@ -38,7 +38,7 @@ export default function CursorTrail() {
 
       gCtx.clearRect(0, 0, glow.width, glow.height);
 
-      // --- Bloom layer (outer diffuse backlight) ---
+      // --- Bloom (outer diffuse backlight) ---
       const bloom = gCtx.createRadialGradient(mx, my, 0, mx, my, 700);
       bloom.addColorStop(0, "rgba(0, 255, 0, 0.05)");
       bloom.addColorStop(0.3, "rgba(0, 255, 0, 0.025)");
@@ -82,14 +82,34 @@ export default function CursorTrail() {
 
   return (
     <>
-      {/* Glow: BEHIND content, BEHIND scanlines — backlights the CRT gaps */}
-      <canvas
-        ref={glowRef}
+      {/* CRT overlay container — glow BEHIND scanlines, guaranteed by DOM order */}
+      <div
         className="fixed inset-0 pointer-events-none hidden dark:block"
-        style={{ zIndex: -1 }}
+        style={{ zIndex: 9998 }}
         aria-hidden="true"
-      />
-      {/* Crosshair: on top of everything including scanlines */}
+      >
+        {/* Layer 1: Glow canvas (behind scanlines) */}
+        <canvas
+          ref={glowRef}
+          className="absolute inset-0"
+          style={{ zIndex: 0 }}
+        />
+        {/* Layer 2: CRT scanlines (on top of glow — dark bands block it, gaps let it through) */}
+        <div
+          className="absolute inset-0"
+          style={{
+            zIndex: 1,
+            background: `repeating-linear-gradient(
+              0deg,
+              rgba(0, 0, 0, 0.18) 0px,
+              rgba(0, 0, 0, 0.18) 2px,
+              transparent 2px,
+              transparent 6px
+            )`,
+          }}
+        />
+      </div>
+      {/* Crosshair: on top of everything */}
       <canvas
         ref={crosshairRef}
         className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
