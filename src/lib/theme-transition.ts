@@ -131,55 +131,116 @@ function runDarkTransition(): void {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DARK → LIGHT: Clean white wipe — top to bottom, spring eased
+// DARK → LIGHT: CRT turn-off — screen collapses to line, line to dot, fade
 // ─────────────────────────────────────────────────────────────────────────────
 
 function runLightTransition(): void {
+  const vw = window.innerWidth;
   const vh = window.innerHeight;
 
-  // Soft light wash — tall gradient that slides down
-  const wash = document.createElement("div");
-  const washHeight = vh * 1.6; // taller than viewport for smooth entry/exit
-  wash.style.cssText = [
-    "position:fixed",
+  const container = document.createElement("div");
+  container.style.cssText =
+    "position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;align-items:center;justify-content:center";
+  document.body.appendChild(container);
+
+  // Full screen overlay that will collapse
+  const screen = document.createElement("div");
+  screen.style.cssText = [
+    "position:absolute",
+    "inset:0",
+    "background:#050a05",
+    "will-change:transform,opacity",
+  ].join(";");
+  container.appendChild(screen);
+
+  // The bright green scan line that appears after collapse
+  const line = document.createElement("div");
+  line.style.cssText = [
+    "position:absolute",
     "left:0",
     "right:0",
-    `top:${-washHeight}px`,
-    "width:100%",
-    `height:${washHeight}px`,
-    "z-index:99999",
-    "pointer-events:none",
-    "background:linear-gradient(to bottom, transparent 0%, #FCFCFC 25%, #FCFCFC 75%, transparent 100%)",
-    "will-change:transform",
+    "top:50%",
+    "height:2px",
+    "transform:translateY(-50%)",
+    "background:linear-gradient(90deg, transparent 0%, #85FF89 15%, #85FF89 85%, transparent 100%)",
+    "box-shadow:0 0 20px 4px rgba(133,255,137,0.5), 0 0 60px 10px rgba(133,255,137,0.2)",
+    "opacity:0",
+    "will-change:opacity,transform",
   ].join(";");
-  document.body.appendChild(wash);
+  container.appendChild(line);
+
+  // Bright dot at center for final stage
+  const dot = document.createElement("div");
+  dot.style.cssText = [
+    "position:absolute",
+    "left:50%",
+    "top:50%",
+    "width:6px",
+    "height:6px",
+    "transform:translate(-50%,-50%)",
+    "background:#85FF89",
+    "border-radius:50%",
+    "box-shadow:0 0 15px 5px rgba(133,255,137,0.6), 0 0 40px 10px rgba(133,255,137,0.2)",
+    "opacity:0",
+    "will-change:opacity",
+  ].join(";");
+  container.appendChild(dot);
 
   let themeSwapped = false;
   const startTime = performance.now();
-  const sweepDuration = 700;
-  // Total travel: from -washHeight to +vh (wash passes through entirely)
-  const totalTravel = washHeight + vh;
-  const totalDuration = sweepDuration + 100; // small buffer
+
+  // Timeline:
+  // 0-400ms:     Screen collapses vertically to a line
+  // 400-600ms:   Hold on the line
+  // 500ms:       Swap theme (hidden behind overlay)
+  // 600-900ms:   Line shrinks to a dot
+  // 900-1300ms:  Dot glows and fades out
+  // 1300ms:      Clean up
 
   function tick(now: number) {
     const elapsed = now - startTime;
 
-    // Slide the wash down — ease-in-out cubic for natural feel
-    const t = Math.min(1, elapsed / sweepDuration);
-    const eased = t < 0.5
-      ? 4 * t * t * t
-      : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const y = eased * totalTravel;
-    wash.style.transform = `translateY(${y}px)`;
+    // Phase 1: Collapse screen to horizontal line
+    if (elapsed < 400) {
+      const t = elapsed / 400;
+      const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
+      const scaleY = Math.max(0.003, 1 - eased);
+      screen.style.transform = `scaleY(${scaleY})`;
+      screen.style.transformOrigin = "center";
+    } else {
+      screen.style.transform = "scaleY(0)";
+    }
 
-    // Swap theme when the solid center of the wash covers the viewport
-    if (!themeSwapped && eased >= 0.4) {
+    // Phase 2: Show the scan line
+    if (elapsed >= 350 && elapsed < 900) {
+      line.style.opacity = "1";
+    }
+
+    // Swap theme while line is visible
+    if (!themeSwapped && elapsed >= 500) {
       themeSwapped = true;
       applyTheme("light");
     }
 
-    if (elapsed >= totalDuration) {
-      wash.remove();
+    // Phase 3: Line shrinks to dot
+    if (elapsed >= 600 && elapsed < 900) {
+      const t = (elapsed - 600) / 300;
+      const eased = t * t; // ease-in
+      const scaleX = Math.max(0, 1 - eased);
+      line.style.transform = `translateY(-50%) scaleX(${scaleX})`;
+      line.style.opacity = String(Math.max(0, 1 - t));
+    } else if (elapsed >= 900) {
+      line.style.opacity = "0";
+    }
+
+    // Phase 4: Dot appears and fades
+    if (elapsed >= 800 && elapsed < 1300) {
+      const t = (elapsed - 800) / 500;
+      dot.style.opacity = String(Math.max(0, 1 - t));
+    }
+
+    if (elapsed >= 1300) {
+      container.remove();
       running = false;
       return;
     }
