@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useCallback } from "react";
 
-const MAX_POINTS = 8;
-const POINT_LIFETIME = 2000;
-const MIN_DISTANCE = 40;
+const MAX_POINTS = 10;
+const POINT_LIFETIME = 1600;
+const MIN_DISTANCE = 30;
 
 export default function CursorTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -79,17 +79,14 @@ export default function CursorTrail() {
       // Right
       ctx.beginPath(); ctx.moveTo(cx + 3, cy); ctx.lineTo(cx + 10, cy); ctx.stroke();
 
-      // Trail wash
+      // Trail wash — immediate, big, visible
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
-        const fadeIn = Math.min(1, p.age / 400);
-        const fadeOut = 1 - Math.max(0, (p.age - 400) / (POINT_LIFETIME - 400));
-        const life = fadeIn * fadeOut;
-        const radius = 500 + (1 - fadeOut) * 200;
-        const alpha = life * 0.01;
+        const life = 1 - p.age / POINT_LIFETIME;
+        const radius = 600 + (1 - life) * 300; // 600–900px
+        const alpha = life * 0.025;
 
-        // Start gradient at 250px out — no visible center point
-        const g = ctx.createRadialGradient(p.x, p.y, 250, p.x, p.y, radius);
+        const g = ctx.createRadialGradient(p.x, p.y, 200, p.x, p.y, radius);
         g.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
         g.addColorStop(1, "rgba(133, 255, 137, 0)");
         ctx.beginPath();
