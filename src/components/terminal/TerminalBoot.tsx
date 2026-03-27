@@ -25,9 +25,13 @@ interface TerminalBootProps {
   onComplete: () => void;
 }
 
+const PROGRESS_TOTAL = 24; // number of █ blocks
+const PROGRESS_DURATION = 350; // ms to fill the bar
+
 export default function TerminalBoot({ onComplete }: TerminalBootProps) {
   const [visibleLines, setVisibleLines] = useState(0);
   const [glitchText, setGlitchText] = useState("▓▒░█▓▒░█▓▒░▓▒░█▓▒░");
+  const [progressBlocks, setProgressBlocks] = useState(0);
 
   useEffect(() => {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -39,6 +43,23 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
         setTimeout(() => setVisibleLines(i + 1), BOOT_LINES[i].delay)
       );
     });
+
+    // Animate progress bar from 0 to full
+    let progressInterval: ReturnType<typeof setInterval> | undefined;
+    timers.push(
+      setTimeout(() => {
+        let blocks = 0;
+        const step = PROGRESS_DURATION / PROGRESS_TOTAL;
+        progressInterval = setInterval(() => {
+          blocks++;
+          setProgressBlocks(blocks);
+          if (blocks >= PROGRESS_TOTAL) {
+            clearInterval(progressInterval);
+            progressInterval = undefined;
+          }
+        }, step);
+      }, 1000) // start when the progress line appears
+    );
 
     // Glitch scramble for "decrypting" line
     const glitchPool = "▓▒░█";
@@ -68,6 +89,7 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
     return () => {
       timers.forEach(clearTimeout);
       if (glitchInterval) clearInterval(glitchInterval);
+      if (progressInterval) clearInterval(progressInterval);
     };
   }, [onComplete]);
 
@@ -81,7 +103,12 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
               decrypting vercury... <span className="text-accent">{glitchText}</span>
             </span>
           ) : line.type === "progress" ? (
-            <span className="text-accent">{line.text}</span>
+            <span className="text-accent">
+              {"█".repeat(progressBlocks)}
+              {"░".repeat(PROGRESS_TOTAL - progressBlocks)}
+              {" "}
+              {Math.round((progressBlocks / PROGRESS_TOTAL) * 100)}%
+            </span>
           ) : line.type === "prompt" ? (
             <span className="text-accent">{line.text}</span>
           ) : line.type === "blank" ? (
