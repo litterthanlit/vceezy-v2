@@ -90,6 +90,10 @@ export default function DarkTerminal() {
   const handleBack = useCallback(() => {
     setActiveSection(null);
     setLoadingMsg(null);
+    setPasswordMode(false);
+    setPasswordInput("");
+    setPasswordError(false);
+    setAccessGranted(false);
   }, []);
 
   const backButton = (
@@ -143,6 +147,7 @@ export default function DarkTerminal() {
           {/* Password prompt for merch */}
           {passwordMode && !accessGranted && (
             <div className="font-mono text-sm mt-4 space-y-2">
+              {backButton}
               <div className="text-text-muted">&gt; Restricted area. Enter access code:</div>
               <div className="flex items-center gap-2">
                 <span className="text-accent">&gt;</span>
