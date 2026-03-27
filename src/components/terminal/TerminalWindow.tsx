@@ -67,6 +67,8 @@ export default function TerminalWindow({
           ) : (
             <div className="w-2.5 h-2.5 border border-accent/30" />
           )}
+          <div className="w-2.5 h-2.5 border border-accent/20" />
+          <div className="w-2.5 h-2.5 border border-accent/20" />
         </div>
 
         {/* Separator */}
