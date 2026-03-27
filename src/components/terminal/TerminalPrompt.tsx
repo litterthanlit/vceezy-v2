@@ -4,14 +4,15 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/cn";
 
 export const COMMANDS = [
-  { script: "vercury", label: "Emergency transmission", loading: "Decrypting emergency broadcast..." },
-  { script: "transmissions", label: "View the transmission log", loading: "Loading transmission log..." },
-  { script: "crew", label: "Load crew manifest", loading: "Loading crew manifest..." },
-  { script: "operator", label: "Access operator file", loading: "Loading operator file..." },
-  { script: "lost-tapes", label: "Enter Lost Tapes", loading: "Loading lost tapes..." },
-  { script: "collaborators", label: "Signal partners", loading: "Loading signal partners..." },
-  { script: "midi", label: "Play MIDI keyboard", loading: "Initializing synthesizer..." },
-  { script: "merch", label: "Restricted area", loading: "" },
+  { script: "vercury", label: "Emergency transmission", loading: "Decrypting emergency broadcast...", hidden: false },
+  { script: "transmissions", label: "View the transmission log", loading: "Loading transmission log...", hidden: false },
+  { script: "crew", label: "Load crew manifest", loading: "Loading crew manifest...", hidden: false },
+  { script: "operator", label: "Access operator file", loading: "Loading operator file...", hidden: false },
+  { script: "lost-tapes", label: "Enter Lost Tapes", loading: "Loading lost tapes...", hidden: false },
+  { script: "collaborators", label: "Signal partners", loading: "Loading signal partners...", hidden: false },
+  { script: "midi", label: "Play MIDI keyboard", loading: "Initializing synthesizer...", hidden: false },
+  { script: "merch", label: "Restricted area", loading: "", hidden: false },
+  { script: "matrix", label: "???", loading: "", hidden: true },
 ] as const;
 
 export type CommandScript = typeof COMMANDS[number]["script"];
@@ -115,7 +116,7 @@ export default function TerminalPrompt({
         className="flex items-center gap-2 font-mono text-sm cursor-text"
         onClick={() => inputRef.current?.focus()}
       >
-        <span className="text-accent shrink-0">vceezy@vercury:~$</span>
+        <span className="text-accent shrink-0 text-xs sm:text-sm">vceezy@vercury:~$</span>
         <div className="relative flex-1">
           <input
             ref={inputRef}
@@ -126,7 +127,7 @@ export default function TerminalPrompt({
               setError(null);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent text-accent outline-none font-mono text-sm caret-accent"
+            className="w-full bg-transparent text-accent outline-none font-mono text-xs sm:text-sm caret-accent"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
@@ -152,14 +153,16 @@ export default function TerminalPrompt({
             Scripts available:
           </div>
           <div className="flex flex-wrap gap-2">
-            {COMMANDS.map((cmd) => (
+            {COMMANDS.filter((cmd) => !cmd.hidden).map((cmd) => (
               <button
                 key={cmd.script}
                 type="button"
                 onClick={() => typeAndExecute(cmd.script)}
                 className={cn(
-                  "font-mono text-sm px-3 py-1.5 border transition-colors cursor-pointer",
+                  "font-mono text-xs sm:text-sm px-3 py-2 sm:py-1.5 border transition-colors cursor-pointer",
                   "border-border text-text-secondary hover:border-accent hover:text-accent",
+                  "active:bg-accent/10 active:border-accent active:text-accent",
+                  "touch-manipulation select-none",
                   activeSection === cmd.script && "border-accent text-accent"
                 )}
               >

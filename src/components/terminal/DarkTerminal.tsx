@@ -12,6 +12,7 @@ import StemFlow from "@/components/archive/StemFlow";
 import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
 import MidiKeyboard from "@/components/terminal/MidiKeyboard";
+import MatrixRain from "@/components/terminal/MatrixRain";
 import TerminalWindow from "@/components/terminal/TerminalWindow";
 
 const sectionAnim = {
@@ -30,6 +31,7 @@ export default function DarkTerminal() {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState(false);
   const [accessGranted, setAccessGranted] = useState(false);
+  const [matrixActive, setMatrixActive] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   const handleBootComplete = useCallback(() => {
@@ -44,6 +46,11 @@ export default function DarkTerminal() {
       setPasswordInput("");
       setPasswordError(false);
       setAccessGranted(false);
+      return;
+    }
+
+    if (script === "matrix") {
+      setMatrixActive(true);
       return;
     }
 
@@ -115,9 +122,12 @@ export default function DarkTerminal() {
 
   return (
     <>
+      {matrixActive && (
+        <MatrixRain onComplete={() => setMatrixActive(false)} duration={5000} />
+      )}
       <DataGutter />
 
-      <div className="max-w-3xl mx-auto px-6 sm:px-8 min-h-dvh flex flex-col justify-center pt-24">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 min-h-dvh flex flex-col justify-center pt-20 sm:pt-24">
         {/* Single outer terminal window */}
         <TerminalWindow
           title={windowTitle}

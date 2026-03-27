@@ -72,9 +72,9 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
   }, [onComplete]);
 
   return (
-    <div className="font-body text-sm text-text-secondary space-y-1 mb-6">
+    <div className="font-body text-xs sm:text-sm text-text-secondary space-y-1 mb-6">
       {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
-        <div key={i} className="font-mono">
+        <div key={i} className="font-mono break-all sm:break-normal">
           {line.type === "glitch" ? (
             <span>
               decrypting vercury... <span className="text-accent">{glitchText}</span>
