@@ -133,7 +133,7 @@ export default function DarkTerminal() {
           initial={{ scaleY: 0.01, opacity: 1 }}
           animate={{ scaleY: 1, opacity: 1 }}
           transition={{
-            scaleY: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 },
+            scaleY: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 1.5 },
           }}
           style={{ transformOrigin: "center" }}
           className="relative"
@@ -142,7 +142,7 @@ export default function DarkTerminal() {
           <motion.div
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
+            transition={{ duration: 0.6, delay: 2.1 }}
             className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-[2px] pointer-events-none z-10"
             style={{
               background: "linear-gradient(90deg, transparent 0%, #85FF89 15%, #85FF89 85%, transparent 100%)",
