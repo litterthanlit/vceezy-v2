@@ -2,99 +2,59 @@
 
 import { useEffect, useRef, useCallback } from "react";
 
-const MAX_POINTS = 6;
-const POINT_LIFETIME = 2200;
-const MIN_DISTANCE = 50;
-
 export default function CursorTrail() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointsRef = useRef<{ x: number; y: number; age: number }[]>([]);
+  const glowRef = useRef<HTMLCanvasElement>(null);
+  const crosshairRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
-  const lastPosRef = useRef({ x: 0, y: 0 });
   const mouseRef = useRef({ x: 0, y: 0 });
-  const smoothRef = useRef({ x: 0, y: 0 });
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     mouseRef.current = { x: e.clientX, y: e.clientY };
-
-    const dx = e.clientX - lastPosRef.current.x;
-    const dy = e.clientY - lastPosRef.current.y;
-    if (dx * dx + dy * dy < MIN_DISTANCE * MIN_DISTANCE) return;
-
-    lastPosRef.current = { x: e.clientX, y: e.clientY };
-
-    const points = pointsRef.current;
-    points.push({ x: e.clientX, y: e.clientY, age: 0 });
-    if (points.length > MAX_POINTS) points.shift();
   }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const glow = glowRef.current;
+    const crosshair = crosshairRef.current;
+    if (!glow || !crosshair) return;
+    const gCtx = glow.getContext("2d");
+    const cCtx = crosshair.getContext("2d");
+    if (!gCtx || !cCtx) return;
 
     const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      glow.width = window.innerWidth;
+      glow.height = window.innerHeight;
+      crosshair.width = window.innerWidth;
+      crosshair.height = window.innerHeight;
     };
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", handleMouseMove);
 
-    let lastTime = performance.now();
+    const draw = () => {
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
 
-    const draw = (now: number) => {
-      const dt = now - lastTime;
-      lastTime = now;
+      // --- Glow layer (behind scanlines) ---
+      gCtx.clearRect(0, 0, glow.width, glow.height);
+      const g = gCtx.createRadialGradient(mx, my, 0, mx, my, 280);
+      g.addColorStop(0, "rgba(0, 255, 0, 0.07)");
+      g.addColorStop(0.4, "rgba(0, 255, 0, 0.03)");
+      g.addColorStop(1, "rgba(0, 255, 0, 0)");
+      gCtx.beginPath();
+      gCtx.arc(mx, my, 280, 0, Math.PI * 2);
+      gCtx.fillStyle = g;
+      gCtx.fill();
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const points = pointsRef.current;
-      // Lerp the glow position toward the cursor — creates drag/lag
-      const lerp = 0.04;
-      smoothRef.current.x += (mouseRef.current.x - smoothRef.current.x) * lerp;
-      smoothRef.current.y += (mouseRef.current.y - smoothRef.current.y) * lerp;
-      const mx = smoothRef.current.x;
-      const my = smoothRef.current.y;
-
-      for (let i = points.length - 1; i >= 0; i--) {
-        points[i].age += dt;
-        if (points[i].age > POINT_LIFETIME) points.splice(i, 1);
-      }
-
-      // Draw custom crosshair at actual mouse position
-      const cx = mouseRef.current.x;
-      const cy = mouseRef.current.y;
-      ctx.strokeStyle = "rgba(133, 255, 137, 0.8)";
-      ctx.lineWidth = 1;
-      // Top
-      ctx.beginPath(); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy - 3); ctx.stroke();
-      // Bottom
-      ctx.beginPath(); ctx.moveTo(cx, cy + 3); ctx.lineTo(cx, cy + 10); ctx.stroke();
-      // Left
-      ctx.beginPath(); ctx.moveTo(cx - 10, cy); ctx.lineTo(cx - 3, cy); ctx.stroke();
-      // Right
-      ctx.beginPath(); ctx.moveTo(cx + 3, cy); ctx.lineTo(cx + 10, cy); ctx.stroke();
-
-      // Trail — like light bleeding through from behind the screen
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-        const life = 1 - p.age / POINT_LIFETIME;
-        const radius = 800 + (1 - life) * 400; // 800–1200px
-        const alpha = life * 0.012;
-
-        // Gradient starts far out — no center, just edge wash
-        const g = ctx.createRadialGradient(p.x, p.y, 350, p.x, p.y, radius);
-        g.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
-        g.addColorStop(1, "rgba(133, 255, 137, 0)");
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = g;
-        ctx.fill();
-      }
+      // --- Crosshair layer (on top of everything) ---
+      cCtx.clearRect(0, 0, crosshair.width, crosshair.height);
+      cCtx.strokeStyle = "rgba(133, 255, 137, 0.8)";
+      cCtx.lineWidth = 1;
+      cCtx.beginPath(); cCtx.moveTo(mx, my - 10); cCtx.lineTo(mx, my - 3); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(mx, my + 3); cCtx.lineTo(mx, my + 10); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(mx - 10, my); cCtx.lineTo(mx - 3, my); cCtx.stroke();
+      cCtx.beginPath(); cCtx.moveTo(mx + 3, my); cCtx.lineTo(mx + 10, my); cCtx.stroke();
 
       rafRef.current = requestAnimationFrame(draw);
     };
@@ -109,10 +69,20 @@ export default function CursorTrail() {
   }, [handleMouseMove]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
-      aria-hidden="true"
-    />
+    <>
+      {/* Glow: sits BEHIND the scanline overlay (body::before is z-index -2) */}
+      <canvas
+        ref={glowRef}
+        className="fixed inset-0 pointer-events-none hidden dark:block"
+        style={{ zIndex: -3 }}
+        aria-hidden="true"
+      />
+      {/* Crosshair: on top of everything */}
+      <canvas
+        ref={crosshairRef}
+        className="fixed inset-0 z-[9999] pointer-events-none hidden dark:block"
+        aria-hidden="true"
+      />
+    </>
   );
 }
