@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import NFTGrid from "@/components/collection/NFTGrid";
+import NFTGridSkeleton from "@/components/collection/NFTGridSkeleton";
 import NFTCard from "@/components/collection/NFTCard";
 import { useWallet } from "@/hooks/useWallet";
 import { useOwnedNFTs, useOwnedV1NFTs } from "@/hooks/useNFTs";
@@ -20,6 +21,15 @@ import {
   getV1SerialInfo,
 } from "@/lib/hedera";
 import type { CollectionNFT } from "@/lib/types";
+
+function fetchWithTimeout(url: string, ms = 8000): Promise<Response> {
+  return Promise.race([
+    fetch(url),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("IPFS timeout")), ms)
+    ),
+  ]);
+}
 
 // All browsable collections
 const COLLECTIONS = [
@@ -131,10 +141,10 @@ export default function CollectionClient() {
       if (!decoded.startsWith("ipfs://") || !decoded.includes(".json")) return null;
       // Use path-style gateway (better CORS than subdomain)
       const cid = decoded.replace("ipfs://", "");
-      const res = await fetch(`https://ipfs.io/ipfs/${cid}`);
+      const res = await fetchWithTimeout(`https://ipfs.io/ipfs/${cid}`);
       if (!res.ok) {
         // Fallback gateway
-        const res2 = await fetch(`https://gateway.pinata.cloud/ipfs/${cid}`);
+        const res2 = await fetchWithTimeout(`https://gateway.pinata.cloud/ipfs/${cid}`);
         if (!res2.ok) return null;
         const json = await res2.json();
         const image = json.image?.startsWith("ipfs://")
@@ -466,7 +476,7 @@ export default function CollectionClient() {
           />
         </>
       ) : mirrorLoading ? (
-        <p className="text-text-muted text-sm py-12">Loading collection...</p>
+        <NFTGridSkeleton count={12} />
       ) : mirrorNfts.length === 0 ? (
         <p className="text-text-muted text-sm py-12">No NFTs found for this token.</p>
       ) : (
