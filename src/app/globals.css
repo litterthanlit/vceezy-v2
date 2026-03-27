@@ -211,12 +211,22 @@ html {
   height: 100%;
 }
 
+/* Dark mode: background on html so glow canvas can sit between bg and content */
+.dark {
+  background: #050a05;
+}
+
 body {
   font-family: var(--font-body, system-ui, sans-serif);
   background: var(--color-bg);
   color: var(--color-text-primary);
   min-height: 100%;
   overflow-x: hidden;
+}
+
+/* In dark mode, body is transparent so glow canvas behind it is visible */
+.dark body {
+  background: transparent;
 }
 
 /* ============================================================
@@ -268,8 +278,23 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* CRT scanlines are now drawn on the cursor glow canvas (CursorTrail.tsx)
-   so the glow bleeds through the scanline gaps naturally */
+/* CRT scanlines — on top of EVERYTHING (including content and glow).
+   Glow canvas sits behind content, scanlines sit on top.
+   Dark bands stay dark, glow bleeds through the transparent gaps. */
+.dark body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
 @keyframes ambient-drift {
