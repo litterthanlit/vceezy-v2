@@ -73,14 +73,13 @@ export default function TerminalBoot({ onComplete }: TerminalBootProps) {
 
   return (
     <div className="font-body text-xs sm:text-sm text-text-secondary space-y-1 mb-6">
-      {/* CRT Logo — appears immediately with scanline overlay */}
+      {/* CRT Logo */}
       <div className="mb-4 relative w-full max-w-[280px] sm:max-w-[360px]">
         <img
           src="/images/vceezy-logo-vector.svg"
           alt="VCEEZY"
           className="w-full h-auto brightness-110"
         />
-        {/* CRT scanline overlay on top of logo */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{

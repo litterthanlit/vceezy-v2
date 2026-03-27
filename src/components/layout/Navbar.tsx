@@ -87,15 +87,20 @@ export default function Navbar() {
         <Link href="/" className="flex items-center group">
           {/* Light mode: inline SVG logo with pulse animation */}
           <VceezyLogo className="dark:hidden text-text-primary" />
-          {/* Dark mode: text treatment */}
-          <span
-            className={cn(
-              "hidden dark:inline",
-              "font-display font-normal tracking-[3px] text-sm text-accent dark:group-hover:opacity-100",
-              "transition-opacity duration-150"
-            )}
-          >
-            VCEEZY
+          {/* Dark mode: vector logo with CRT scanlines */}
+          <span className="hidden dark:inline relative">
+            <img
+              src="/images/vceezy-logo-vector.svg"
+              alt="VCEEZY"
+              className="h-5 w-auto brightness-110"
+            />
+            <span
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(5,10,5,0.4) 2px, rgba(5,10,5,0.4) 4px)",
+                mixBlendMode: "multiply",
+              }}
+            />
           </span>
         </Link>
 
