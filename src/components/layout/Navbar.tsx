@@ -24,12 +24,14 @@ export default function Navbar() {
   const isDark = scheme === "dark";
   const isHome = pathname === "/";
 
-  // Show navbar on scroll up, hide on scroll down
+  // Show navbar on scroll up, hide on scroll down (desktop only)
+  // On mobile: always visible after passing video intro
   // On homepage in light mode: stay hidden until user scrolls past the video intro
   // In dark mode: always visible (no video intro)
   const [navVisible, setNavVisible] = useState(!isHome || isDark);
   const lastY = useRef(0);
   const passedIntro = useRef(!isHome || isDark);
+  const isMobile = useRef(false);
 
   // Force navbar visible when switching to dark mode
   useEffect(() => {
@@ -40,7 +42,16 @@ export default function Navbar() {
   }, [isDark]);
 
   useEffect(() => {
+    isMobile.current = window.innerWidth < 768;
     lastY.current = window.scrollY;
+
+    const onResize = () => {
+      isMobile.current = window.innerWidth < 768;
+      // If mobile and past intro, force visible
+      if (isMobile.current && passedIntro.current) {
+        setNavVisible(true);
+      }
+    };
 
     const onScroll = () => {
       const y = window.scrollY;
@@ -49,12 +60,21 @@ export default function Navbar() {
       if (!passedIntro.current) {
         if (y > window.innerHeight * 2) {
           passedIntro.current = true;
+          setNavVisible(true);
         } else {
           lastY.current = y;
           return;
         }
       }
 
+      // Mobile: always visible after intro
+      if (isMobile.current) {
+        setNavVisible(true);
+        lastY.current = y;
+        return;
+      }
+
+      // Desktop: hide on scroll down, show on scroll up
       if (Math.abs(y - lastY.current) > 5) {
         setNavVisible(y < lastY.current);
         lastY.current = y;
@@ -62,7 +82,11 @@ export default function Navbar() {
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   return (
