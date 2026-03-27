@@ -74,19 +74,18 @@ export default function CursorTrail() {
       ctx.fillStyle = liveGlow;
       ctx.fill();
 
-      // Trail: delayed, massive, ghostly wash
+      // Trail: flat ambient tint patches — no bright center
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
-        // Delay: glow fades IN for first 300ms, then fades out
-        const fadeIn = Math.min(1, p.age / 300);
-        const fadeOut = 1 - Math.max(0, (p.age - 300) / (POINT_LIFETIME - 300));
+        const fadeIn = Math.min(1, p.age / 400);
+        const fadeOut = 1 - Math.max(0, (p.age - 400) / (POINT_LIFETIME - 400));
         const life = fadeIn * fadeOut;
-        const radius = 400 + (1 - fadeOut) * 200; // 400–600px
-        const alpha = life * 0.015;
+        const radius = 500 + (1 - fadeOut) * 200;
+        const alpha = life * 0.01;
 
-        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        // Start gradient at 250px out — no visible center point
+        const g = ctx.createRadialGradient(p.x, p.y, 250, p.x, p.y, radius);
         g.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
-        g.addColorStop(0.5, `rgba(133, 255, 137, ${alpha * 0.25})`);
         g.addColorStop(1, "rgba(133, 255, 137, 0)");
         ctx.beginPath();
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
