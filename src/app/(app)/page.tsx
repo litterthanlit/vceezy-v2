@@ -1019,39 +1019,44 @@ function LightHomePage() {
         aria-labelledby="cta-heading"
         className="w-full py-32 px-6 sm:px-8"
       >
-        <motion.div
-          className="max-w-5xl mx-auto text-center"
-          initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ type: "spring", stiffness: 100, damping: 30 }}
-        >
-          <div className="mb-5">
-            <motion.h2
-              id="cta-heading"
-              initial={{ clipPath: "inset(100% 0 0 0)" }}
-              whileInView={{ clipPath: "inset(0% 0 0 0)" }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ type: "spring", stiffness: 80, damping: 30, delay: 0.05 }}
-              className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[--color-text-primary]"
-            >
-              Enter The Universe
-            </motion.h2>
-          </div>
-          <p className="text-lg text-[--color-text-secondary] mb-10 leading-relaxed">
-            Experience the future of music. Join the sonic journey.
-          </p>
-          <Link
-            href="/player"
-            className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-medium text-base text-white shadow-[--shadow-card] transition-all duration-150 ease-out hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-[0.97] active:shadow-[0_1px_2px_rgba(0,0,0,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--color-accent]"
-            style={{ background: "var(--color-accent)" }}
+        <div className="max-w-5xl mx-auto text-center">
+          <motion.h2
+            id="cta-heading"
+            initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ type: "spring", stiffness: 100, damping: 30 }}
+            className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[--color-text-primary] mb-5"
           >
-            Tap In
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-        </motion.div>
+            Enter The Universe
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ type: "spring", stiffness: 100, damping: 30, delay: 0.08 }}
+            className="text-lg text-[--color-text-secondary] mb-10 leading-relaxed"
+          >
+            Experience the future of music. Join the sonic journey.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ type: "spring", stiffness: 100, damping: 30, delay: 0.16 }}
+          >
+            <Link
+              href="/player"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-medium text-base text-white shadow-[--shadow-card] transition-all duration-150 ease-out hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] active:scale-[0.97] active:shadow-[0_1px_2px_rgba(0,0,0,0.1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--color-accent]"
+              style={{ background: "var(--color-accent)" }}
+            >
+              Tap In
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </motion.div>
+        </div>
       </section>
     </div>
   );
