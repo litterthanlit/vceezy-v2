@@ -1,4 +1,5 @@
 import { memo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import TerminalPanel from "@/components/ui/TerminalPanel";
 import type { CollectionNFT } from "@/lib/types";
@@ -28,11 +29,12 @@ function NFTCard({ nft, isOwned }: NFTCardProps) {
     >
       {/* NFT image */}
       <div className="relative aspect-square bg-accent-soft dark:bg-accent/[0.03] rounded-xl dark:rounded-none border border-border overflow-hidden -mx-4 -mt-4 mb-0">
-        <img
+        <Image
           src={nft.image}
           alt={nft.name}
-          loading="lazy"
-          className="w-full h-full object-cover"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          className="object-cover"
         />
         {isOwned && (
           <span className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded-full bg-[#22c55e] dark:bg-[#85FF89]" aria-label="Owned">

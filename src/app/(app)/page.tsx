@@ -14,6 +14,7 @@ import { motion, useReducedMotion, useInView } from "framer-motion";
 import DarkTerminal from "@/components/terminal/DarkTerminal";
 import CrewCard from "@/components/archive/CrewCard";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import Image from "next/image";
 import Link from "next/link";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
 import { COLLECTION } from "@/data/collection";
@@ -627,12 +628,13 @@ function LightHomePage() {
                 whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                 className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
               >
-                <div className="aspect-square overflow-hidden">
-                  <img
+                <div className="aspect-square overflow-hidden relative">
+                  <Image
                     src={item.image}
                     alt={item.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover"
                   />
                 </div>
                 <div className="p-3">
@@ -704,12 +706,13 @@ function LightHomePage() {
                   whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
                   className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
                 >
-                  <div className="aspect-square overflow-hidden">
-                    <img
+                  <div className="aspect-square overflow-hidden relative">
+                    <Image
                       src={nft.image}
                       alt={nft.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 640px) 50vw, 25vw"
+                      className="object-cover"
                     />
                   </div>
                   <div className="p-3">
@@ -829,11 +832,12 @@ function LightHomePage() {
                 transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
                 className="overflow-hidden rounded-2xl"
               >
-                <img
+                <Image
                   src={src}
                   alt={`The Liftoff event photo ${i + 1}`}
+                  width={600}
+                  height={400}
                   className="w-full h-auto"
-                  loading="lazy"
                 />
               </motion.div>
             ))}
@@ -872,9 +876,11 @@ function LightHomePage() {
           >
             <div className="p-8">
               <div className="w-48 rounded-2xl overflow-hidden mb-2">
-                <img
+                <Image
                   src="/images/vcente.png"
                   alt="Vcente!"
+                  width={192}
+                  height={192}
                   className="w-full h-auto"
                 />
               </div>

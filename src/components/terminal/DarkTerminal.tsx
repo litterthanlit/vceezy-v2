@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import TerminalBoot from "@/components/terminal/TerminalBoot";
@@ -325,7 +326,7 @@ export default function DarkTerminal() {
                 <TransmissionSection id="006" codename="vcente!" date="CLASSIFIED" title="VCENTE!" year="FOUNDER // ARTIST // PRODUCER" dotColor="error">
                   <div className="border border-border-active p-5 mb-4 rounded-none">
                     <div className="w-[115px] rounded-none overflow-hidden mb-4">
-                      <img src="/images/vcente-dithered.jpg" alt="Vcente!" className="w-full h-auto" />
+                      <Image src="/images/vcente-dithered.jpg" alt="Vcente!" width={115} height={115} className="w-full h-auto" />
                     </div>
                     <div className="space-y-1">
                       {[

@@ -1,4 +1,5 @@
 import { memo } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 interface CrewCardProps {
@@ -23,12 +24,12 @@ function CrewCard({ name, role, bio, image, darkImage }: CrewCardProps) {
     >
       {/* Avatar */}
       {(image || darkImage) && (
-        <div className="w-20 h-20 rounded-2xl dark:rounded-none overflow-hidden mb-4 shrink-0">
+        <div className="w-20 h-20 rounded-2xl dark:rounded-none overflow-hidden mb-4 shrink-0 relative">
           {darkImage && (
-            <img src={darkImage} alt={name} className="hidden dark:block w-full h-full object-cover" />
+            <Image src={darkImage} alt={name} fill className="hidden dark:block object-cover" sizes="80px" />
           )}
           {image && (
-            <img src={image} alt={name} className={`w-full h-full object-cover ${darkImage ? "dark:hidden" : ""}`} />
+            <Image src={image} alt={name} fill className={`object-cover ${darkImage ? "dark:hidden" : ""}`} sizes="80px" />
           )}
         </div>
       )}
