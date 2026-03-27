@@ -101,8 +101,8 @@ export default function CursorTrail() {
             zIndex: 1,
             background: `repeating-linear-gradient(
               0deg,
-              rgba(0, 0, 0, 0.18) 0px,
-              rgba(0, 0, 0, 0.18) 2px,
+              rgba(0, 0, 0, 0.55) 0px,
+              rgba(0, 0, 0, 0.55) 2px,
               transparent 2px,
               transparent 6px
             )`,
