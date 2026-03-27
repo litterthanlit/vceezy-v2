@@ -87,9 +87,9 @@ export default function Navbar() {
         <Link href="/" className="flex items-center group">
           {/* Light mode: inline SVG logo with pulse animation */}
           <VceezyLogo className="dark:hidden text-text-primary" />
-          {/* Dark mode: simple vector logo */}
+          {/* Dark mode: OG logo */}
           <img
-            src="/images/vceezy-nav-logo.svg"
+            src="/images/vceezy-nav-logo-og.svg"
             alt="VCEEZY"
             className="hidden dark:inline h-5 w-auto"
           />
