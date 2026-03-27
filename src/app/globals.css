@@ -80,8 +80,8 @@
    ============================================================ */
 
 :root.dark {
-    --color-bg:             #0c0c0f;
-    --color-surface:        #111116;
+    --color-bg:             #0a1a0a;
+    --color-surface:        #0d1f0d;
     --color-accent:         #85FF89;
     --color-accent-soft:    rgba(133, 255, 137, 0.06);
     --color-text-primary:   #85FF89;
@@ -268,23 +268,20 @@ body {
    Layer 2: ambient drifting glow (user-requested animation)
    ============================================================ */
 
-/* Static texture: dot-matrix grid + horizontal scan lines */
+/* CRT scanline overlay — 1px dark lines every 3-4px */
 .dark body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -2;
     pointer-events: none;
-    background:
-      radial-gradient(circle, rgba(133, 255, 137, 0.035) 1px, transparent 1px),
-      repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(133, 255, 137, 0.02) 2px,
-        rgba(133, 255, 137, 0.02) 4px
-      );
-    background-size: 4px 4px, auto;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      rgba(0, 0, 0, 0.3) 3px,
+      rgba(0, 0, 0, 0.3) 4px
+    );
 }
 
 /* Ambient drifting glow — slow, subtle, atmospheric */
@@ -329,7 +326,7 @@ body {
 }
 
 .dark ::-webkit-scrollbar-track {
-    background: #0c0c0f;
+    background: #0a1a0a;
 }
 
 /* ============================================================
