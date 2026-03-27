@@ -79,12 +79,28 @@ export default function ThemeToggle() {
       aria-label={`Switch to ${displayTheme === "light" ? "dark" : "light"} mode`}
       onClick={handleClick}
       className={cn(
-        "theme-toggle-btn",
-        "w-9 h-9 rounded-full flex items-center justify-center",
-        "border transition-all duration-200",
+        "theme-toggle-btn group/toggle",
+        "w-8 h-8 rounded-full flex items-center justify-center",
+        "transition-all duration-300 ease-out cursor-pointer",
         displayTheme === "light"
-          ? "border-black/10 bg-[#1A1A1A] text-white hover:bg-black hover:scale-105 hover:shadow-[0_0_12px_rgba(0,0,0,0.15)]"
-          : "border-accent/30 bg-accent/10 text-accent hover:bg-accent/20 hover:border-accent/50 hover:scale-105",
+          ? [
+              "text-text-muted",
+              "border border-transparent",
+              "hover:text-text-primary",
+              "hover:bg-black/[0.04]",
+              "hover:border-black/[0.08]",
+              "hover:rotate-[-12deg]",
+              "active:scale-95",
+            ]
+          : [
+              "text-accent/50",
+              "border border-accent/0",
+              "hover:text-accent",
+              "hover:bg-accent/[0.06]",
+              "hover:border-accent/15",
+              "hover:rotate-12",
+              "active:scale-95",
+            ],
         "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
         glitching && "glitching"
       )}
