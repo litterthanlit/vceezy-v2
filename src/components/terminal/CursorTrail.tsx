@@ -10,15 +10,10 @@ const CURSOR_SVG = encodeURIComponent(
   `</svg>`
 );
 
-// CRT hacker hand cursor — pointing finger, blocky style
+// Standard hand/pointer cursor in theme green
 const HAND_SVG = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="20" viewBox="0 0 18 20" shape-rendering="crispEdges">` +
-  `<rect x="6" y="0" width="4" height="10" fill="#000" stroke="#85FF89" stroke-width="1.5"/>` +
-  `<rect x="7" y="1" width="2" height="8" fill="#85FF89"/>` +
-  `<rect x="2" y="8" width="14" height="4" fill="#000" stroke="#85FF89" stroke-width="1.5"/>` +
-  `<rect x="3" y="9" width="12" height="2" fill="#85FF89"/>` +
-  `<rect x="2" y="12" width="14" height="6" rx="1" fill="#000" stroke="#85FF89" stroke-width="1.5"/>` +
-  `<rect x="3" y="13" width="12" height="4" fill="#85FF89"/>` +
+  `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24">` +
+  `<path d="M7 4.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V11h1V3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V11h1V5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V13h1V9.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v7c0 3-2.5 5.5-5.5 5.5h-1c-2.3 0-4.3-1.4-5.1-3.4L5.6 13c-.3-.7 0-1.5.7-1.8.7-.3 1.5 0 1.8.7l1 2.1V4.5z" fill="%2385FF89" stroke="%23050a05" stroke-width="1"/>` +
   `</svg>`
 );
 
