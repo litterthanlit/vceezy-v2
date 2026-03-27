@@ -2,11 +2,11 @@
 
 import { useEffect, useCallback } from "react";
 
-// CRT hacker cursor — blocky green arrowhead, no stem, no anti-aliasing
+// CRT hacker cursor — arrow pointer shape without the stem
 const CURSOR_SVG = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" viewBox="0 0 16 20" shape-rendering="crispEdges">` +
-  `<polygon points="2,0 2,18 14,9" fill="#000" stroke="#85FF89" stroke-width="2"/>` +
-  `<polygon points="3,2 3,16 12,9" fill="#85FF89" fill-opacity="0.9"/>` +
+  `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="18" viewBox="0 0 14 18" shape-rendering="crispEdges">` +
+  `<polygon points="1,0 1,16 5,13 12,13" fill="#000" stroke="#85FF89" stroke-width="1.5"/>` +
+  `<polygon points="2,2 2,14 5,12 10,12" fill="#85FF89"/>` +
   `</svg>`
 );
 
