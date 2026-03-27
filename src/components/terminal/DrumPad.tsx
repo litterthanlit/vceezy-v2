@@ -186,6 +186,8 @@ const PADS: Pad[] = [
 
 export default function DrumPad() {
   const [activePads, setActivePads] = useState<Set<number>>(new Set());
+  const [lastHit, setLastHit] = useState<string>("—");
+  const [hitCount, setHitCount] = useState(0);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const timeoutsRef = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -203,10 +205,10 @@ export default function DrumPad() {
     const ctx = getAudioContext();
     pad.play(ctx);
 
-    // Visual feedback — flash the pad
+    setLastHit(pad.name);
+    setHitCount((c) => c + 1);
     setActivePads((prev) => new Set(prev).add(pad.id));
 
-    // Clear previous timeout for this pad
     const existing = timeoutsRef.current.get(pad.id);
     if (existing) clearTimeout(existing);
 
@@ -217,11 +219,10 @@ export default function DrumPad() {
         return next;
       });
       timeoutsRef.current.delete(pad.id);
-    }, 120);
+    }, 150);
     timeoutsRef.current.set(pad.id, timeout);
   }, [getAudioContext]);
 
-  // Keyboard listeners
   useEffect(() => {
     const keyMap = new Map<string, Pad>(PADS.map((p) => [p.key, p]));
 
@@ -238,7 +239,6 @@ export default function DrumPad() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [triggerPad]);
 
-  // Cleanup
   useEffect(() => {
     const timeouts = timeoutsRef.current;
     return () => {
@@ -248,42 +248,192 @@ export default function DrumPad() {
   }, []);
 
   return (
-    <div>
-      {/* Branding */}
-      <div className="font-display text-xs text-accent tracking-[3px] mb-4">
-        VCEEZY DRUMS
-      </div>
-
-      {/* 4x4 Pad Grid */}
-      <div className="grid grid-cols-4 gap-1.5 max-w-sm select-none">
-        {PADS.map((pad) => (
-          <button
-            key={pad.id}
-            type="button"
-            onMouseDown={() => triggerPad(pad)}
-            onTouchStart={(e) => { e.preventDefault(); triggerPad(pad); }}
-            className={cn(
-              "aspect-square border border-border flex flex-col items-center justify-center",
-              "cursor-pointer transition-all duration-75 touch-manipulation",
-              "active:scale-95",
-              activePads.has(pad.id)
-                ? "bg-accent/30 border-accent shadow-[0_0_12px_rgba(133,255,137,0.3)]"
-                : "bg-accent/[0.04] hover:bg-accent/10 hover:border-accent/40"
-            )}
-          >
-            <span className="font-mono text-[10px] sm:text-xs text-accent leading-tight">
-              {pad.name}
-            </span>
-            <span className="font-mono text-[9px] text-text-muted mt-1 uppercase">
-              {pad.key}
-            </span>
-          </button>
+    <div className="max-w-md">
+      {/* ═══ DEVICE HOUSING ═══ */}
+      <div
+        className="relative border border-accent/20 bg-[#0a0f0a] p-4 sm:p-5"
+        style={{
+          boxShadow: "inset 0 1px 0 rgba(133,255,137,0.06), 0 0 30px rgba(0,0,0,0.5)",
+        }}
+      >
+        {/* Corner screws */}
+        {[
+          "top-2 left-2",
+          "top-2 right-2",
+          "bottom-2 left-2",
+          "bottom-2 right-2",
+        ].map((pos) => (
+          <div
+            key={pos}
+            className={`absolute ${pos} w-1.5 h-1.5 rounded-full border border-accent/20 bg-accent/[0.06]`}
+          />
         ))}
+
+        {/* ─── TOP PANEL: Brand + Display ─── */}
+        <div className="flex items-start justify-between mb-4">
+          {/* Brand */}
+          <div>
+            <div className="font-mono text-accent text-xs tracking-[4px] font-medium">
+              VCEEZY
+            </div>
+            <div className="font-mono text-accent/30 text-[9px] tracking-[2px] mt-0.5">
+              DRUM SYSTEM V1.0
+            </div>
+          </div>
+
+          {/* Status LEDs */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 bg-accent/80 animate-pulse" />
+              <span className="font-mono text-[8px] text-accent/40 tracking-wider">PWR</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className={cn(
+                "w-1.5 h-1.5 transition-colors duration-75",
+                activePads.size > 0 ? "bg-accent" : "bg-accent/20"
+              )} />
+              <span className="font-mono text-[8px] text-accent/40 tracking-wider">SIG</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── LCD DISPLAY ─── */}
+        <div
+          className="border border-accent/15 mb-4 p-3 relative overflow-hidden"
+          style={{
+            background: "linear-gradient(180deg, #040a04 0%, #071007 100%)",
+            boxShadow: "inset 0 2px 8px rgba(0,0,0,0.5)",
+          }}
+        >
+          {/* Scanline overlay on display */}
+          <div
+            className="absolute inset-0 pointer-events-none opacity-30"
+            style={{
+              background: "repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(0,0,0,0.3) 2px, rgba(0,0,0,0.3) 4px)",
+            }}
+          />
+          <div className="flex items-center justify-between relative">
+            <div>
+              <div className="font-mono text-[9px] text-accent/40 tracking-wider mb-1">
+                LAST HIT
+              </div>
+              <div
+                className={cn(
+                  "font-mono text-lg sm:text-xl text-accent tracking-wider transition-all duration-75",
+                  activePads.size > 0 && "drop-shadow-[0_0_8px_rgba(133,255,137,0.5)]"
+                )}
+              >
+                {lastHit}
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="font-mono text-[9px] text-accent/40 tracking-wider mb-1">
+                HITS
+              </div>
+              <div className="font-mono text-lg sm:text-xl text-accent/60 tabular-nums">
+                {String(hitCount).padStart(4, "0")}
+              </div>
+            </div>
+          </div>
+
+          {/* Level meter — 8 bars that react to hits */}
+          <div className="flex items-end gap-px mt-3 h-3">
+            {Array.from({ length: 16 }).map((_, i) => {
+              const active = activePads.size > 0;
+              const height = active
+                ? Math.random() * 100
+                : 10 + Math.sin(i * 0.8) * 8;
+              return (
+                <div
+                  key={i}
+                  className="flex-1 transition-all duration-75"
+                  style={{
+                    height: `${height}%`,
+                    background: active
+                      ? height > 80
+                        ? "#ff4444"
+                        : "#85FF89"
+                      : "rgba(133,255,137,0.15)",
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ─── PAD GRID ─── */}
+        <div className="grid grid-cols-4 gap-2 select-none">
+          {PADS.map((pad) => {
+            const isActive = activePads.has(pad.id);
+            return (
+              <button
+                key={pad.id}
+                type="button"
+                onMouseDown={() => triggerPad(pad)}
+                onTouchStart={(e) => { e.preventDefault(); triggerPad(pad); }}
+                className={cn(
+                  "relative aspect-square flex flex-col items-center justify-center",
+                  "cursor-pointer touch-manipulation",
+                  "transition-all duration-75",
+                  "active:translate-y-[1px]",
+                )}
+                style={{
+                  background: isActive
+                    ? "linear-gradient(180deg, rgba(133,255,137,0.25) 0%, rgba(133,255,137,0.08) 100%)"
+                    : "linear-gradient(180deg, #111611 0%, #0a0e0a 100%)",
+                  border: `1px solid ${isActive ? "rgba(133,255,137,0.5)" : "rgba(133,255,137,0.1)"}`,
+                  boxShadow: isActive
+                    ? "0 0 15px rgba(133,255,137,0.2), inset 0 1px 0 rgba(133,255,137,0.15)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.03), inset 0 -2px 0 rgba(0,0,0,0.3)",
+                }}
+              >
+                {/* LED indicator */}
+                <div
+                  className={cn(
+                    "absolute top-1.5 right-1.5 w-1 h-1 transition-all duration-75",
+                    isActive
+                      ? "bg-accent shadow-[0_0_4px_rgba(133,255,137,0.8)]"
+                      : "bg-accent/15"
+                  )}
+                />
+
+                <span className={cn(
+                  "font-mono text-[9px] sm:text-[10px] leading-tight transition-colors duration-75 text-center",
+                  isActive ? "text-accent" : "text-accent/60"
+                )}>
+                  {pad.name}
+                </span>
+                <span className={cn(
+                  "font-mono text-[8px] mt-1 uppercase transition-colors duration-75",
+                  isActive ? "text-accent/60" : "text-accent/25"
+                )}>
+                  {pad.key}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ─── BOTTOM BAR ─── */}
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-accent/10">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[8px] text-accent/30 tracking-wider">
+              SYNTH ENGINE
+            </span>
+            <div className="w-px h-2.5 bg-accent/10" />
+            <span className="font-mono text-[8px] text-accent/30 tracking-wider">
+              WEB AUDIO
+            </span>
+          </div>
+          <span className="font-mono text-[8px] text-accent/20 tracking-wider">
+            16 PADS
+          </span>
+        </div>
       </div>
 
-      {/* Help text */}
-      <p className="font-mono text-xs text-text-muted mt-4">
-        tap pads or use keyboard: 1-4, Q-R, A-F, Z-V
+      {/* Help text outside device */}
+      <p className="font-mono text-[10px] text-text-muted mt-3 text-center">
+        tap pads or use keyboard — 1234 / QWER / ASDF / ZXCV
       </p>
     </div>
   );
