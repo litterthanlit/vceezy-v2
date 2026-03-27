@@ -35,15 +35,8 @@ export default function CursorTrail() {
     `;
     document.head.appendChild(style);
 
-    const observer = new MutationObserver(() => {});
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
-      observer.disconnect();
       style.remove();
     };
   }, [handleMouseMove]);

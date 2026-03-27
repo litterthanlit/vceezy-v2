@@ -53,7 +53,7 @@ export const VCEEZY_V1_CLASSIC_TOKENS = [
   { id: "0.0.577884", title: "808 Bear", mint: 10, image: "/images/v1/classics/808-bear.png" },
   { id: "0.0.577887", title: "Fantasy Bear", mint: 10, image: "/images/v1/classics/fantasy-bear.png" },
   { id: "0.0.577897", title: "Veezus Bear", mint: 10, image: "/images/v1/classics/veezus-bear.png" },
-  { id: "0.0.577897", title: "Life of Bear", mint: 10, image: "/images/v1/classics/life-of-bear.png" },
+  { id: "0.0.577901", title: "Life of Bear", mint: 10, image: "/images/v1/classics/life-of-bear.png" },
   { id: "0.0.577902", title: "Yay Bear", mint: 10, image: "/images/v1/classics/yay-bear.png" },
   { id: "0.0.577906", title: "King Bear", mint: 10, image: "/images/v1/classics/king-bear.png" },
   { id: "0.0.577907", title: "ONDA Bear", mint: 10, image: "/images/v1/classics/onda-bear.png" },

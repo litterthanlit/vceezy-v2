@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Link from "next/link";
 import TerminalPanel from "@/components/ui/TerminalPanel";
 import type { CollectionNFT } from "@/lib/types";
@@ -8,7 +9,7 @@ interface NFTCardProps {
   isOwned?: boolean;
 }
 
-export default function NFTCard({ nft, isOwned }: NFTCardProps) {
+function NFTCard({ nft, isOwned }: NFTCardProps) {
   const visibleTraits = nft.attributes
     .filter((a) => a.value !== "None")
     .slice(0, 3);
@@ -73,3 +74,5 @@ export default function NFTCard({ nft, isOwned }: NFTCardProps) {
     </Link>
   );
 }
+
+export default memo(NFTCard);

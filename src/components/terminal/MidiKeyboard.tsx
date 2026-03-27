@@ -36,6 +36,9 @@ export default function MidiKeyboard() {
     if (!audioCtxRef.current) {
       audioCtxRef.current = new AudioContext();
     }
+    if (audioCtxRef.current.state === "suspended") {
+      audioCtxRef.current.resume();
+    }
     return audioCtxRef.current;
   }, []);
 
@@ -116,6 +119,10 @@ export default function MidiKeyboard() {
         gain.disconnect();
       });
       oscillators.clear();
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close();
+        audioCtxRef.current = null;
+      }
     };
   }, []);
 

@@ -35,8 +35,10 @@ export default function TerminalPrompt({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (showDirectory) {
+      inputRef.current?.focus();
+    }
+  }, [showDirectory]);
 
   const autocompleteMatch = input.startsWith("npm run ")
     ? COMMANDS.find((c) => c.script.startsWith(input.slice(8)) && input.slice(8).length > 0)

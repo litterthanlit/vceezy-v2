@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { cn } from "@/lib/cn";
 
 interface CrewCardProps {
@@ -8,7 +9,7 @@ interface CrewCardProps {
   darkImage?: string;
 }
 
-export default function CrewCard({ name, role, bio, image, darkImage }: CrewCardProps) {
+function CrewCard({ name, role, bio, image, darkImage }: CrewCardProps) {
   return (
     <div
       className={cn(
@@ -62,3 +63,5 @@ export default function CrewCard({ name, role, bio, image, darkImage }: CrewCard
     </div>
   );
 }
+
+export default memo(CrewCard);
