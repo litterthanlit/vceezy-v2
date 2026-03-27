@@ -5,8 +5,8 @@ import { useEffect, useCallback } from "react";
 // CRT hacker cursor — arrow pointer shape without the stem
 const CURSOR_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='14' height='18' viewBox='0 0 14 18' shape-rendering='crispEdges'><polygon points='1,0 1,16 5,13 12,13' fill='%23000' stroke='%2385FF89' stroke-width='1.5'/><polygon points='2,2 2,14 5,12 10,12' fill='%2385FF89'/></svg>`;
 
-// Standard hand/pointer cursor in theme green
-const HAND_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'><path d='M7 4.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V11h1V3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V11h1V5.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5V13h1V9.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v7c0 3-2.5 5.5-5.5 5.5h-1c-2.3 0-4.3-1.4-5.1-3.4L5.6 13c-.3-.7 0-1.5.7-1.8.7-.3 1.5 0 1.8.7l1 2.1V4.5z' fill='%2385FF89' stroke='%23050a05' stroke-width='1'/></svg>`;
+// Classic pointing hand cursor — green fill, dark outline
+const HAND_SVG = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M9 1C7.9 1 7 1.9 7 3v7.6L5.7 9.3C5 8.3 3.7 8 2.7 8.7 1.7 9.3 1.4 10.7 2 11.7l4 6.3C7.3 20 9.5 22 12.2 22h2.3c3 0 5.5-2.5 5.5-5.5V9c0-1.1-.9-2-2-2s-2 .9-2 2V7c0-1.1-.9-2-2-2s-2 .9-2 2V5c0-1.1-.9-2-2-2V3c0-1.1-.9-2-2-2z' fill='%2385FF89' stroke='%23050a05' stroke-width='1.5' stroke-linejoin='round'/></svg>`;
 
 export default function CursorTrail() {
   const handleMouseMove = useCallback((e: MouseEvent) => {
