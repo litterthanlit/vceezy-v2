@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- Vertical line -->
+  <line x1="12" y1="3" x2="12" y2="10" stroke="#85FF89" stroke-width="1.5"/>
+  <line x1="12" y1="14" x2="12" y2="21" stroke="#85FF89" stroke-width="1.5"/>
+  <!-- Horizontal line -->
+  <line x1="3" y1="12" x2="10" y2="12" stroke="#85FF89" stroke-width="1.5"/>
+  <line x1="14" y1="12" x2="21" y2="12" stroke="#85FF89" stroke-width="1.5"/>
+  <!-- Center dot -->
+  <circle cx="12" cy="12" r="1.5" fill="#85FF89"/>
+</svg>

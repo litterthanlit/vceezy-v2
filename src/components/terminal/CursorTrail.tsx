@@ -2,19 +2,13 @@
 
 import { useEffect, useRef, useCallback } from "react";
 
-interface Point {
-  x: number;
-  y: number;
-  age: number;
-}
-
-const MAX_POINTS = 20;
-const POINT_LIFETIME = 600; // ms
-const MIN_DISTANCE = 8; // px between points
+const MAX_POINTS = 12;
+const POINT_LIFETIME = 900; // ms — slower fade
+const MIN_DISTANCE = 20; // px — more spaced out, less frequent
 
 export default function CursorTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pointsRef = useRef<Point[]>([]);
+  const pointsRef = useRef<{ x: number; y: number; age: number }[]>([]);
   const rafRef = useRef<number>(0);
   const lastPosRef = useRef({ x: 0, y: 0 });
 
@@ -31,7 +25,6 @@ export default function CursorTrail() {
   }, []);
 
   useEffect(() => {
-    // Respect prefers-reduced-motion
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const canvas = canvasRef.current;
@@ -57,7 +50,6 @@ export default function CursorTrail() {
 
       const points = pointsRef.current;
 
-      // Age points and remove dead ones
       for (let i = points.length - 1; i >= 0; i--) {
         points[i].age += dt;
         if (points[i].age > POINT_LIFETIME) {
@@ -65,23 +57,20 @@ export default function CursorTrail() {
         }
       }
 
-      // Draw trail
+      // Soft radial glow blobs instead of dots
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         const life = 1 - p.age / POINT_LIFETIME;
-        const alpha = life * 0.4;
-        const size = life * 3 + 1;
+        const radius = 30 + (1 - life) * 20; // grows slightly as it fades
+        const alpha = life * 0.08; // very subtle
 
-        // Glow
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, size + 4, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(133, 255, 137, ${alpha * 0.15})`;
-        ctx.fill();
+        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        gradient.addColorStop(0, `rgba(133, 255, 137, ${alpha})`);
+        gradient.addColorStop(1, "rgba(133, 255, 137, 0)");
 
-        // Core dot
         ctx.beginPath();
-        ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(133, 255, 137, ${alpha})`;
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
         ctx.fill();
       }
 

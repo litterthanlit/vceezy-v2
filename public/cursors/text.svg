@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" viewBox="0 0 16 24">
+  <!-- I-beam text cursor -->
+  <line x1="4" y1="2" x2="12" y2="2" stroke="#85FF89" stroke-width="1.5"/>
+  <line x1="8" y1="2" x2="8" y2="22" stroke="#85FF89" stroke-width="1.5"/>
+  <line x1="4" y1="22" x2="12" y2="22" stroke="#85FF89" stroke-width="1.5"/>
+</svg>

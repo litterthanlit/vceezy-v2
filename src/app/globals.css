@@ -331,3 +331,29 @@ body {
 .dark ::-webkit-scrollbar-track {
     background: #0c0c0f;
 }
+
+/* ============================================================
+   DARK MODE CUSTOM CURSORS
+   ============================================================ */
+
+.dark {
+    cursor: url('/cursors/crosshair.svg') 12 12, crosshair;
+}
+
+.dark a,
+.dark button,
+.dark [role="button"],
+.dark input[type="submit"],
+.dark input[type="button"],
+.dark .cursor-pointer {
+    cursor: url('/cursors/pointer.svg') 2 1, pointer;
+}
+
+.dark input[type="text"],
+.dark input[type="password"],
+.dark input[type="search"],
+.dark input[type="email"],
+.dark textarea,
+.dark [contenteditable] {
+    cursor: url('/cursors/text.svg') 8 12, text;
+}
