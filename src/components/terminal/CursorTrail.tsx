@@ -70,11 +70,11 @@ export default function CursorTrail() {
 
   return (
     <>
-      {/* Glow: sits BEHIND the scanline overlay (body::before is z-index -1) */}
+      {/* Glow: sits ABOVE content but BELOW scanlines — bleeds through CRT gaps */}
       <canvas
         ref={glowRef}
         className="fixed inset-0 pointer-events-none hidden dark:block"
-        style={{ zIndex: -3 }}
+        style={{ zIndex: 1 }}
         aria-hidden="true"
       />
       {/* Crosshair: on top of everything */}
