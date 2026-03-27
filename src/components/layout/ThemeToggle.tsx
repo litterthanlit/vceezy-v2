@@ -130,14 +130,15 @@ export default function ThemeToggle() {
         </svg>
       </span>
 
-      {/* Sliding knob — rests on sun side (left) */}
+      {/* Sliding knob — rests on sun side, nudges toward moon on hover */}
       <span
         className={cn(
           "absolute top-[3px] left-[3px] w-[18px] h-[18px] rounded-full",
-          "bg-[#1A1A1A] border border-black/5",
-          "shadow-[0_1px_3px_rgba(0,0,0,0.12)]",
-          "transition-transform duration-300 ease-out",
-          "group-hover/toggle:shadow-[0_1px_5px_rgba(0,0,0,0.18)]",
+          "bg-text-secondary border border-black/[0.06]",
+          "shadow-[0_1px_3px_rgba(0,0,0,0.08)]",
+          "transition-all duration-300 ease-out",
+          "group-hover/toggle:translate-x-[6px] group-hover/toggle:bg-text-primary",
+          "group-hover/toggle:shadow-[0_1px_6px_rgba(0,0,0,0.15)]",
         )}
       />
     </button>
