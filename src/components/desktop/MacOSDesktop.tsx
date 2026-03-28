@@ -260,23 +260,9 @@ function HistoryIcon() {
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
       <rect x="3" y="5" width="46" height="42" rx="10" fill="#C0C0C0" />
       <rect x="1" y="3" width="46" height="42" rx="10" fill="#F5A623" />
-      {/* Clock face */}
-      <circle cx="24" cy="24" r="14" fill="rgba(255,255,255,0.25)" />
-      <circle cx="24" cy="24" r="12" fill="rgba(255,255,255,0.15)" />
-      {/* Hour marks */}
-      <line x1="24" y1="13" x2="24" y2="15" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="24" y1="33" x2="24" y2="35" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="13" y1="24" x2="15" y2="24" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="33" y1="24" x2="35" y2="24" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Hour hand */}
-      <line x1="24" y1="24" x2="24" y2="17" stroke="rgba(255,255,255,0.9)" strokeWidth="2" strokeLinecap="round" />
-      {/* Minute hand */}
-      <line x1="24" y1="24" x2="30" y2="20" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Center dot */}
-      <circle cx="24" cy="24" r="1.5" fill="rgba(255,255,255,0.9)" />
-      {/* Rewind arrow */}
-      <path d="M10 36l-4-3 4-3" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 33h10" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Double rewind arrows */}
+      <path d="M22 14L10 24l12 10" stroke="rgba(255,255,255,0.9)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M36 14L24 24l12 10" stroke="rgba(255,255,255,0.55)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   );
 }
