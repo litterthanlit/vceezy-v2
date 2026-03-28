@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
 import MacOSMenuBar from "./MacOSMenuBar";
 import MacOSWindow from "./MacOSWindow";
+import VceezyLogo from "@/components/layout/VceezyLogo";
 import {
   AboutVceezySection,
   CollectionSection,
@@ -204,6 +205,12 @@ export default function MacOSDesktop() {
 
           {/* Desktop layer — fixed, full screen */}
           <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
+            {/* Centered watermark logo */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="opacity-20 [&>svg]:h-[300px] [&>svg]:w-auto">
+                <VceezyLogo className="text-[--color-text-primary]" />
+              </div>
+            </div>
             {/* Desktop icons — arranged in columns from top-left */}
             <motion.div
               className="absolute top-4 left-6 pointer-events-auto"
