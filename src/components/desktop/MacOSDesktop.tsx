@@ -290,7 +290,6 @@ function DesktopIcon({
   onClick,
   index,
   position,
-  onPositionChange,
   onContextMenu,
   hidden,
 }: {
@@ -298,73 +297,50 @@ function DesktopIcon({
   onClick: () => void;
   index: number;
   position: { x: number; y: number };
-  onPositionChange: (id: string, x: number, y: number) => void;
   onContextMenu: (e: React.MouseEvent, item: (typeof DESKTOP_ITEMS)[number]) => void;
   hidden?: boolean;
 }) {
   const [selected, setSelected] = useState(false);
-  const dragStartPos = useRef({ x: 0, y: 0 });
-  const didDrag = useRef(false);
 
   if (hidden) return null;
 
   return (
-    <motion.div
-      drag
-      dragMomentum={false}
-      dragElastic={0}
-      initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)", x: position.x, top: position.y }}
-      transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.08 }}
-      style={{ position: "absolute", left: 0, top: 0, width: 90, x: position.x, y: position.y - 0 }}
-      onDragStart={(_e, info) => {
-        dragStartPos.current = { x: info.point.x, y: info.point.y };
-        didDrag.current = false;
-      }}
-      onDrag={(_e, info) => {
-        const dist = Math.sqrt(
-          Math.pow(info.point.x - dragStartPos.current.x, 2) +
-          Math.pow(info.point.y - dragStartPos.current.y, 2)
-        );
-        if (dist > 5) didDrag.current = true;
-      }}
-      onDragEnd={(_e, info) => {
-        // Constrain: don't drag above menu bar (52px)
-        const newX = Math.max(0, position.x + info.offset.x);
-        const newY = Math.max(0, position.y + info.offset.y);
-        onPositionChange(item.id, newX, newY);
-      }}
+    <div
+      style={{ position: "absolute", left: position.x, top: position.y, width: 100 }}
       onContextMenu={(e) => {
         e.preventDefault();
         onContextMenu(e, item);
       }}
-      className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
-      <div
-        className={`flex items-center justify-center transition-transform scale-110 group-hover:scale-[1.15] ${selected ? "scale-100" : ""}`}
+      <motion.div
+        initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.08 }}
+        className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
         onClick={() => {
-          if (didDrag.current) return;
           setSelected(true);
           setTimeout(() => {
             setSelected(false);
             onClick();
           }, 150);
         }}
-        onDoubleClick={() => {
-          if (!didDrag.current) onClick();
-        }}
+        onDoubleClick={onClick}
       >
-        {getIconContent(item)}
-      </div>
-      <span
-        className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors pointer-events-none ${
-          selected ? "bg-[#3478F6] text-white" : "text-[--color-text-primary]"
-        }`}
-        style={{ textShadow: selected ? "none" : "0 0 8px rgba(255,255,255,0.8)" }}
-      >
-        {item.label}
-      </span>
-    </motion.div>
+        <div
+          className={`flex items-center justify-center transition-transform scale-[1.2] group-hover:scale-[1.28] ${selected ? "scale-110" : ""}`}
+        >
+          {getIconContent(item)}
+        </div>
+        <span
+          className={`text-[13px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors pointer-events-none ${
+            selected ? "bg-[#3478F6] text-white" : "text-[--color-text-primary]"
+          }`}
+          style={{ textShadow: selected ? "none" : "0 0 8px rgba(255,255,255,0.8)" }}
+        >
+          {item.label}
+        </span>
+      </motion.div>
+    </div>
   );
 }
 
@@ -666,7 +642,6 @@ export default function MacOSDesktop() {
                       item={item}
                       index={i}
                       position={getPosition(item.id)}
-                      onPositionChange={handlePositionChange}
                       onClick={() => handleDesktopClick(item)}
                       onContextMenu={handleIconContextMenu}
                       hidden={hiddenIcons.has(item.id)}
