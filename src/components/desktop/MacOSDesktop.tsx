@@ -636,7 +636,7 @@ export default function MacOSDesktop() {
       {!bootDone && <BootScreen onComplete={() => setBootDone(true)} />}
 
       <div className="bg-[--color-bg] min-h-screen">
-        <div className={phase === "desktop" ? "relative z-[5] pointer-events-none" : ""}>
+        <div className={phase === "desktop" ? "hidden" : ""}>
           <ScrollVideoHero />
         </div>
 
@@ -666,6 +666,28 @@ export default function MacOSDesktop() {
                   }}
                 />
               )}
+
+              {/* PiP video — top right corner */}
+              <motion.div
+                className="absolute top-3 right-3 pointer-events-auto"
+                initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                transition={{ type: "spring", stiffness: 200, damping: 25, delay: 0.3 }}
+              >
+                <div
+                  className="rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-black/[0.06]"
+                  style={{ width: 220 }}
+                >
+                  <video
+                    src="/media/vceezy-hero.mp4"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-auto block"
+                  />
+                </div>
+              </motion.div>
 
               {/* Centered watermark logo */}
               <motion.div
