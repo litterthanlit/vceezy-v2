@@ -63,13 +63,24 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   "about-vceezy": <AboutVceezySection />,
 };
 
-// macOS blue folder icon
-function FolderIcon() {
+// macOS document icon — white page with folded corner and text lines
+function DocumentIcon() {
   return (
-    <svg width="56" height="48" viewBox="0 0 56 48" fill="none">
-      <path d="M3 8a3 3 0 013-3h12l5 5h24a3 3 0 013 3v26a3 3 0 01-3 3H6a3 3 0 01-3-3V8z" fill="#5AC8FA" />
-      <path d="M1 15a3 3 0 013-3h48a3 3 0 013 3v26a3 3 0 01-3 3H4a3 3 0 01-3-3V15z" fill="#4AB8E8" />
-      <path d="M1 15a3 3 0 013-3h48a3 3 0 013 3v2H1v-2z" fill="white" fillOpacity="0.15" />
+    <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
+      {/* Page shadow */}
+      <path d="M4 4a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H7a3 3 0 01-3-3V4z" fill="#D4D4D4" />
+      {/* Page body */}
+      <path d="M3 3a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H6a3 3 0 01-3-3V3z" fill="white" />
+      {/* Folded corner */}
+      <path d="M24 0v12a3 3 0 003 3h13L24 0z" fill="#E8E8E8" />
+      {/* Corner fold line */}
+      <path d="M24 0v12a3 3 0 003 3h13" stroke="#D0D0D0" strokeWidth="0.5" fill="none" />
+      {/* Text lines */}
+      <rect x="9" y="22" width="22" height="1.5" rx="0.75" fill="#D0D0D0" />
+      <rect x="9" y="27" width="18" height="1.5" rx="0.75" fill="#DCDCDC" />
+      <rect x="9" y="32" width="20" height="1.5" rx="0.75" fill="#D0D0D0" />
+      <rect x="9" y="37" width="14" height="1.5" rx="0.75" fill="#DCDCDC" />
+      <rect x="9" y="42" width="22" height="1.5" rx="0.75" fill="#E4E4E4" />
     </svg>
   );
 }
@@ -118,7 +129,7 @@ function DesktopIcon({ item, onClick, index }: {
       style={{ width: 90 }}
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        {item.type === "folder" && <FolderIcon />}
+        {item.type === "folder" && <DocumentIcon />}
         {item.id === "discord" && <DiscordIcon />}
         {item.id === "x" && <XIcon />}
       </div>
