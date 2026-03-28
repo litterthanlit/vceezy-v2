@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
@@ -141,6 +141,7 @@ export default function MacOSDesktop() {
   const [videoInCorner, setVideoInCorner] = useState(false);
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const pipVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -165,11 +166,23 @@ export default function MacOSDesktop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [phase]);
 
-  // After desktop activates, let the video sit centered for 1.5s then move to corner
+  // Wait for the PiP video to play through once, then move to corner
   useEffect(() => {
     if (phase !== "desktop") return;
-    const timer = setTimeout(() => setVideoInCorner(true), 1500);
-    return () => clearTimeout(timer);
+    const video = pipVideoRef.current;
+    if (!video) return;
+
+    const onEnded = () => {
+      // One full play done — enable loop and move to corner
+      video.loop = true;
+      video.play();
+      setVideoInCorner(true);
+    };
+
+    // Don't loop initially so `ended` event fires after one play
+    video.loop = false;
+    video.addEventListener("ended", onEnded);
+    return () => video.removeEventListener("ended", onEnded);
   }, [phase]);
 
   useEffect(() => {
@@ -230,9 +243,9 @@ export default function MacOSDesktop() {
                 style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.04)" }}
               >
                 <video
+                  ref={pipVideoRef}
                   src="/media/vceezy-hero.mp4"
                   autoPlay
-                  loop
                   muted
                   playsInline
                   className="w-full h-auto block"

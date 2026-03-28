@@ -17,9 +17,9 @@ export default function ScrollVideoHero() {
     <div ref={containerRef} className="h-[250vh] relative z-0">
       <div className="sticky top-0 h-screen flex items-center justify-center">
         <motion.div
-          initial={{ opacity: 0, scale: 0.45 }}
-          animate={{ opacity: 1, scale: 0.5 }}
-          transition={{ type: "spring", stiffness: 100, damping: 30, delay: 0.1 }}
+          initial={{ opacity: 0, scale: 0.45, x: "-60vw" }}
+          animate={{ opacity: 1, scale: 0.5, x: 0 }}
+          transition={{ type: "spring", stiffness: 60, damping: 20, mass: 1.2, delay: 0.1 }}
           style={{ scale }}
           className="will-change-transform"
         >
