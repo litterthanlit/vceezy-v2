@@ -59,13 +59,15 @@ export default function MacOSDesktop() {
     if (phase !== "scrolling") return;
 
     const onScroll = () => {
-      const triggerPoint = window.innerHeight * 2.3;
+      // ScrollVideoHero is 250vh, so max scrollY = 1.5 * innerHeight
+      // Trigger desktop mode when video is nearly fully expanded (~80% through)
+      const triggerPoint = window.innerHeight * 1.2;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        // Lock scroll at the position where video is centered
-        window.scrollTo({ top: window.innerHeight * 1.5 });
+        // Lock scroll where the sticky video stays centered
+        window.scrollTo({ top: window.innerHeight * 1.2 });
       }
     };
 
