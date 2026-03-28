@@ -1167,7 +1167,7 @@ function MobileFallback() {
       {/* Shorter video on mobile — just show a static hero, not the full scroll experience */}
       <div className="h-[60vh] relative overflow-hidden">
         <video
-          src="/media/vceezy-hero.mp4"
+          src="/media/vceezy-hero-mobile.mp4"
           autoPlay
           loop
           muted
