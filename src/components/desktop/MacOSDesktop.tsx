@@ -684,7 +684,7 @@ export default function MacOSDesktop() {
                   title={APP_TITLES[id] || ""}
                   isOpen={true}
                   onClose={() => closeApp(id)}
-                  style={{ zIndex: 10 + windowOrder.indexOf(id) }}
+                  style={{ zIndex: 9950 + windowOrder.indexOf(id) }}
                   onMouseDown={() => focusWindow(id)}
                 >
                   {APP_CONTENT[id]}
