@@ -1146,12 +1146,13 @@ function Dock({
 
 const MOBILE_SECTIONS = [
   { id: "about-vceezy", label: "What is VCEEZY", desc: "The story and mission", color: "#34D399" },
-  { id: "collection", label: "Collection", desc: "Browse the full NFT collection", color: "#6C5CE7" },
+  { id: "collection-v1", label: "V1 Collection", desc: "The first transmission — 111 pieces", color: "#7ED321" },
+  { id: "collection-v2", label: "V2 Collection", desc: "Expansion of the universe — 1000 pieces", color: "#9B59B6" },
   { id: "lost-tapes", label: "Lost Tapes", desc: "Unreleased tracks as NFTs", color: "#1ABC9C" },
   { id: "liftoff", label: "The Liftoff", desc: "Live events", color: "#E74C3C" },
   { id: "about", label: "VCENTE!", desc: "The artist behind VCEEZY", color: "#FBBF24" },
   { id: "team", label: "Team", desc: "The crew", color: "#EF4444" },
-  { id: "keys", label: "Keys", desc: "Play the keyboard", color: "#1A1A1A" },
+  { id: "collection", label: "Collection", desc: "Browse the full NFT collection", color: "#6C5CE7" },
 ];
 
 function MobileFallback() {
