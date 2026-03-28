@@ -124,6 +124,7 @@ const stems = [
   { num: "02", name: "The Voice Arrives", label: "Vocals" },
   { num: "03", name: "The Groove Takes Shape", label: "Guitars" },
   { num: "04", name: "Full Energy Unlocks", label: "Full Stack" },
+  { num: "05", name: "Complete", label: "Full Stack" },
 ];
 
 const artistStats = [
@@ -190,10 +191,13 @@ export function AboutVceezySection() {
         don&apos;t just listen&nbsp;&mdash; they own a piece of the experience.
       </motion.p>
 
-      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.4 }} className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed mb-8">
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.4 }} className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed mb-4">
         Music has never been alive. Fans have never truly owned it. We create immersive, dynamic music
         experiences that put you at the center of the sound universe. Through collectible music pieces
-        called Frequencies and LOST TAPES, we&apos;re rewriting how music is created, shared and experienced.
+        called Frequencies (V1 + V2) and LOST TAPES, we&apos;re rewriting how music is created, shared and experienced.
+      </motion.p>
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.48 }} className="text-base text-[--color-text-secondary] max-w-xl leading-relaxed mb-8">
+        Fans and collaborators enter this universe to explore, collect, and shape the evolution of sound. The era of passive music is over. Welcome to the next frequency.
       </motion.p>
 
       <div className="flex flex-col sm:flex-row gap-3">
@@ -410,6 +414,9 @@ export function LostTapesSection() {
       <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
         Music has been static for centuries. LOST TAPES changes that. Fans and collectors step inside the creative process, collaborating with Vcente! and select artists to unlock tracks that evolve in real time. Songs exist as stems waiting to be discovered. Collect, combine, and complete them to bring the full song to life.
       </motion.p>
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.10 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        With dynamic NFTs, a song has no fixed end. It evolves, adapts and transforms in ways never before possible. This is music alive. Music infinite. Music built by vision, powered by the community and unlocked by those who participate.
+      </motion.p>
       <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="flex flex-wrap gap-3 mb-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">&infin; evolving</span>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">5 stem layers</span>
@@ -444,7 +451,7 @@ export function LiftoffSection() {
         The Liftoff
       </motion.h2>
       <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
-        The first ever token-gated concert series on Hedera. Hosted in person by Vcente! in collaboration with HGraph Punks. Featured Grammy-nominated Nikki Flores and Heartbreak Alumni. Exclusive access, live music, and next generation experiences for holders only.
+        The first ever token-gated concert series on Hedera, hosted in person by Vcente! in collaboration with VCEEZY and Hgraph Punks. Exclusive access, live music, and next generation experiences for holders only. Early shows set the standard. Future transmissions will push music, technology and community even further with hints of LOST TAPES coming to life.
       </motion.p>
       <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="flex flex-wrap gap-3 mb-8">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">1st token-gated on Hedera</span>
@@ -486,10 +493,16 @@ export function AboutVcenteSection() {
           Vcente! is a multi-platinum, #1 Billboard-winning artist, songwriter and producer whose work includes some of the world&apos;s most influential artists, including Rihanna.
         </p>
         <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
-          After years inside the traditional system, he saw where music stopped evolving — where creativity became formula and connection faded. In 2021, he founded VCEEZY, a living music universe born on Planet Vercury, where music evolves, artists own their art and fans become part of the experience. And you&apos;re invited.
+          After years inside the traditional system, he saw where music stopped evolving, where creativity became formula and connection faded. That&apos;s when he built something new.
         </p>
         <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
-          Co-authored HIP-920, the first music NFT metadata standard on Hedera. Established the framework for transparent royalties, credits, and creative ownership across the network.
+          In 2021, he founded VCEEZY, a living music universe born on Planet Vercury, where music evolves, artists own their art and fans become part of the experience. He launched VCEEZY V1 and V2 as early transmissions, deliberately curating the first explorers, collectors and builders to shape this new world.
+        </p>
+        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
+          He co-authored HIP-920, the first on-chain music metadata standard on Hedera and co-founded The Liftoff, the first token-gated concert series on the network.
+        </p>
+        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
+          Now, through LOST TAPES, he continues to push the boundaries of music, blending technology, sound and story into a living archive that grows over time. His mission is to challenge the status quo and design the music of tomorrow. And you&apos;re invited.
         </p>
         <div className="flex flex-wrap gap-6">
           {artistStats.map((stat) => (
