@@ -9,25 +9,15 @@ const DOCK_APPS = [
     id: "finder",
     label: "Finder",
     action: "finder" as const,
-    // Finder icon — two-tone face
+    // Folder icon
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="url(#finder-bg)" />
-        <defs>
-          <linearGradient id="finder-bg" x1="0" y1="0" x2="0" y2="30">
-            <stop offset="0%" stopColor="#42A5F5" />
-            <stop offset="100%" stopColor="#1565C0" />
-          </linearGradient>
-        </defs>
-        {/* Face */}
-        <rect x="6" y="4" width="18" height="22" rx="3" fill="white" fillOpacity="0.95" />
-        {/* Left half dark */}
-        <path d="M6 7a3 3 0 013-3h6v22H9a3 3 0 01-3-3V7z" fill="#1A1A1A" fillOpacity="0.85" />
-        {/* Eyes */}
-        <circle cx="11" cy="13" r="1.2" fill="white" />
-        <circle cx="19" cy="13" r="1.2" fill="#1A1A1A" />
-        {/* Smile */}
-        <path d="M11 19c1 2 7 2 8 0" stroke="#1A1A1A" strokeWidth="1" strokeLinecap="round" fill="none" />
+        {/* Folder back tab */}
+        <path d="M4 9a2 2 0 012-2h6l3 3h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V9z" fill="#5AC8FA" />
+        {/* Folder front face */}
+        <path d="M3 13a2 2 0 012-2h20a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V13z" fill="#4AB8E8" />
+        {/* Top highlight */}
+        <path d="M3 13a2 2 0 012-2h20a2 2 0 012 2v1H3v-1z" fill="white" fillOpacity="0.2" />
       </svg>
     ),
   },
