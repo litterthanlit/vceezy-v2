@@ -34,6 +34,7 @@ const DESKTOP_ITEMS = [
   { id: "about", label: "Vcente!", type: "folder" as const, color: "#3498DB" },
   { id: "socials", label: "Socials", type: "folder" as const, color: "#E91E63" },
   { id: "keys", label: "Keys", type: "folder" as const, color: "#1A1A1A" },
+  { id: "collection", label: "Collection", type: "folder" as const, color: "#6C5CE7" },
 ];
 
 const APP_TITLES: Record<string, string> = {
@@ -193,6 +194,29 @@ function KeyboardIcon() {
   );
 }
 
+// Gallery icon — grid of images
+function GalleryIcon() {
+  return (
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      {/* Shadow */}
+      <rect x="3" y="5" width="46" height="42" rx="6" fill="#B0B0B0" />
+      {/* Body */}
+      <rect x="1" y="3" width="46" height="42" rx="6" fill="#6C5CE7" />
+      {/* Grid of 4 images */}
+      <rect x="5" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
+      <rect x="25" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
+      <rect x="5" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
+      <rect x="25" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
+      {/* Mountain in top-left */}
+      <path d="M8 20l5-7 4 5 3-3 3 5H8z" fill="rgba(255,255,255,0.4)" />
+      {/* Sun in top-left */}
+      <circle cx="19" cy="11" r="2.5" fill="rgba(255,255,255,0.5)" />
+      {/* Mountain in bottom-right */}
+      <path d="M28 38l5-7 4 5 3-3 3 5H28z" fill="rgba(255,255,255,0.4)" />
+    </svg>
+  );
+}
+
 // NFT icon — shows actual NFT artwork in a rounded frame
 function NFTIcon({ src, label }: { src: string; label: string }) {
   return (
@@ -224,6 +248,7 @@ const ICON_POSITIONS = [
   { x: 60, y: 380 },
   { x: 350, y: 400 },
   { x: 580, y: 350 },
+  { x: 180, y: 440 },
 ];
 
 function DesktopIcon({ item, onClick, index }: {
@@ -256,6 +281,7 @@ function DesktopIcon({ item, onClick, index }: {
           : item.id === "collection-v1" ? <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />
           : item.id === "collection-v2" ? <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />
           : item.id === "keys" ? <KeyboardIcon />
+          : item.id === "collection" ? <GalleryIcon />
           : <DocumentIcon color={item.color} />}
       </div>
       <span
@@ -319,8 +345,12 @@ export default function MacOSDesktop() {
   }, []);
 
   const handleDesktopClick = useCallback((item: (typeof DESKTOP_ITEMS)[number]) => {
+    if (item.id === "collection") {
+      router.push("/collection");
+      return;
+    }
     openApp(item.id);
-  }, [openApp]);
+  }, [openApp, router]);
 
   if (isMobile) {
     return <MobileFallback />;
