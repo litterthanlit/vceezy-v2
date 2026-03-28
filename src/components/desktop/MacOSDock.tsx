@@ -3,21 +3,18 @@
 import { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
-// Slim dock — just key apps like a real Mac desktop
+// 4 dock apps — clean, minimal, glassmorphic
 const DOCK_APPS = [
   {
     id: "finder",
     label: "Finder",
     action: "finder" as const,
-    // Folder icon
+    tint: "rgba(90, 200, 250, 0.35)",
+    borderTint: "rgba(90, 200, 250, 0.2)",
     icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        {/* Folder back tab */}
-        <path d="M4 9a2 2 0 012-2h6l3 3h11a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V9z" fill="#5AC8FA" />
-        {/* Folder front face */}
-        <path d="M3 13a2 2 0 012-2h20a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V13z" fill="#4AB8E8" />
-        {/* Top highlight */}
-        <path d="M3 13a2 2 0 012-2h20a2 2 0 012 2v1H3v-1z" fill="white" fillOpacity="0.2" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M3 7a1.5 1.5 0 011.5-1.5h4.5L10.5 7H19a1.5 1.5 0 011.5 1.5V18A1.5 1.5 0 0119 19.5H4.5A1.5 1.5 0 013 18V7z" fill="white" fillOpacity="0.85" />
+        <path d="M2 10a1.5 1.5 0 011.5-1.5h17A1.5 1.5 0 0122 10v9.5a1.5 1.5 0 01-1.5 1.5h-17A1.5 1.5 0 012 19.5V10z" fill="white" fillOpacity="0.95" />
       </svg>
     ),
   },
@@ -26,26 +23,14 @@ const DOCK_APPS = [
     label: "Collection",
     action: "navigate" as const,
     href: "/collection",
-    // Gallery icon
+    tint: "rgba(255, 120, 150, 0.3)",
+    borderTint: "rgba(255, 120, 150, 0.15)",
     icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="url(#gallery-bg)" />
-        <defs>
-          <linearGradient id="gallery-bg" x1="0" y1="0" x2="30" y2="30">
-            <stop offset="0%" stopColor="#FF9A76" />
-            <stop offset="50%" stopColor="#FF6B9D" />
-            <stop offset="100%" stopColor="#C44DFF" />
-          </linearGradient>
-        </defs>
-        {/* Flower/sunflower shape */}
-        <circle cx="15" cy="15" r="4" fill="white" fillOpacity="0.9" />
-        {/* Petals */}
-        <circle cx="15" cy="8" r="2.5" fill="white" fillOpacity="0.5" />
-        <circle cx="20.5" cy="11" r="2.5" fill="white" fillOpacity="0.45" />
-        <circle cx="20.5" cy="19" r="2.5" fill="white" fillOpacity="0.4" />
-        <circle cx="15" cy="22" r="2.5" fill="white" fillOpacity="0.35" />
-        <circle cx="9.5" cy="19" r="2.5" fill="white" fillOpacity="0.4" />
-        <circle cx="9.5" cy="11" r="2.5" fill="white" fillOpacity="0.45" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.9" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.65" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.65" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.45" />
       </svg>
     ),
   },
@@ -54,20 +39,14 @@ const DOCK_APPS = [
     label: "Player",
     action: "navigate" as const,
     href: "/player",
-    // Music app icon — note on gradient
+    tint: "rgba(225, 29, 72, 0.3)",
+    borderTint: "rgba(225, 29, 72, 0.15)",
     icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="url(#music-bg)" />
-        <defs>
-          <linearGradient id="music-bg" x1="0" y1="0" x2="0" y2="30">
-            <stop offset="0%" stopColor="#FC5C7D" />
-            <stop offset="100%" stopColor="#E11D48" />
-          </linearGradient>
-        </defs>
-        {/* Music note */}
-        <path d="M19 8v11" stroke="white" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="14" cy="20" r="3.5" fill="white" fillOpacity="0.9" />
-        <path d="M19 8l1-2h3v4l-4 1" fill="white" fillOpacity="0.7" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="white" strokeOpacity="0.5" strokeWidth="1" fill="none" />
+        <circle cx="12" cy="12" r="6" stroke="white" strokeOpacity="0.25" strokeWidth="0.5" fill="none" />
+        <circle cx="12" cy="12" r="2.5" fill="white" fillOpacity="0.9" />
+        <path d="M20 4l-0.8 1.2-6 7.5" stroke="white" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -76,44 +55,18 @@ const DOCK_APPS = [
     label: "Merch",
     action: "navigate" as const,
     href: "/merch",
-    // Piano keys icon
+    tint: "rgba(30, 30, 30, 0.5)",
+    borderTint: "rgba(255, 255, 255, 0.08)",
     icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="#1A1A1A" />
-        {/* White keys */}
-        <rect x="4" y="7" width="4" height="16" rx="0.5" fill="white" fillOpacity="0.9" />
-        <rect x="9" y="7" width="4" height="16" rx="0.5" fill="white" fillOpacity="0.85" />
-        <rect x="14" y="7" width="4" height="16" rx="0.5" fill="white" fillOpacity="0.9" />
-        <rect x="19" y="7" width="4" height="16" rx="0.5" fill="white" fillOpacity="0.85" />
-        <rect x="24" y="7" width="3" height="16" rx="0.5" fill="white" fillOpacity="0.9" />
-        {/* Black keys */}
-        <rect x="7" y="7" width="3" height="10" rx="0.5" fill="#1A1A1A" />
-        <rect x="12" y="7" width="3" height="10" rx="0.5" fill="#1A1A1A" />
-        <rect x="20" y="7" width="3" height="10" rx="0.5" fill="#1A1A1A" />
-      </svg>
-    ),
-  },
-  {
-    id: "discord",
-    label: "Discord",
-    action: "external" as const,
-    href: "https://discord.gg/mTTGvTYKaQ",
-    icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="#5865F2" />
-        <path d="M21.3 11.4a12.4 12.4 0 00-3.1-1 .05.05 0 00-.05.02c-.14.24-.28.55-.38.8a11.4 11.4 0 00-3.46 0 8 8 0 00-.4-.8.04.04 0 00-.04-.02c-1.07.19-2.1.51-3.08.97a.04.04 0 00-.02.02c-1.96 2.93-2.5 5.8-2.24 8.62a.05.05 0 00.02.04 12.5 12.5 0 003.77 1.9.05.05 0 00.05-.01c.29-.4.55-.82.77-1.26a.05.05 0 00-.02-.07 8.2 8.2 0 01-1.18-.56.05.05 0 010-.08c.08-.06.16-.12.24-.19a.04.04 0 01.05 0 8.9 8.9 0 007.57 0 .04.04 0 01.05 0c.08.07.16.13.24.19a.05.05 0 01 0 .08c-.38.22-.77.4-1.18.56a.05.05 0 00-.03.07c.23.44.49.86.77 1.26a.04.04 0 00.05.01 12.4 12.4 0 003.78-1.9.05.05 0 00.02-.04c.3-3.1-.5-5.8-2.12-8.18a.04.04 0 00-.02-.02zM13 19.2c-.71 0-1.3-.65-1.3-1.45s.58-1.45 1.3-1.45c.72 0 1.3.66 1.29 1.45 0 .8-.57 1.45-1.29 1.45zm4.77 0c-.71 0-1.3-.65-1.3-1.45s.58-1.45 1.3-1.45c.72 0 1.3.66 1.29 1.45 0 .8-.57 1.45-1.29 1.45z" fill="white" />
-      </svg>
-    ),
-  },
-  {
-    id: "x",
-    label: "X",
-    action: "external" as const,
-    href: "https://x.com/VceezyNFT",
-    icon: (
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-        <rect width="30" height="30" rx="7" fill="#000" />
-        <path d="M19.5 9h2l-4.4 5L22 21h-3.9l-3-4-3.5 4H9.5l4.7-5.4L9.3 9h4l2.7 3.6L19.5 9zm-.7 10.8h1.1L12 10.2h-1.2l8 9.6z" fill="white" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
+        <rect x="7" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.8" />
+        <rect x="11" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
+        <rect x="15" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.8" />
+        <rect x="19" y="6" width="2.5" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
+        <rect x="5.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
+        <rect x="9.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
+        <rect x="16.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
       </svg>
     ),
   },
@@ -137,35 +90,35 @@ function DockIcon({ app, mouseX, onClick }: DockIconProps) {
     return Math.abs(mx - (bounds.left + bounds.width / 2));
   });
 
-  const rawScale = useTransform(distance, [0, 60, 140], [1.4, 1.15, 1.0]);
-  const scale = useSpring(rawScale, { stiffness: 300, damping: 20 });
-  const size = useTransform(scale, (s: number) => s * 48);
+  // Heavier physics — high damping, low stiffness = smooth and weighted
+  const rawScale = useTransform(distance, [0, 70, 150], [1.35, 1.12, 1.0]);
+  const scale = useSpring(rawScale, { stiffness: 170, damping: 26, mass: 1.2 });
+  const size = useTransform(scale, (s: number) => s * 50);
 
   const handleClick = () => {
     setBouncing(true);
     setTimeout(() => {
       setBouncing(false);
       onClick(app);
-    }, 400);
+    }, 350);
   };
 
   return (
     <div className="flex flex-col items-center relative">
-      {/* Tooltip */}
       {hovered && (
         <motion.div
           className="absolute -top-10 px-3 py-1.5 rounded-md text-[11px] font-medium text-white whitespace-nowrap pointer-events-none"
           style={{
-            background: "rgba(30,30,30,0.85)",
-            backdropFilter: "blur(12px)",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+            background: "rgba(30,30,30,0.8)",
+            backdropFilter: "blur(16px)",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.12)",
           }}
-          initial={{ opacity: 0, y: 4 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          transition={{ duration: 0.15, ease: "easeOut" }}
         >
           {app.label}
-          <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45" style={{ background: "rgba(30,30,30,0.85)" }} />
+          <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45" style={{ background: "rgba(30,30,30,0.8)" }} />
         </motion.div>
       )}
 
@@ -178,14 +131,33 @@ function DockIcon({ app, mouseX, onClick }: DockIconProps) {
         style={{
           width: size,
           height: size,
+          borderRadius: "22%",
+          background: app.tint,
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          border: `1px solid ${app.borderTint}`,
+          boxShadow: `
+            0 1px 2px rgba(0,0,0,0.04),
+            0 3px 8px rgba(0,0,0,0.06),
+            inset 0 1px 0 rgba(255,255,255,0.2),
+            inset 0 -1px 0 rgba(0,0,0,0.05)
+          `,
         }}
         animate={bouncing ? {
-          y: [0, -16, 0, -8, 0, -3, 0],
-          transition: { duration: 0.5, times: [0, 0.2, 0.4, 0.55, 0.7, 0.85, 1] },
+          y: [0, -12, 0, -5, 0],
+          transition: { duration: 0.4, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
         } : {}}
-        whileTap={{ scale: 0.9 }}
+        whileTap={{ scale: 0.92, transition: { duration: 0.1 } }}
       >
-        <div className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full">
+        {/* Glass highlight */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            borderRadius: "22%",
+            background: "linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 50%)",
+          }}
+        />
+        <div className="w-full h-full flex items-center justify-center relative z-10">
           {app.icon}
         </div>
       </motion.button>
@@ -204,8 +176,6 @@ export default function MacOSDock({ onOpenFinder, onNavigate }: MacOSDockProps) 
   const handleClick = (app: (typeof DOCK_APPS)[number]) => {
     if (app.action === "finder") {
       onOpenFinder();
-    } else if (app.action === "external" && "href" in app) {
-      window.open(app.href, "_blank", "noopener,noreferrer");
     } else if (app.action === "navigate" && "href" in app) {
       if (onNavigate) {
         onNavigate(app.href);
@@ -217,27 +187,30 @@ export default function MacOSDock({ onOpenFinder, onNavigate }: MacOSDockProps) 
 
   return (
     <motion.div
-      className="fixed bottom-2 left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-[6px] px-2.5 py-1.5"
+      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 px-3 py-2"
       style={{
-        borderRadius: "16px",
-        background: "rgba(255,255,255,0.2)",
+        borderRadius: "18px",
+        background: "rgba(255,255,255,0.15)",
         backdropFilter: "blur(40px)",
         WebkitBackdropFilter: "blur(40px)",
-        border: "1px solid rgba(255,255,255,0.3)",
-        boxShadow: "0 0 0 0.5px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.4)",
+        border: "1px solid rgba(255,255,255,0.25)",
+        boxShadow: `
+          0 0 0 0.5px rgba(0,0,0,0.04),
+          0 8px 32px rgba(0,0,0,0.06),
+          inset 0 1px 0 rgba(255,255,255,0.3)
+        `,
       }}
       onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(-1)}
-      initial={{ y: 100, opacity: 0 }}
+      initial={{ y: 80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 200, damping: 25, delay: 0.3 }}
+      transition={{ type: "spring", stiffness: 120, damping: 20, mass: 1.5, delay: 0.3 }}
     >
       {DOCK_APPS.map((app, i) => (
         <span key={app.id} className="flex items-end">
           <DockIcon app={app} mouseX={mouseX} onClick={handleClick} />
-          {/* Divider after Finder */}
           {i === 0 && (
-            <div className="w-px h-8 mx-1 bg-white/10 self-center" />
+            <div className="w-px h-8 mx-1.5 bg-white/10 self-center" />
           )}
         </span>
       ))}

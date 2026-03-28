@@ -65,6 +65,17 @@ export default function MacOSWindow({ title, children, isOpen, onClose }: MacOSW
                 <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
               </div>
 
+              {/* Back button */}
+              <button
+                onClick={onClose}
+                className="flex items-center gap-1 ml-3 px-2 py-0.5 rounded text-[12px] text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors"
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Back
+              </button>
+
               {/* Window title */}
               <span className="absolute left-0 right-0 text-center text-[13px] text-[--color-text-secondary] font-medium pointer-events-none">
                 {title}
