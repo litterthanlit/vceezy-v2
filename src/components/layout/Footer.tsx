@@ -32,7 +32,7 @@ export default function Footer() {
       )}
     >
       {/* Light mode */}
-      <div className="dark:hidden px-6 sm:px-8 py-8">
+      <div className="dark:hidden light-footer px-6 sm:px-8 py-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-[--color-text-muted]">
             &copy; 2025 VCEEZY. All rights reserved

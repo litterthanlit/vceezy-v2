@@ -56,6 +56,12 @@ export default function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
 
+      // If macOS desktop is active (light mode homepage), keep navbar hidden
+      if (document.body.classList.contains("desktop-active")) {
+        setNavVisible(false);
+        return;
+      }
+
       // On homepage in light mode, don't show until past the video section
       if (!passedIntro.current) {
         if (y > window.innerHeight * 2) {

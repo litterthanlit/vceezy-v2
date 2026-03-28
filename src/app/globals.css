@@ -319,3 +319,15 @@ body {
    ============================================================ */
 
 /* Custom cursor is applied via CursorTrail.tsx on document.body */
+
+/* ============================================================
+   DESKTOP MODE — Hide navbar/footer when macOS desktop is active
+   ============================================================ */
+
+.desktop-active .light-footer {
+  display: none;
+}
+
+.desktop-active {
+  scrollbar-gutter: stable;
+}
