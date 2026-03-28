@@ -93,7 +93,6 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
       </a>
     </div>
   ),
-  keys: <DesktopInstrument />,
 };
 
 // macOS document icon — white page with colored tab and folded corner
@@ -644,9 +643,9 @@ export default function MacOSDesktop() {
               </motion.div>
             </div>
 
-            {/* Active app window */}
+            {/* Active app window — keys renders standalone */}
             <AnimatePresence>
-              {activeApp && (
+              {activeApp && activeApp !== "keys" && (
                 <MacOSWindow
                   title={APP_TITLES[activeApp] || ""}
                   isOpen={!!activeApp}
@@ -656,6 +655,9 @@ export default function MacOSDesktop() {
                 </MacOSWindow>
               )}
             </AnimatePresence>
+
+            {/* Keys — standalone DAW plugin */}
+            <DesktopInstrument isOpen={activeApp === "keys"} onClose={closeApp} />
 
             {/* Context menu */}
             <AnimatePresence>
