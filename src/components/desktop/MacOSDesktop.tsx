@@ -164,13 +164,15 @@ export default function MacOSDesktop() {
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      // 650vh container — trigger near the end
+      // 650vh container — max scroll = 5.5 * innerHeight
+      // Trigger near end but lock WITHIN the container so sticky stays visible
       const triggerPoint = window.innerHeight * 4.8;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        window.scrollTo({ top: window.innerHeight * 5.5 });
+        // Lock at 5.0x — still inside the 650vh container (max is 5.5x)
+        window.scrollTo({ top: window.innerHeight * 5.0 });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
