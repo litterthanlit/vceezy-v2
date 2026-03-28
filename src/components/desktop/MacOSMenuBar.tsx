@@ -112,14 +112,21 @@ function Clock() {
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      setTime(now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }));
+      setTime(
+        now.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+          timeZone: "America/Los_Angeles",
+        })
+      );
     };
     update();
     const interval = setInterval(update, 60000);
     return () => clearInterval(interval);
   }, []);
 
-  return <span className="text-[13px] text-[--color-text-secondary]">{time}</span>;
+  return <span className="text-[13px] text-[--color-text-secondary]">{time} LA</span>;
 }
 
 export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuBarProps) {
