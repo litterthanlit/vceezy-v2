@@ -74,7 +74,7 @@ export default function FinderWindow({ isOpen, onClose, onOpenSection }: FinderW
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          <motion.div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
+          <motion.div className="absolute inset-0" onClick={onClose} />
 
           <motion.div
             className="relative w-[90vw] max-w-3xl max-h-[80vh] rounded-xl overflow-hidden flex flex-col"

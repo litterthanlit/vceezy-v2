@@ -8,9 +8,10 @@ interface MacOSWindowProps {
   children: React.ReactNode;
   isOpen: boolean;
   onClose: () => void;
+  onBack?: () => void;
 }
 
-export default function MacOSWindow({ title, children, isOpen, onClose }: MacOSWindowProps) {
+export default function MacOSWindow({ title, children, isOpen, onClose, onBack }: MacOSWindowProps) {
   // Escape key closes the window
   useEffect(() => {
     if (!isOpen) return;
@@ -31,9 +32,9 @@ export default function MacOSWindow({ title, children, isOpen, onClose }: MacOSW
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {/* Backdrop */}
+          {/* Transparent backdrop — click to close, no blur/darken */}
           <motion.div
-            className="absolute inset-0 bg-black/20 backdrop-blur-sm"
+            className="absolute inset-0"
             onClick={onClose}
           />
 
@@ -65,9 +66,9 @@ export default function MacOSWindow({ title, children, isOpen, onClose }: MacOSW
                 <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
               </div>
 
-              {/* Back button */}
+              {/* Back button — goes to Finder if onBack provided, otherwise closes */}
               <button
-                onClick={onClose}
+                onClick={onBack || onClose}
                 className="flex items-center gap-1 ml-3 px-2 py-0.5 rounded text-[12px] text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">

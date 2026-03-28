@@ -147,6 +147,7 @@ export default function MacOSDesktop() {
               title={APP_TITLES[activeApp] || ""}
               isOpen={!!activeApp}
               onClose={closeApp}
+              onBack={openFinder}
             >
               {APP_CONTENT[activeApp]}
             </MacOSWindow>
