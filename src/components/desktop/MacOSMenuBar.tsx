@@ -149,16 +149,7 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
     { label: "Close Window", shortcut: "\u2318W", action: onCloseApp, disabled: !activeApp },
   ];
 
-  const editItems = [
-    { label: "Undo", shortcut: "\u2318Z", disabled: true },
-    { label: "Redo", shortcut: "\u21E7\u2318Z", disabled: true },
-    { separator: true },
-    { label: "Cut", shortcut: "\u2318X", disabled: true },
-    { label: "Copy", shortcut: "\u2318C", disabled: true },
-    { label: "Paste", shortcut: "\u2318V", disabled: true },
-  ];
-
-  const viewItems = [
+  const openItems = [
     { label: "Collection", action: () => onOpenApp("collection") },
     { label: "History", action: () => onOpenApp("history") },
     { label: "Lost Tapes", action: () => onOpenApp("lost-tapes") },
@@ -167,19 +158,17 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
     { label: "About Vcente!", action: () => onOpenApp("about") },
     { label: "Team", action: () => onOpenApp("team") },
     { label: "Collaborators", action: () => onOpenApp("collaborators") },
+    { separator: true },
+    { label: "Change Wallpaper", action: () => { if (onChangeWallpaper) onChangeWallpaper(); } },
   ];
 
   const helpItems = [
     { label: "About VCEEZY", action: () => onOpenApp("about-vceezy") },
     { separator: true },
-    { label: "Discord", href: "https://discord.gg/mTTGvTYKaQ" },
-    { label: "X / Twitter", href: "https://x.com/VceezyNFT" },
-  ];
-
-  const goItems = [
     { label: "Spotlight Search", shortcut: "⌘K", action: () => { if (onOpenSpotlight) onOpenSpotlight(); } },
     { separator: true },
-    { label: "Change Wallpaper", action: () => { if (onChangeWallpaper) onChangeWallpaper(); } },
+    { label: "Discord", href: "https://discord.gg/mTTGvTYKaQ" },
+    { label: "X / Twitter", href: "https://x.com/VceezyNFT" },
   ];
 
   return (
@@ -209,17 +198,10 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
           onClose={closeMenu}
         />
         <MenuDropdown
-          label="Edit"
-          items={editItems}
-          isOpen={openMenu === "edit"}
-          onToggle={() => toggleMenu("edit")}
-          onClose={closeMenu}
-        />
-        <MenuDropdown
-          label="View"
-          items={viewItems}
-          isOpen={openMenu === "view"}
-          onToggle={() => toggleMenu("view")}
+          label="Open"
+          items={openItems}
+          isOpen={openMenu === "open"}
+          onToggle={() => toggleMenu("open")}
           onClose={closeMenu}
         />
         <MenuDropdown
@@ -227,13 +209,6 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
           items={helpItems}
           isOpen={openMenu === "help"}
           onToggle={() => toggleMenu("help")}
-          onClose={closeMenu}
-        />
-        <MenuDropdown
-          label="Go"
-          items={goItems}
-          isOpen={openMenu === "go"}
-          onToggle={() => toggleMenu("go")}
           onClose={closeMenu}
         />
       </div>
