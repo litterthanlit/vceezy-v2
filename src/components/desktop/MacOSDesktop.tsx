@@ -1151,7 +1151,6 @@ const MOBILE_SECTIONS = [
   { id: "liftoff", label: "The Liftoff", desc: "Live events", color: "#E74C3C" },
   { id: "about", label: "VCENTE!", desc: "The artist behind VCEEZY", color: "#FBBF24" },
   { id: "team", label: "Team", desc: "The crew", color: "#EF4444" },
-  { id: "socials", label: "Socials", desc: "Discord & X", color: "#E91E63" },
   { id: "keys", label: "Keys", desc: "Play the keyboard", color: "#1A1A1A" },
 ];
 
