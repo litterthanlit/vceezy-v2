@@ -84,7 +84,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack }
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto px-8 py-6">
+            <div className="flex-1 overflow-y-auto px-12 py-10">
               {children}
             </div>
           </motion.div>
