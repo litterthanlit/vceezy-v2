@@ -1180,7 +1180,7 @@ function MobileFallback() {
         {activeSection ? (
           <motion.div
             key={activeSection}
-            className="fixed inset-0 z-[9999] bg-[--color-bg] flex flex-col"
+            className="fixed inset-0 z-[9999] bg-white flex flex-col"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
@@ -1188,8 +1188,8 @@ function MobileFallback() {
           >
             {/* Mobile header */}
             <div
-              className="flex items-center h-12 px-4 shrink-0 border-b border-black/[0.04]"
-              style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)", paddingTop: "env(safe-area-inset-top)" }}
+              className="flex items-center h-12 px-4 shrink-0 border-b border-black/[0.04] bg-white"
+              style={{ paddingTop: "env(safe-area-inset-top)" }}
             >
               <button
                 onClick={() => setActiveSection(null)}
@@ -1206,7 +1206,7 @@ function MobileFallback() {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto px-5 py-6 bg-[--color-bg]">
+            <div className="flex-1 overflow-y-auto px-5 py-6 bg-white">
               {content}
             </div>
           </motion.div>
