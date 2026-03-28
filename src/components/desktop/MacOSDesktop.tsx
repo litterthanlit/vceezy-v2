@@ -134,11 +134,12 @@ function DesktopIcon({ item, onClick, index }: {
         {item.id === "x" && <XIcon />}
       </div>
       <span
-        className={`text-[11px] text-center leading-tight px-1.5 py-0.5 rounded transition-colors ${
+        className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
           selected
             ? "bg-[#3478F6] text-white"
-            : "text-[--color-text-secondary]"
+            : "text-[--color-text-primary]"
         }`}
+        style={{ textShadow: selected ? "none" : "0 0 8px rgba(255,255,255,0.8)" }}
       >
         {item.label}
       </span>
@@ -163,13 +164,13 @@ export default function MacOSDesktop() {
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      const triggerPoint = window.innerHeight * 3.6;
+      // 650vh container — trigger near the end
+      const triggerPoint = window.innerHeight * 4.8;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        // Lock at the end of the container so sticky video stays in corner
-        window.scrollTo({ top: window.innerHeight * 4 });
+        window.scrollTo({ top: window.innerHeight * 5.5 });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -216,8 +217,8 @@ export default function MacOSDesktop() {
             onCloseApp={closeApp}
           />
 
-          {/* Desktop layer — fixed, full screen */}
-          <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
+          {/* Desktop layer — fixed, full screen, offset below menu bar */}
+          <div className="fixed inset-0 z-[9990] pt-[52px] pointer-events-none">
             {/* Centered watermark logo */}
             <motion.div
               className="absolute inset-0 flex items-center justify-center"
