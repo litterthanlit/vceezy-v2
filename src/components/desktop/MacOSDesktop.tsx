@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
@@ -8,6 +8,14 @@ import MacOSMenuBar from "./MacOSMenuBar";
 import MacOSWindow from "./MacOSWindow";
 import VceezyLogo from "@/components/layout/VceezyLogo";
 import CursorDither from "./CursorDither";
+import BootScreen from "./BootScreen";
+import DesktopContextMenu, { ContextMenuItem } from "./DesktopContextMenu";
+import WallpaperSelector, {
+  WALLPAPERS,
+  WallpaperKey,
+  WALLPAPER_STORAGE_KEY,
+} from "./WallpaperSelector";
+import SpotlightSearch from "./SpotlightSearch";
 import {
   AboutVceezySection,
   CollectionSection,
@@ -92,18 +100,12 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
 function DocumentIcon({ color = "#5E9EFF" }: { color?: string }) {
   return (
     <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
-      {/* Page shadow */}
       <path d="M4 4a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H7a3 3 0 01-3-3V4z" fill="#D4D4D4" />
-      {/* Page body */}
       <path d="M3 3a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H6a3 3 0 01-3-3V3z" fill="white" />
-      {/* Colored top tab */}
       <rect x="3" y="0" width="21" height="6" rx="3" fill={color} />
       <rect x="3" y="3" width="21" height="3" fill={color} />
-      {/* Folded corner */}
       <path d="M24 0v12a3 3 0 003 3h13L24 0z" fill="#E8E8E8" />
-      {/* Corner fold line */}
       <path d="M24 0v12a3 3 0 003 3h13" stroke="#D0D0D0" strokeWidth="0.5" fill="none" />
-      {/* Text lines */}
       <rect x="9" y="22" width="22" height="1.5" rx="0.75" fill="#D0D0D0" />
       <rect x="9" y="27" width="18" height="1.5" rx="0.75" fill="#DCDCDC" />
       <rect x="9" y="32" width="20" height="1.5" rx="0.75" fill="#D0D0D0" />
@@ -113,33 +115,23 @@ function DocumentIcon({ color = "#5E9EFF" }: { color?: string }) {
   );
 }
 
-// Lost Tapes icon — cassette tape
 function CassetteIcon() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      {/* Shadow */}
       <rect x="3" y="5" width="46" height="32" rx="4" fill="#B0B0B0" />
-      {/* Tape body */}
       <rect x="1" y="3" width="46" height="32" rx="4" fill="#1A1A1A" />
-      {/* Label area */}
       <rect x="5" y="7" width="38" height="18" rx="2" fill="#1ABC9C" />
-      {/* Label text lines */}
       <rect x="9" y="11" width="20" height="1.5" rx="0.75" fill="rgba(0,0,0,0.3)" />
       <rect x="9" y="14.5" width="14" height="1" rx="0.5" fill="rgba(0,0,0,0.2)" />
-      {/* Tape window */}
       <rect x="12" y="18" width="24" height="4" rx="1.5" fill="#111" />
-      {/* Reels */}
       <circle cx="19" cy="20" r="2.5" fill="none" stroke="#555" strokeWidth="1" />
       <circle cx="19" cy="20" r="0.8" fill="#555" />
       <circle cx="29" cy="20" r="2.5" fill="none" stroke="#555" strokeWidth="1" />
       <circle cx="29" cy="20" r="0.8" fill="#555" />
-      {/* Tape between reels */}
       <line x1="21.5" y1="20" x2="26.5" y2="20" stroke="#333" strokeWidth="0.5" />
-      {/* Bottom teeth */}
       <rect x="14" y="31" width="3" height="4" rx="0.5" fill="#333" />
       <rect x="20" y="31" width="8" height="4" rx="0.5" fill="#333" />
       <rect x="31" y="31" width="3" height="4" rx="0.5" fill="#333" />
-      {/* Screws */}
       <circle cx="6" cy="8" r="1" fill="#333" />
       <circle cx="42" cy="8" r="1" fill="#333" />
       <circle cx="6" cy="30" r="1" fill="#333" />
@@ -148,46 +140,33 @@ function CassetteIcon() {
   );
 }
 
-// Liftoff icon — concert/live music ticket
 function LiftoffIcon() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      {/* Shadow */}
       <rect x="3" y="5" width="46" height="30" rx="4" fill="#B0B0B0" />
-      {/* Ticket body */}
       <rect x="1" y="3" width="46" height="30" rx="4" fill="#E74C3C" />
-      {/* Ticket notches */}
       <circle cx="1" cy="18" r="4" fill="white" />
       <circle cx="47" cy="18" r="4" fill="white" />
-      {/* Dashed tear line */}
       <line x1="36" y1="5" x2="36" y2="31" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="2 2" />
-      {/* Text area */}
       <rect x="6" y="8" width="26" height="2" rx="1" fill="rgba(255,255,255,0.8)" />
       <rect x="6" y="13" width="18" height="1.5" rx="0.75" fill="rgba(255,255,255,0.5)" />
       <rect x="6" y="17" width="22" height="1.5" rx="0.75" fill="rgba(255,255,255,0.4)" />
-      {/* Star / music note on stub */}
       <circle cx="40" cy="15" r="4" fill="rgba(255,255,255,0.2)" />
       <text x="40" y="18" textAnchor="middle" fill="white" fontSize="8" fontFamily="sans-serif">&#9834;</text>
-      {/* ADMIT ONE text */}
       <rect x="6" y="24" width="14" height="5" rx="1" fill="rgba(255,255,255,0.15)" />
       <rect x="8" y="25.5" width="10" height="2" rx="0.5" fill="rgba(255,255,255,0.4)" />
     </svg>
   );
 }
 
-// Piano keyboard icon
 function KeyboardIcon() {
   return (
     <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
-      {/* Shadow */}
       <rect x="2" y="4" width="48" height="38" rx="4" fill="#C0C0C0" />
-      {/* Body */}
       <rect x="0" y="2" width="48" height="38" rx="4" fill="#1A1A1A" />
-      {/* White keys */}
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <rect key={i} x={3 + i * 6} y={10} width={5} height={26} rx={1} fill="white" />
       ))}
-      {/* Black keys */}
       {[0, 1, 3, 4, 5].map((i, idx) => (
         <rect key={idx} x={6.5 + i * 6} y={10} width={3.5} height={16} rx={0.5} fill="#333" />
       ))}
@@ -195,43 +174,28 @@ function KeyboardIcon() {
   );
 }
 
-// Gallery icon — grid of images
 function GalleryIcon() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      {/* Shadow */}
       <rect x="3" y="5" width="46" height="42" rx="6" fill="#B0B0B0" />
-      {/* Body */}
       <rect x="1" y="3" width="46" height="42" rx="6" fill="#6C5CE7" />
-      {/* Grid of 4 images */}
       <rect x="5" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
       <rect x="25" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
       <rect x="5" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
       <rect x="25" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
-      {/* Mountain in top-left */}
       <path d="M8 20l5-7 4 5 3-3 3 5H8z" fill="rgba(255,255,255,0.4)" />
-      {/* Sun in top-left */}
       <circle cx="19" cy="11" r="2.5" fill="rgba(255,255,255,0.5)" />
-      {/* Mountain in bottom-right */}
       <path d="M28 38l5-7 4 5 3-3 3 5H28z" fill="rgba(255,255,255,0.4)" />
     </svg>
   );
 }
 
-// NFT icon — shows actual NFT artwork in a rounded frame
 function NFTIcon({ src, label }: { src: string; label: string }) {
   return (
     <div className="relative" style={{ width: 52, height: 56 }}>
-      {/* Shadow */}
       <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-xl bg-black/20" />
-      {/* Frame */}
       <div className="relative w-[52px] h-[52px] rounded-xl overflow-hidden border-2 border-white shadow-sm">
-        <img
-          src={src}
-          alt={label}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+        <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" />
       </div>
     </div>
   );
@@ -252,58 +216,155 @@ const ICON_POSITIONS = [
   { x: 200, y: 520 },
 ];
 
-function DesktopIcon({ item, onClick, index }: {
+const ICON_POSITIONS_KEY = "vceezy-icon-positions";
+
+// Descriptions for "Get Info"
+const ITEM_DESCRIPTIONS: Record<string, string> = {
+  "about-vceezy": "The story and mission behind VCEEZY — a music NFT platform on the Hedera network.",
+  history: "A timeline of the VCEEZY project from its origins to where it is today.",
+  "collection-v1": "The original V1 NFT collection. Rare pieces, iconic artwork.",
+  "collection-v2": "The V2 collection — the next evolution of VCEEZY NFTs.",
+  liftoff: "The Liftoff live event — where it all began.",
+  "lost-tapes": "Exclusive unreleased tracks minted as NFTs.",
+  team: "The team behind VCEEZY.",
+  about: "About Vcente — the artist at the center of the VCEEZY universe.",
+  socials: "Find VCEEZY on Discord and X / Twitter.",
+  keys: "Play the VCEEZY keyboard instrument.",
+  collection: "Browse the full NFT collection.",
+};
+
+function getIconContent(item: (typeof DESKTOP_ITEMS)[number]) {
+  if (item.id === "lost-tapes") return <CassetteIcon />;
+  if (item.id === "liftoff") return <LiftoffIcon />;
+  if (item.id === "collection-v1") return <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />;
+  if (item.id === "collection-v2") return <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />;
+  if (item.id === "keys") return <KeyboardIcon />;
+  if (item.id === "collection") return <GalleryIcon />;
+  return <DocumentIcon color={item.color} />;
+}
+
+function DesktopIcon({
+  item,
+  onClick,
+  index,
+  position,
+  onPositionChange,
+  onContextMenu,
+  hidden,
+}: {
   item: (typeof DESKTOP_ITEMS)[number];
   onClick: () => void;
   index: number;
+  position: { x: number; y: number };
+  onPositionChange: (id: string, x: number, y: number) => void;
+  onContextMenu: (e: React.MouseEvent, item: (typeof DESKTOP_ITEMS)[number]) => void;
+  hidden?: boolean;
 }) {
   const [selected, setSelected] = useState(false);
-  const pos = ICON_POSITIONS[index % ICON_POSITIONS.length];
+  const dragStartPos = useRef({ x: 0, y: 0 });
+  const didDrag = useRef(false);
+
+  if (hidden) return null;
 
   return (
-    <motion.button
+    <motion.div
+      drag
+      dragMomentum={false}
+      dragElastic={0}
       initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.05 }}
-      style={{ position: "absolute", left: pos.x, top: pos.y, width: 90 }}
-      onClick={() => {
-        setSelected(true);
-        setTimeout(() => {
-          setSelected(false);
-          onClick();
-        }, 150);
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)", x: position.x, top: position.y }}
+      transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.08 }}
+      style={{ position: "absolute", left: 0, top: 0, width: 90, x: position.x, y: position.y - 0 }}
+      onDragStart={(_e, info) => {
+        dragStartPos.current = { x: info.point.x, y: info.point.y };
+        didDrag.current = false;
       }}
-      onDoubleClick={onClick}
+      onDrag={(_e, info) => {
+        const dist = Math.sqrt(
+          Math.pow(info.point.x - dragStartPos.current.x, 2) +
+          Math.pow(info.point.y - dragStartPos.current.y, 2)
+        );
+        if (dist > 5) didDrag.current = true;
+      }}
+      onDragEnd={(_e, info) => {
+        // Constrain: don't drag above menu bar (52px)
+        const newX = Math.max(0, position.x + info.offset.x);
+        const newY = Math.max(0, position.y + info.offset.y);
+        onPositionChange(item.id, newX, newY);
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onContextMenu(e, item);
+      }}
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
-      <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        {item.id === "lost-tapes" ? <CassetteIcon />
-          : item.id === "liftoff" ? <LiftoffIcon />
-          : item.id === "collection-v1" ? <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />
-          : item.id === "collection-v2" ? <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />
-          : item.id === "keys" ? <KeyboardIcon />
-          : item.id === "collection" ? <GalleryIcon />
-          : <DocumentIcon color={item.color} />}
+      <div
+        className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}
+        onClick={() => {
+          if (didDrag.current) return;
+          setSelected(true);
+          setTimeout(() => {
+            setSelected(false);
+            onClick();
+          }, 150);
+        }}
+        onDoubleClick={() => {
+          if (!didDrag.current) onClick();
+        }}
+      >
+        {getIconContent(item)}
       </div>
       <span
-        className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
-          selected
-            ? "bg-[#3478F6] text-white"
-            : "text-[--color-text-primary]"
+        className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors pointer-events-none ${
+          selected ? "bg-[#3478F6] text-white" : "text-[--color-text-primary]"
         }`}
         style={{ textShadow: selected ? "none" : "0 0 8px rgba(255,255,255,0.8)" }}
       >
         {item.label}
       </span>
-    </motion.button>
+    </motion.div>
   );
+}
+
+// Wallpaper rendering
+function desktopBackgroundStyle(wallpaperKey: WallpaperKey): React.CSSProperties {
+  const wp = WALLPAPERS.find((w) => w.key === wallpaperKey);
+  if (!wp) return { background: "#FCFCFC" };
+  if (wp.background.startsWith("linear-gradient") || wp.background.startsWith("radial-gradient")) {
+    return { background: wp.background };
+  }
+  return { backgroundColor: wp.background };
 }
 
 export default function MacOSDesktop() {
   const router = useRouter();
+  const [bootDone, setBootDone] = useState(false);
   const [phase, setPhase] = useState<"scrolling" | "desktop">("scrolling");
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
+
+  // Icon positions — loaded from localStorage, fallback to ICON_POSITIONS
+  const [iconPositions, setIconPositions] = useState<Record<string, { x: number; y: number }>>({});
+
+  // Hidden icons (trashed until refresh)
+  const [hiddenIcons, setHiddenIcons] = useState<Set<string>>(new Set());
+
+  // Context menu state
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    items: ContextMenuItem[];
+  } | null>(null);
+
+  // Wallpaper
+  const [wallpaper, setWallpaper] = useState<WallpaperKey>("default");
+  const [wallpaperOpen, setWallpaperOpen] = useState(false);
+
+  // Spotlight
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
+
+  // "Get Info" tooltip
+  const [infoTooltip, setInfoTooltip] = useState<{ label: string; desc: string; x: number; y: number } | null>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -312,17 +373,79 @@ export default function MacOSDesktop() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // ScrollVideoHero is 500vh — trigger when video is settled in corner (~90% through)
+  // Load saved icon positions from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(ICON_POSITIONS_KEY);
+      if (saved) {
+        setIconPositions(JSON.parse(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // Load saved wallpaper from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(WALLPAPER_STORAGE_KEY);
+      if (saved) {
+        setWallpaper(saved as WallpaperKey);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handlePositionChange = useCallback((id: string, x: number, y: number) => {
+    setIconPositions((prev) => {
+      const next = { ...prev, [id]: { x, y } };
+      try {
+        localStorage.setItem(ICON_POSITIONS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const getPosition = useCallback(
+    (id: string, index: number) => {
+      if (iconPositions[id]) return iconPositions[id];
+      return ICON_POSITIONS[index % ICON_POSITIONS.length];
+    },
+    [iconPositions]
+  );
+
+  const sortIcons = useCallback(() => {
+    const next: Record<string, { x: number; y: number }> = {};
+    const cols = 8;
+    const startX = 50;
+    const startY = 70;
+    const stepX = 110;
+    const stepY = 130;
+    DESKTOP_ITEMS.forEach((item, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      next[item.id] = { x: startX + col * stepX, y: startY + row * stepY };
+    });
+    setIconPositions(next);
+    try {
+      localStorage.setItem(ICON_POSITIONS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  // ScrollVideoHero scroll-to-desktop trigger
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      // 500vh container — max scroll = 4.0 * innerHeight
       const triggerPoint = window.innerHeight * 3.5;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        // Lock within the container so sticky video stays visible
         window.scrollTo({ top: window.innerHeight * 3.8 });
       }
     };
@@ -337,6 +460,18 @@ export default function MacOSDesktop() {
     };
   }, []);
 
+  // Cmd+K for spotlight
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setSpotlightOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
   const openApp = useCallback((id: string) => {
     setActiveApp(id);
   }, []);
@@ -345,82 +480,255 @@ export default function MacOSDesktop() {
     setActiveApp(null);
   }, []);
 
-  const handleDesktopClick = useCallback((item: (typeof DESKTOP_ITEMS)[number]) => {
-    if (item.id === "collection") {
-      router.push("/collection");
-      return;
+  const handleDesktopClick = useCallback(
+    (item: (typeof DESKTOP_ITEMS)[number]) => {
+      if (item.id === "collection") {
+        router.push("/collection");
+        return;
+      }
+      openApp(item.id);
+    },
+    [openApp, router]
+  );
+
+  // Desktop right-click
+  const handleDesktopContextMenu = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      setInfoTooltip(null);
+      setContextMenu({
+        x: e.clientX,
+        y: e.clientY,
+        items: [
+          { label: "Change Wallpaper", action: () => setWallpaperOpen(true) },
+          {
+            label: "Sort Icons",
+            action: sortIcons,
+          },
+          { separator: true },
+          {
+            label: "About This Mac",
+            action: () => openApp("about-vceezy"),
+          },
+        ],
+      });
+    },
+    [openApp, sortIcons]
+  );
+
+  // Icon right-click
+  const handleIconContextMenu = useCallback(
+    (e: React.MouseEvent, item: (typeof DESKTOP_ITEMS)[number]) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setInfoTooltip(null);
+      setContextMenu({
+        x: e.clientX,
+        y: e.clientY,
+        items: [
+          { label: "Open", action: () => handleDesktopClick(item) },
+          {
+            label: "Get Info",
+            action: () => {
+              setInfoTooltip({
+                label: item.label,
+                desc: ITEM_DESCRIPTIONS[item.id] || "No description available.",
+                x: e.clientX,
+                y: e.clientY,
+              });
+            },
+          },
+          { separator: true },
+          {
+            label: "Move to Trash",
+            action: () => {
+              setHiddenIcons((prev) => new Set([...prev, item.id]));
+            },
+          },
+        ],
+      });
+    },
+    [handleDesktopClick]
+  );
+
+  const handleWallpaperSelect = useCallback((key: WallpaperKey) => {
+    setWallpaper(key);
+    try {
+      localStorage.setItem(WALLPAPER_STORAGE_KEY, key);
+    } catch {
+      // ignore
     }
-    openApp(item.id);
-  }, [openApp, router]);
+  }, []);
 
   if (isMobile) {
     return <MobileFallback />;
   }
 
   return (
-    <div className="bg-[--color-bg] min-h-screen">
-      {/* Video stays visible — scroll drives it to the corner */}
-      <div className={phase === "desktop" ? "relative z-[9991] pointer-events-none" : ""}>
-        <ScrollVideoHero />
-      </div>
+    <>
+      {/* Boot screen — renders before scroll hero on first visit */}
+      {!bootDone && <BootScreen onComplete={() => setBootDone(true)} />}
 
-      {phase === "desktop" && (
-        <>
-          <CursorDither />
-          <MacOSMenuBar
-            onOpenApp={openApp}
-            activeApp={activeApp}
-            onCloseApp={closeApp}
-          />
+      <div className="bg-[--color-bg] min-h-screen">
+        <div className={phase === "desktop" ? "relative z-[9991] pointer-events-none" : ""}>
+          <ScrollVideoHero />
+        </div>
 
-          {/* Desktop layer — fixed, full screen, offset below menu bar */}
-          <div className="fixed inset-0 z-[9990] pt-[52px] pointer-events-none">
-            {/* Centered watermark logo */}
-            <motion.div
-              className="absolute inset-0 flex items-center justify-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+        {phase === "desktop" && (
+          <>
+            <CursorDither />
+            <MacOSMenuBar
+              onOpenApp={openApp}
+              activeApp={activeApp}
+              onCloseApp={closeApp}
+              onOpenSpotlight={() => setSpotlightOpen(true)}
+              onChangeWallpaper={() => setWallpaperOpen(true)}
+            />
+
+            {/* Desktop layer */}
+            <div
+              className="fixed inset-0 z-[9990] pt-[52px] pointer-events-none"
+              style={desktopBackgroundStyle(wallpaper)}
             >
-              <div className="opacity-20 [&>svg]:h-[300px] [&>svg]:w-auto">
-                <VceezyLogo className="text-[--color-text-primary]" />
-              </div>
-            </motion.div>
-            {/* Desktop icons — scattered positions */}
-            <motion.div
-              className="absolute inset-0 pointer-events-auto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-            >
-              <div className="relative w-full h-full">
-                {DESKTOP_ITEMS.map((item, i) => (
-                  <DesktopIcon
-                    key={item.id}
-                    item={item}
-                    index={i}
-                    onClick={() => handleDesktopClick(item)}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          </div>
+              {/* Subtle grid overlay — only on default wallpaper */}
+              {wallpaper === "default" && (
+                <div
+                  className="absolute inset-0 opacity-[0.04] pointer-events-none"
+                  style={{
+                    backgroundImage: "linear-gradient(#1A1A1A 1px, transparent 1px), linear-gradient(90deg, #1A1A1A 1px, transparent 1px)",
+                    backgroundSize: "80px 80px",
+                  }}
+                />
+              )}
 
-          {/* Active app window */}
-          <AnimatePresence>
-            {activeApp && (
-              <MacOSWindow
-                title={APP_TITLES[activeApp] || ""}
-                isOpen={!!activeApp}
-                onClose={closeApp}
+              {/* Centered watermark logo */}
+              <motion.div
+                className="absolute inset-0 flex items-center justify-center"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
               >
-                {APP_CONTENT[activeApp]}
-              </MacOSWindow>
+                <div
+                  className={`[&>svg]:h-[300px] [&>svg]:w-auto ${
+                    wallpaper === "dark-mesh" || wallpaper === "catalina"
+                      ? "opacity-10 invert"
+                      : "opacity-20"
+                  }`}
+                >
+                  <VceezyLogo className="text-[--color-text-primary]" />
+                </div>
+              </motion.div>
+
+              {/* Desktop icons */}
+              <motion.div
+                className="absolute inset-0 pointer-events-auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                onContextMenu={handleDesktopContextMenu}
+              >
+                <div className="relative w-full h-full">
+                  {DESKTOP_ITEMS.map((item, i) => (
+                    <DesktopIcon
+                      key={item.id}
+                      item={item}
+                      index={i}
+                      position={getPosition(item.id, i)}
+                      onPositionChange={handlePositionChange}
+                      onClick={() => handleDesktopClick(item)}
+                      onContextMenu={handleIconContextMenu}
+                      hidden={hiddenIcons.has(item.id)}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Active app window */}
+            <AnimatePresence>
+              {activeApp && (
+                <MacOSWindow
+                  title={APP_TITLES[activeApp] || ""}
+                  isOpen={!!activeApp}
+                  onClose={closeApp}
+                >
+                  {APP_CONTENT[activeApp]}
+                </MacOSWindow>
+              )}
+            </AnimatePresence>
+
+            {/* Context menu */}
+            <AnimatePresence>
+              {contextMenu && (
+                <DesktopContextMenu
+                  x={contextMenu.x}
+                  y={contextMenu.y}
+                  items={contextMenu.items}
+                  onClose={() => setContextMenu(null)}
+                />
+              )}
+            </AnimatePresence>
+
+            {/* "Get Info" tooltip */}
+            <AnimatePresence>
+              {infoTooltip && (
+                <motion.div
+                  className="fixed z-[99999] max-w-[260px] rounded-xl border border-black/[0.06] p-3 pointer-events-none"
+                  style={{
+                    left: infoTooltip.x + 12,
+                    top: infoTooltip.y + 12,
+                    background: "rgba(255,255,255,0.95)",
+                    backdropFilter: "blur(20px)",
+                    WebkitBackdropFilter: "blur(20px)",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.10)",
+                  }}
+                  initial={{ opacity: 0, y: -4, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -4, filter: "blur(4px)" }}
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  onClick={() => setInfoTooltip(null)}
+                >
+                  <p className="text-[13px] font-medium text-[--color-text-primary] mb-1">
+                    {infoTooltip.label}
+                  </p>
+                  <p className="text-[12px] text-[--color-text-secondary] leading-relaxed">
+                    {infoTooltip.desc}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Dismiss info tooltip on click */}
+            {infoTooltip && (
+              <div
+                className="fixed inset-0 z-[99998]"
+                onClick={() => setInfoTooltip(null)}
+              />
             )}
-          </AnimatePresence>
-        </>
-      )}
-    </div>
+
+            {/* Wallpaper selector */}
+            <AnimatePresence>
+              {wallpaperOpen && (
+                <WallpaperSelector
+                  current={wallpaper}
+                  onSelect={handleWallpaperSelect}
+                  onClose={() => setWallpaperOpen(false)}
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Spotlight search */}
+            <SpotlightSearch
+              isOpen={spotlightOpen}
+              onClose={() => setSpotlightOpen(false)}
+              onOpenApp={openApp}
+              desktopItems={DESKTOP_ITEMS}
+              appTitles={APP_TITLES}
+            />
+          </>
+        )}
+      </div>
+    </>
   );
 }
 

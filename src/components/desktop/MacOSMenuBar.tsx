@@ -6,11 +6,14 @@ import Link from "next/link";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import VceezyLogo from "@/components/layout/VceezyLogo";
 import ConnectButton from "@/components/wallet/ConnectButton";
+import NotificationCenter from "./NotificationCenter";
 
 interface MenuBarProps {
   onOpenApp: (id: string) => void;
   activeApp: string | null;
   onCloseApp: () => void;
+  onOpenSpotlight?: () => void;
+  onChangeWallpaper?: () => void;
 }
 
 interface MenuDropdownProps {
@@ -129,8 +132,9 @@ function Clock() {
   return <span className="text-[13px] text-[--color-text-secondary]">{time} LA</span>;
 }
 
-export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuBarProps) {
+export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenSpotlight, onChangeWallpaper }: MenuBarProps) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const toggleMenu = (name: string) => {
     setOpenMenu((prev) => (prev === name ? null : name));
@@ -170,6 +174,12 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuB
     { separator: true },
     { label: "Discord", href: "https://discord.gg/mTTGvTYKaQ" },
     { label: "X / Twitter", href: "https://x.com/VceezyNFT" },
+  ];
+
+  const goItems = [
+    { label: "Spotlight Search", shortcut: "⌘K", action: () => { if (onOpenSpotlight) onOpenSpotlight(); } },
+    { separator: true },
+    { label: "Change Wallpaper", action: () => { if (onChangeWallpaper) onChangeWallpaper(); } },
   ];
 
   return (
@@ -219,14 +229,49 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuB
           onToggle={() => toggleMenu("help")}
           onClose={closeMenu}
         />
+        <MenuDropdown
+          label="Go"
+          items={goItems}
+          isOpen={openMenu === "go"}
+          onToggle={() => toggleMenu("go")}
+          onClose={closeMenu}
+        />
       </div>
 
       {/* Right: System tray */}
       <div className="flex items-center gap-3">
         <Clock />
+        {/* Notification bell */}
+        <button
+          onClick={() => setNotifOpen((v) => !v)}
+          className={`relative p-1 rounded transition-colors ${
+            notifOpen ? "bg-black/[0.08]" : "hover:bg-black/[0.04]"
+          }`}
+          aria-label="Notification center"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-[--color-text-secondary]">
+            <path
+              d="M7 1a4 4 0 014 4v3l1 1.5H2L3 8V5a4 4 0 014-4z"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+              fill="none"
+            />
+            <path
+              d="M5.5 11.5a1.5 1.5 0 003 0"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          {/* Unread badge */}
+          <span className="absolute top-0 right-0 w-2 h-2 rounded-full bg-[#0066FF] border border-white" />
+        </button>
         <ThemeToggle />
         <ConnectButton />
       </div>
+
+      <NotificationCenter isOpen={notifOpen} onClose={() => setNotifOpen(false)} />
     </motion.div>
   );
 }
