@@ -34,7 +34,7 @@ import DesktopInstrument from "./DesktopInstrument";
 // Desktop folder/file definitions
 const DESKTOP_ITEMS = [
   { id: "about-vceezy", label: "What is VCEEZY", type: "folder" as const, color: "#34D399" },
-  { id: "history", label: "History", type: "folder" as const, color: "#F5A623" },
+  { id: "history", label: "History", type: "folder" as const, color: "#3B82F6" },
   { id: "collection-v1", label: "V1", type: "folder" as const, color: "#7ED321" },
   { id: "collection-v2", label: "V2", type: "folder" as const, color: "#9B59B6" },
   { id: "liftoff", label: "Liftoff", type: "folder" as const, color: "#E74C3C" },
