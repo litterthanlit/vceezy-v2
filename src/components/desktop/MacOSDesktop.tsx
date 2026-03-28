@@ -150,12 +150,13 @@ export default function MacOSDesktop() {
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      const triggerPoint = window.innerHeight * 1.2;
+      // ScrollVideoHero is now 400vh — trigger near the end when video is in corner
+      const triggerPoint = window.innerHeight * 2.8;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        window.scrollTo({ top: window.innerHeight * 1.2 });
+        window.scrollTo({ top: window.innerHeight * 3 });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -203,37 +204,12 @@ export default function MacOSDesktop() {
 
           {/* Desktop layer — fixed, full screen */}
           <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
-            {/* PiP video — top right corner */}
-            <motion.div
-              className="absolute top-3 right-4 pointer-events-auto"
-              initial={{ opacity: 0, scale: 0.5, x: 100 }}
-              animate={{ opacity: 1, scale: 1, x: 0 }}
-              transition={{ type: "spring", stiffness: 120, damping: 20, mass: 1.2, delay: 0.1 }}
-            >
-              <div
-                className="rounded-lg overflow-hidden"
-                style={{
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.04)",
-                  width: 240,
-                }}
-              >
-                <video
-                  src="/media/vceezy-hero.mp4"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-auto block"
-                />
-              </div>
-            </motion.div>
-
             {/* Desktop icons — arranged in columns from top-left */}
             <motion.div
               className="absolute top-4 left-6 pointer-events-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.15 }}
             >
               <div className="grid grid-cols-2 gap-y-1 gap-x-2" style={{ gridAutoFlow: "column", gridTemplateRows: "repeat(5, auto)" }}>
                 {DESKTOP_ITEMS.map((item, i) => (

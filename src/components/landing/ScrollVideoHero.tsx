@@ -10,33 +10,42 @@ export default function ScrollVideoHero() {
     offset: ["start start", "end end"],
   });
 
-  // Video starts at 50% scale, expands to full (80vh max-height)
-  // scale transform is GPU-accelerated for smooth 60fps
-  const scale = useTransform(scrollYProgress, [0, 0.8], [0.5, 1]);
+  // Phase 1 (0–0.45): Video expands from 50% → 100%
+  // Phase 2 (0.45–0.55): Hold at full size briefly
+  // Phase 3 (0.55–1.0): Shrink and move to top-right corner
+  const scale = useTransform(scrollYProgress, [0, 0.45, 0.55, 1], [0.5, 1, 1, 0.22]);
+
+  // Translate to top-right corner during Phase 3
+  const x = useTransform(scrollYProgress, [0.55, 1], ["0%", "130%"]);
+  const y = useTransform(scrollYProgress, [0.55, 1], ["0%", "-85%"]);
+
+  // Border radius gets tighter as it shrinks to PiP
+  const borderRadius = useTransform(scrollYProgress, [0.55, 1], [16, 8]);
 
   return (
-    <div ref={containerRef} className="h-[250vh] relative z-0">
+    <div ref={containerRef} className="h-[400vh] relative z-0">
       <div className="sticky top-0 h-screen flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.45 }}
           animate={{ opacity: 1, scale: 0.5 }}
           transition={{ type: "spring", stiffness: 100, damping: 30, delay: 0.1 }}
-          style={{ scale }}
+          style={{ scale, x, y }}
           className="will-change-transform"
         >
-          <video
+          <motion.video
             src="/media/vceezy-hero.mp4"
             autoPlay
             loop
             muted
             playsInline
             preload="metadata"
-            className="rounded-2xl border"
+            className="border"
             style={{
               maxHeight: "80vh",
               width: "auto",
               maxWidth: "calc(100vw - 2rem)",
               borderColor: "var(--color-border)",
+              borderRadius,
             }}
           />
         </motion.div>
