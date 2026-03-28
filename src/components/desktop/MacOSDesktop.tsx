@@ -33,14 +33,14 @@ import DesktopInstrument from "./DesktopInstrument";
 
 // Desktop folder/file definitions
 const DESKTOP_ITEMS = [
-  { id: "about-vceezy", label: "What is VCEEZY", type: "folder" as const, color: "#5E9EFF" },
+  { id: "about-vceezy", label: "What is VCEEZY", type: "folder" as const, color: "#34D399" },
   { id: "history", label: "History", type: "folder" as const, color: "#F5A623" },
   { id: "collection-v1", label: "V1", type: "folder" as const, color: "#7ED321" },
   { id: "collection-v2", label: "V2", type: "folder" as const, color: "#9B59B6" },
   { id: "liftoff", label: "Liftoff", type: "folder" as const, color: "#E74C3C" },
   { id: "lost-tapes", label: "Lost Tapes", type: "folder" as const, color: "#1ABC9C" },
   { id: "team", label: "Team", type: "folder" as const, color: "#F39C12" },
-  { id: "about", label: "VCENTE!", type: "folder" as const, color: "#3498DB" },
+  { id: "about", label: "VCENTE!", type: "folder" as const, color: "#A855F7" },
   { id: "socials", label: "Socials", type: "folder" as const, color: "#E91E63" },
   { id: "keys", label: "Keys", type: "folder" as const, color: "#1A1A1A" },
   { id: "collection", label: "Collection", type: "folder" as const, color: "#6C5CE7" },
