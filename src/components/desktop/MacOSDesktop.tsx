@@ -208,7 +208,7 @@ function NFTIcon({ src, label }: { src: string; label: string }) {
     <div className="relative" style={{ width: 52, height: 56 }}>
       <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-xl bg-black/20" />
       <div className="relative w-[52px] h-[52px] rounded-xl overflow-hidden border-2 border-white shadow-sm">
-        <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" />
+        <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" draggable={false} />
       </div>
     </div>
   );
