@@ -738,10 +738,190 @@ export default function MacOSDesktop() {
               desktopItems={DESKTOP_ITEMS}
               appTitles={APP_TITLES}
             />
+
+            {/* Dock — shows open windows */}
+            <Dock
+              openWindows={openWindows}
+              windowOrder={windowOrder}
+              onFocus={focusWindow}
+              onClose={closeApp}
+            />
           </>
         )}
       </div>
     </>
+  );
+}
+
+// --- Dock icons for each app/window ---
+const DOCK_ICONS: Record<string, React.ReactNode> = {
+  "about-vceezy": (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#5E9EFF" />
+      <text x="14" y="19" textAnchor="middle" fill="white" fontSize="14" fontFamily="sans-serif" fontWeight="500">?</text>
+    </svg>
+  ),
+  history: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#F5A623" />
+      <circle cx="14" cy="14" r="7" stroke="white" strokeWidth="1.5" fill="none" />
+      <line x1="14" y1="10" x2="14" y2="14" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="14" y1="14" x2="17" y2="16" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  ),
+  "collection-v1": (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#7ED321" />
+      <text x="14" y="19" textAnchor="middle" fill="white" fontSize="12" fontFamily="monospace" fontWeight="bold">V1</text>
+    </svg>
+  ),
+  "collection-v2": (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#9B59B6" />
+      <text x="14" y="19" textAnchor="middle" fill="white" fontSize="12" fontFamily="monospace" fontWeight="bold">V2</text>
+    </svg>
+  ),
+  liftoff: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#E74C3C" />
+      <text x="14" y="19" textAnchor="middle" fill="white" fontSize="14" fontFamily="sans-serif">&#9834;</text>
+    </svg>
+  ),
+  "lost-tapes": (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#1ABC9C" />
+      <rect x="6" y="10" width="16" height="10" rx="1.5" fill="rgba(255,255,255,0.25)" />
+      <circle cx="11" cy="15" r="2" stroke="white" strokeWidth="1" fill="none" />
+      <circle cx="17" cy="15" r="2" stroke="white" strokeWidth="1" fill="none" />
+      <line x1="13" y1="15" x2="15" y2="15" stroke="white" strokeWidth="0.5" />
+    </svg>
+  ),
+  team: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#F39C12" />
+      <circle cx="14" cy="11" r="3" fill="white" />
+      <path d="M8 22c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="white" />
+    </svg>
+  ),
+  about: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#3498DB" />
+      <text x="14" y="19" textAnchor="middle" fill="white" fontSize="13" fontFamily="sans-serif" fontWeight="500">V</text>
+    </svg>
+  ),
+  socials: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#E91E63" />
+      <circle cx="11" cy="16" r="1.5" fill="white" />
+      <circle cx="14" cy="16" r="1.5" fill="white" />
+      <circle cx="17" cy="16" r="1.5" fill="white" />
+    </svg>
+  ),
+  keys: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#1A1A1A" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={5 + i * 4} y={10} width={3} height={12} rx={0.5} fill="white" />
+      ))}
+      {[0, 1, 3].map((i, idx) => (
+        <rect key={idx} x={7 + i * 4} y={10} width={2} height={7} rx={0.5} fill="#333" />
+      ))}
+    </svg>
+  ),
+  collection: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#6C5CE7" />
+      <rect x="5" y="5" width="8" height="8" rx="1.5" fill="rgba(255,255,255,0.3)" />
+      <rect x="15" y="5" width="8" height="8" rx="1.5" fill="rgba(255,255,255,0.3)" />
+      <rect x="5" y="15" width="8" height="8" rx="1.5" fill="rgba(255,255,255,0.3)" />
+      <rect x="15" y="15" width="8" height="8" rx="1.5" fill="rgba(255,255,255,0.3)" />
+    </svg>
+  ),
+  player: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#1A1A1A" />
+      <polygon points="11,8 22,14 11,20" fill="white" />
+    </svg>
+  ),
+  collaborators: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#8E44AD" />
+      <circle cx="11" cy="11" r="3" fill="white" />
+      <circle cx="17" cy="11" r="3" fill="white" />
+      <path d="M5 22c0-3 2.5-5.5 5.5-5.5h7c3 0 5.5 2.5 5.5 5.5" fill="white" />
+    </svg>
+  ),
+};
+
+function Dock({
+  openWindows,
+  windowOrder,
+  onFocus,
+  onClose,
+}: {
+  openWindows: string[];
+  windowOrder: string[];
+  onFocus: (id: string) => void;
+  onClose: (id: string) => void;
+}) {
+  if (openWindows.length === 0) return null;
+
+  return (
+    <motion.div
+      className="fixed bottom-3 left-1/2 z-[9997] flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl border border-black/[0.08]"
+      style={{
+        x: "-50%",
+        background: "rgba(255, 255, 255, 0.65)",
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        boxShadow: "0 2px 16px rgba(0,0,0,0.08), 0 0 0 0.5px rgba(0,0,0,0.04)",
+      }}
+      initial={{ opacity: 0, y: 40, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+    >
+      <AnimatePresence mode="popLayout">
+        {openWindows.map((id) => {
+          const isFocused = windowOrder[windowOrder.length - 1] === id;
+          return (
+            <motion.button
+              key={id}
+              layout
+              className="relative flex flex-col items-center group"
+              onClick={() => onFocus(id)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                onClose(id);
+              }}
+              initial={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+              whileHover={{ scale: 1.18, y: -4, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              aria-label={APP_TITLES[id] || id}
+            >
+              <div className="w-10 h-10 flex items-center justify-center rounded-xl overflow-hidden">
+                {DOCK_ICONS[id] || (
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="6" fill="#999" />
+                  </svg>
+                )}
+              </div>
+              {/* Active dot indicator */}
+              <div
+                className={`w-1 h-1 rounded-full mt-0.5 transition-colors ${
+                  isFocused ? "bg-[--color-text-primary]" : "bg-[--color-text-muted]"
+                }`}
+              />
+              {/* Tooltip on hover */}
+              <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[11px] font-medium text-white bg-black/80 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                {APP_TITLES[id] || id}
+              </div>
+            </motion.button>
+          );
+        })}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 

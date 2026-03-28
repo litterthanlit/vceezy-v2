@@ -241,6 +241,32 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
       {/* Right: System tray */}
       <div className="flex items-center gap-3">
         <Clock />
+
+        {/* Spotlight search icon */}
+        <button
+          onClick={() => { if (onOpenSpotlight) onOpenSpotlight(); }}
+          className="p-1 rounded transition-colors hover:bg-black/[0.04]"
+          aria-label="Spotlight search"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-[--color-text-secondary]">
+            <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="1.2" fill="none" />
+            <line x1="9.5" y1="9.5" x2="13" y2="13" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+        </button>
+
+        {/* Wallpaper settings icon */}
+        <button
+          onClick={() => { if (onChangeWallpaper) onChangeWallpaper(); }}
+          className="p-1 rounded transition-colors hover:bg-black/[0.04]"
+          aria-label="Change wallpaper"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="text-[--color-text-secondary]">
+            <rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.2" fill="none" />
+            <circle cx="5" cy="5" r="1.5" stroke="currentColor" strokeWidth="1" fill="none" />
+            <path d="M1 10l3-3 2 2 3-4 4 5H1z" fill="currentColor" opacity="0.3" />
+          </svg>
+        </button>
+
         {/* Notification bell */}
         <button
           onClick={() => setNotifOpen((v) => !v)}
