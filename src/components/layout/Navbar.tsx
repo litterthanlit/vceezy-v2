@@ -44,10 +44,16 @@ export default function Navbar() {
     isMobile.current = window.innerWidth < 768;
     lastY.current = window.scrollY;
 
+    // On mobile, show navbar immediately (no video intro gate)
+    if (isMobile.current) {
+      passedIntro.current = true;
+      setNavVisible(true);
+    }
+
     const onResize = () => {
       isMobile.current = window.innerWidth < 768;
-      // If mobile and past intro, force visible
-      if (isMobile.current && passedIntro.current) {
+      if (isMobile.current && !passedIntro.current) {
+        passedIntro.current = true;
         setNavVisible(true);
       }
     };
