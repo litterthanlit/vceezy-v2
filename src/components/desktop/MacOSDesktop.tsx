@@ -933,13 +933,13 @@ function Dock({
 
   return (
     <motion.div
-      className="fixed bottom-3 left-1/2 z-[9997] flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl border border-black/[0.08]"
+      className="fixed bottom-4 left-1/2 z-[9997] flex items-center gap-0.5 p-1 rounded-xl"
       style={{
         x: "-50%",
-        background: "rgba(255, 255, 255, 0.65)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        boxShadow: "0 2px 16px rgba(0,0,0,0.08), 0 0 0 0.5px rgba(0,0,0,0.04)",
+        background: "rgba(255, 255, 255, 0.55)",
+        backdropFilter: "blur(24px)",
+        WebkitBackdropFilter: "blur(24px)",
+        boxShadow: "0 4px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.06)",
       }}
       initial={{ opacity: 0, y: 40, filter: "blur(4px)" }}
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -953,30 +953,34 @@ function Dock({
             <motion.button
               key={id}
               layout
-              className="relative flex flex-col items-center group"
+              className={`relative flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors ${
+                isFocused
+                  ? "bg-white/80 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+                  : "hover:bg-white/40"
+              }`}
               onClick={() => onFocus(id)}
               onContextMenu={(e) => {
                 e.preventDefault();
                 onClose(id);
               }}
-              initial={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+              initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
-              whileHover={{ scale: 1.18, y: -4, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+              exit={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
+              whileHover={{ y: -2, transition: { type: "spring", stiffness: 400, damping: 25 } }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
               aria-label={APP_TITLES[id] || id}
             >
-              <span className={`text-[12px] font-medium whitespace-nowrap transition-opacity ${
-                isMinimized ? "opacity-40" : ""
+              {/* Active dot */}
+              <div
+                className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                  isMinimized ? "bg-[#FEBC2E]" : isFocused ? "bg-[#28C840]" : "bg-black/15"
+                }`}
+              />
+              <span className={`text-[12px] font-medium whitespace-nowrap transition-all ${
+                isMinimized ? "opacity-40 line-through decoration-black/20" : ""
               } ${isFocused ? "text-[--color-text-primary]" : "text-[--color-text-secondary]"}`}>
                 {APP_TITLES[id] || id}
               </span>
-              {/* Active dot indicator */}
-              <div
-                className={`w-1 h-1 rounded-full mt-0.5 transition-colors ${
-                  isFocused ? "bg-[--color-text-primary]" : "bg-[--color-text-muted]"
-                }`}
-              />
             </motion.button>
           );
         })}
