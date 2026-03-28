@@ -166,13 +166,13 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuB
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 z-[9998] flex items-center justify-between h-[28px] px-4 border-b border-black/[0.06]"
+      className="fixed top-0 left-0 right-0 z-[9998] flex items-center justify-between h-[40px] px-4 border-b border-black/[0.06]"
       style={{
         background: "rgba(255,255,255,0.8)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
       }}
-      initial={{ y: -28, opacity: 0 }}
+      initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
     >
