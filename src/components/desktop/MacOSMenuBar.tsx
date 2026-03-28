@@ -143,9 +143,6 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
   const closeMenu = () => setOpenMenu(null);
 
   const fileItems = [
-    { label: "Open Collection", shortcut: "\u2318O", href: "/collection" },
-    { label: "Open Player", shortcut: "\u2318P", href: "/player" },
-    { separator: true },
     { label: "Close Window", shortcut: "\u2318W", action: onCloseApp, disabled: !activeApp },
   ];
 
