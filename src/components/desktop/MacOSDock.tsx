@@ -266,6 +266,7 @@ function DockIcon({ app, mouseX, onClick }: DockIconProps) {
           height: size,
           borderRadius: "22%",
           background: app.gradient,
+          opacity: 0.8,
           boxShadow: `
             0 1px 1px rgba(0,0,0,0.06),
             0 2px 4px rgba(0,0,0,0.08),
