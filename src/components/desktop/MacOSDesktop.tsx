@@ -107,6 +107,67 @@ function DocumentIcon({ color = "#5E9EFF" }: { color?: string }) {
   );
 }
 
+// Lost Tapes icon — cassette tape
+function CassetteIcon() {
+  return (
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      {/* Shadow */}
+      <rect x="3" y="5" width="46" height="32" rx="4" fill="#B0B0B0" />
+      {/* Tape body */}
+      <rect x="1" y="3" width="46" height="32" rx="4" fill="#1A1A1A" />
+      {/* Label area */}
+      <rect x="5" y="7" width="38" height="18" rx="2" fill="#1ABC9C" />
+      {/* Label text lines */}
+      <rect x="9" y="11" width="20" height="1.5" rx="0.75" fill="rgba(0,0,0,0.3)" />
+      <rect x="9" y="14.5" width="14" height="1" rx="0.5" fill="rgba(0,0,0,0.2)" />
+      {/* Tape window */}
+      <rect x="12" y="18" width="24" height="4" rx="1.5" fill="#111" />
+      {/* Reels */}
+      <circle cx="19" cy="20" r="2.5" fill="none" stroke="#555" strokeWidth="1" />
+      <circle cx="19" cy="20" r="0.8" fill="#555" />
+      <circle cx="29" cy="20" r="2.5" fill="none" stroke="#555" strokeWidth="1" />
+      <circle cx="29" cy="20" r="0.8" fill="#555" />
+      {/* Tape between reels */}
+      <line x1="21.5" y1="20" x2="26.5" y2="20" stroke="#333" strokeWidth="0.5" />
+      {/* Bottom teeth */}
+      <rect x="14" y="31" width="3" height="4" rx="0.5" fill="#333" />
+      <rect x="20" y="31" width="8" height="4" rx="0.5" fill="#333" />
+      <rect x="31" y="31" width="3" height="4" rx="0.5" fill="#333" />
+      {/* Screws */}
+      <circle cx="6" cy="8" r="1" fill="#333" />
+      <circle cx="42" cy="8" r="1" fill="#333" />
+      <circle cx="6" cy="30" r="1" fill="#333" />
+      <circle cx="42" cy="30" r="1" fill="#333" />
+    </svg>
+  );
+}
+
+// Liftoff icon — rocket
+function RocketIcon() {
+  return (
+    <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
+      {/* Flame */}
+      <ellipse cx="22" cy="50" rx="5" ry="5" fill="#F5A623" opacity="0.7" />
+      <ellipse cx="22" cy="48" rx="3" ry="4" fill="#E74C3C" opacity="0.9" />
+      <ellipse cx="22" cy="47" rx="1.5" ry="2.5" fill="#F7DC6F" />
+      {/* Rocket body */}
+      <path d="M16 40V22c0-8 6-18 6-18s6 10 6 18v18l-6 3-6-3z" fill="#E8E8E8" />
+      <path d="M16 40V22c0-8 6-18 6-18s6 10 6 18v18l-6 3-6-3z" fill="white" />
+      {/* Nose cone */}
+      <path d="M22 4c-2 4-4 10-4 14h8c0-4-2-10-4-14z" fill="#E74C3C" />
+      {/* Window */}
+      <circle cx="22" cy="24" r="3" fill="#5E9EFF" />
+      <circle cx="22" cy="24" r="2" fill="#87CEEB" />
+      <circle cx="21" cy="23" r="0.6" fill="white" opacity="0.7" />
+      {/* Body stripe */}
+      <rect x="16" y="32" width="12" height="2" fill="#E74C3C" />
+      {/* Fins */}
+      <path d="M16 34l-5 10h5V34z" fill="#E74C3C" />
+      <path d="M28 34l5 10h-5V34z" fill="#E74C3C" />
+    </svg>
+  );
+}
+
 // Seeded positions — scattered but deterministic so they don't jump on re-render
 const ICON_POSITIONS = [
   { x: 60, y: 20 },
@@ -145,7 +206,7 @@ function DesktopIcon({ item, onClick, index }: {
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        <DocumentIcon color={item.color} />
+        {item.id === "lost-tapes" ? <CassetteIcon /> : item.id === "liftoff" ? <RocketIcon /> : <DocumentIcon color={item.color} />}
       </div>
       <span
         className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
