@@ -168,17 +168,17 @@ function RocketIcon() {
   );
 }
 
-// Seeded positions — scattered but deterministic so they don't jump on re-render
+// Seeded positions — scattered across the desktop, deterministic
 const ICON_POSITIONS = [
-  { x: 60, y: 20 },
-  { x: 200, y: 50 },
-  { x: 380, y: 15 },
-  { x: 520, y: 60 },
-  { x: 100, y: 170 },
-  { x: 300, y: 190 },
-  { x: 460, y: 160 },
-  { x: 140, y: 320 },
-  { x: 350, y: 310 },
+  { x: 40, y: 30 },
+  { x: 280, y: 10 },
+  { x: 520, y: 45 },
+  { x: 750, y: 20 },
+  { x: 120, y: 200 },
+  { x: 420, y: 230 },
+  { x: 650, y: 180 },
+  { x: 60, y: 380 },
+  { x: 350, y: 400 },
 ];
 
 function DesktopIcon({ item, onClick, index }: {
