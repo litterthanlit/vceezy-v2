@@ -238,17 +238,17 @@ function NFTIcon({ src, label }: { src: string; label: string }) {
 
 // Seeded positions — scattered across the desktop, deterministic
 const ICON_POSITIONS = [
-  { x: 40, y: 30 },
-  { x: 280, y: 10 },
-  { x: 520, y: 45 },
-  { x: 750, y: 20 },
-  { x: 120, y: 200 },
-  { x: 420, y: 230 },
-  { x: 650, y: 180 },
-  { x: 60, y: 380 },
-  { x: 350, y: 400 },
-  { x: 580, y: 350 },
-  { x: 180, y: 440 },
+  { x: 50, y: 70 },
+  { x: 300, y: 80 },
+  { x: 550, y: 60 },
+  { x: 800, y: 90 },
+  { x: 130, y: 230 },
+  { x: 450, y: 260 },
+  { x: 700, y: 210 },
+  { x: 60, y: 400 },
+  { x: 350, y: 420 },
+  { x: 620, y: 380 },
+  { x: 200, y: 520 },
 ];
 
 function DesktopIcon({ item, onClick, index }: {
@@ -359,7 +359,9 @@ export default function MacOSDesktop() {
   return (
     <div className="bg-[--color-bg] min-h-screen">
       {/* Video stays visible — scroll drives it to the corner */}
-      <ScrollVideoHero />
+      <div className={phase === "desktop" ? "relative z-[9991] pointer-events-none" : ""}>
+        <ScrollVideoHero />
+      </div>
 
       {phase === "desktop" && (
         <>
