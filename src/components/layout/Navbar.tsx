@@ -11,7 +11,6 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 const NAV_LINKS = [
-  { label: "History", darkLabel: null, href: "/#history" },
   { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/#lost-tapes" },
   { label: "Player", darkLabel: "PLAYER", href: "/player" },
   { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
@@ -64,7 +63,8 @@ export default function Navbar() {
 
       // On homepage in light mode, don't show until past the video section
       if (!passedIntro.current) {
-        if (y > window.innerHeight * 2) {
+        const threshold = isMobile.current ? window.innerHeight * 0.4 : window.innerHeight * 2;
+        if (y > threshold) {
           passedIntro.current = true;
           setNavVisible(true);
         } else {
