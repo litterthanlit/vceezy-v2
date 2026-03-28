@@ -10,6 +10,9 @@ export default function CursorDither() {
   const trail = useRef<{ x: number; y: number; age: number; char: string; drift: { dx: number; dy: number } }[]>([]);
 
   useEffect(() => {
+    // No cursor trail on touch devices
+    if ("ontouchstart" in window || navigator.maxTouchPoints > 0) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");

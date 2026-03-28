@@ -130,7 +130,7 @@ export default function TerminalPrompt({
               setError(null);
             }}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent text-accent outline-none font-mono text-xs sm:text-sm caret-accent"
+            className="w-full bg-transparent text-accent outline-none font-mono text-base sm:text-sm caret-accent"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}

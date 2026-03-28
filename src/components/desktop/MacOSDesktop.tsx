@@ -9,6 +9,7 @@ import MacOSWindow from "./MacOSWindow";
 import VceezyLogo from "@/components/layout/VceezyLogo";
 import CursorDither from "./CursorDither";
 import BootScreen from "./BootScreen";
+import ThemeToggle from "@/components/layout/ThemeToggle";
 import DesktopContextMenu, { ContextMenuItem } from "./DesktopContextMenu";
 import WallpaperSelector, {
   WALLPAPERS,
@@ -1143,20 +1144,117 @@ function Dock({
   );
 }
 
+const MOBILE_SECTIONS = [
+  { id: "about-vceezy", label: "What is VCEEZY", desc: "The story and mission", color: "#34D399" },
+  { id: "collection", label: "Collection", desc: "Browse the full NFT collection", color: "#6C5CE7" },
+  { id: "history", label: "History", desc: "Timeline of the project", color: "#3B82F6" },
+  { id: "lost-tapes", label: "Lost Tapes", desc: "Unreleased tracks as NFTs", color: "#1ABC9C" },
+  { id: "liftoff", label: "The Liftoff", desc: "Live events", color: "#E74C3C" },
+  { id: "about", label: "VCENTE!", desc: "The artist behind VCEEZY", color: "#FBBF24" },
+  { id: "team", label: "Team", desc: "The crew", color: "#EF4444" },
+  { id: "socials", label: "Socials", desc: "Discord & X", color: "#E91E63" },
+  { id: "keys", label: "Keys", desc: "Play the keyboard", color: "#1A1A1A" },
+];
+
 function MobileFallback() {
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const router = useRouter();
+
+  const content = activeSection ? APP_CONTENT[activeSection] : null;
+
   return (
-    <div className="bg-[--color-bg]">
+    <div className="bg-[--color-bg] min-h-screen">
       <ScrollVideoHero />
-      <div className="px-6 py-12 space-y-16">
-        <AboutVceezySection />
-        <CollectionSection />
-        <HistorySection />
-        <LostTapesSection />
-        <LiftoffSection />
-        <AboutVcenteSection />
-        <TeamSection />
-        <CollaboratorsSection />
-      </div>
+
+      <AnimatePresence mode="wait">
+        {activeSection ? (
+          <motion.div
+            key={activeSection}
+            className="fixed inset-0 z-[9999] bg-[--color-bg] flex flex-col"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          >
+            {/* Mobile header */}
+            <div
+              className="flex items-center h-12 px-4 shrink-0 border-b border-black/[0.04]"
+              style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)", paddingTop: "env(safe-area-inset-top)" }}
+            >
+              <button
+                onClick={() => setActiveSection(null)}
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[14px] text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors"
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Back
+              </button>
+              <span className="absolute left-0 right-0 text-center text-[14px] font-medium text-[--color-text-primary] pointer-events-none">
+                {APP_TITLES[activeSection] || activeSection}
+              </span>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto px-5 py-6">
+              {content}
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="menu"
+            className="px-5 py-8"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            {/* Section header */}
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-[20px] font-medium text-[--color-text-primary] tracking-tight">Explore</h2>
+              <ThemeToggle />
+            </div>
+
+            {/* Section cards */}
+            <div className="space-y-2.5">
+              {MOBILE_SECTIONS.map((section, i) => (
+                <motion.button
+                  key={section.id}
+                  className="w-full flex items-center gap-4 p-4 rounded-2xl border border-black/[0.04] text-left transition-colors active:bg-black/[0.02]"
+                  style={{ background: "var(--color-bg)" }}
+                  onClick={() => {
+                    if (section.id === "collection") {
+                      router.push("/collection");
+                      return;
+                    }
+                    setActiveSection(section.id);
+                  }}
+                  initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
+                >
+                  {/* Color dot */}
+                  <div
+                    className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center"
+                    style={{ backgroundColor: section.color + "18" }}
+                  >
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: section.color }} />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[15px] font-medium text-[--color-text-primary]">{section.label}</div>
+                    <div className="text-[13px] text-[--color-text-muted] truncate">{section.desc}</div>
+                  </div>
+
+                  {/* Chevron */}
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="text-[--color-text-muted] shrink-0">
+                    <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

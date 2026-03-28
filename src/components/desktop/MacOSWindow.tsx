@@ -17,7 +17,15 @@ interface MacOSWindowProps {
 
 export default function MacOSWindow({ title, children, isOpen, onClose, onBack, style, onMouseDown, minimized, onMinimize }: MacOSWindowProps) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [isMobile, setIsMobile] = useState(false);
   const dragRef = useRef({ startX: 0, startY: 0, origX: 0, origY: 0 });
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   // Reset position when window opens
   useEffect(() => {
@@ -25,6 +33,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
   }, [isOpen]);
 
   const handleTitlePointerDown = (e: React.PointerEvent) => {
+    if (isMobile) return; // no drag on mobile
     if ((e.target as HTMLElement).closest("button")) return;
     e.preventDefault();
     if (onMouseDown) onMouseDown();
@@ -67,24 +76,29 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {/* Window — use x/y for drag so framer-motion doesn't conflict */}
           <motion.div
-            className="relative w-[90vw] max-w-4xl max-h-[85vh] rounded-xl overflow-hidden flex flex-col pointer-events-auto"
+            className={`relative overflow-hidden flex flex-col pointer-events-auto ${
+              isMobile
+                ? "w-full h-full"
+                : "w-[90vw] max-w-4xl max-h-[85vh] rounded-xl"
+            }`}
             onMouseDown={onMouseDown}
             style={{
               background: "var(--color-bg)",
-              boxShadow: "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",
-              x: pos.x,
-              y: pos.y,
+              boxShadow: isMobile ? "none" : "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",
+              x: isMobile ? 0 : pos.x,
+              y: isMobile ? 0 : pos.y,
             }}
-            initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
-            animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-            exit={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
+            initial={isMobile ? { opacity: 0, y: 20 } : { scale: 0.95, opacity: 0, filter: "blur(4px)" }}
+            animate={isMobile ? { opacity: 1, y: 0 } : { scale: 1, opacity: 1, filter: "blur(0px)" }}
+            exit={isMobile ? { opacity: 0, y: 20 } : { scale: 0.95, opacity: 0, filter: "blur(4px)" }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
-            {/* Title bar — drag to move window */}
+            {/* Title bar */}
             <div
-              className="flex items-center h-10 px-3 shrink-0 border-b border-black/[0.04] cursor-grab active:cursor-grabbing select-none"
+              className={`flex items-center shrink-0 border-b border-black/[0.04] select-none ${
+                isMobile ? "h-12 px-4" : "h-10 px-3 cursor-grab active:cursor-grabbing"
+              }`}
               style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)" }}
               onPointerDown={handleTitlePointerDown}
             >
@@ -92,21 +106,29 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
               <div className="flex items-center gap-2">
                 <button
                   onClick={onClose}
-                  className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer"
+                  className={`rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer ${
+                    isMobile ? "w-4 h-4" : "w-3 h-3"
+                  }`}
                   aria-label="Close window"
                 />
-                <button
-                  onClick={onMinimize}
-                  className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
-                  aria-label="Minimize window"
-                />
-                <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
+                {!isMobile && (
+                  <>
+                    <button
+                      onClick={onMinimize}
+                      className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
+                      aria-label="Minimize window"
+                    />
+                    <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
+                  </>
+                )}
               </div>
 
               {/* Back button */}
               <button
                 onClick={onBack || onClose}
-                className="flex items-center gap-1 ml-3 px-2 py-0.5 rounded text-[12px] text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors"
+                className={`flex items-center gap-1 ml-3 rounded text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors ${
+                  isMobile ? "px-2 py-1 text-[14px]" : "px-2 py-0.5 text-[12px]"
+                }`}
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                   <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -115,13 +137,15 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
               </button>
 
               {/* Window title */}
-              <span className="absolute left-0 right-0 text-center text-[13px] text-[--color-text-secondary] font-medium pointer-events-none">
+              <span className={`absolute left-0 right-0 text-center font-medium pointer-events-none ${
+                isMobile ? "text-[14px] text-[--color-text-primary]" : "text-[13px] text-[--color-text-secondary]"
+              }`}>
                 {title}
               </span>
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto px-12 py-10">
+            <div className={`flex-1 overflow-y-auto ${isMobile ? "px-4 py-6" : "px-12 py-10"}`}>
               {children}
             </div>
           </motion.div>
