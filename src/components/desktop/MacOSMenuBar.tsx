@@ -223,9 +223,9 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuB
 
       {/* Right: System tray */}
       <div className="flex items-center gap-3">
+        <Clock />
         <ThemeToggle />
         <ConnectButton />
-        <Clock />
       </div>
     </motion.div>
   );

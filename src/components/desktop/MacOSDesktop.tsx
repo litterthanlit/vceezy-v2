@@ -23,15 +23,15 @@ import {
 
 // Desktop folder/file definitions
 const DESKTOP_ITEMS = [
-  { id: "about-vceezy", label: "What is VCEEZY", type: "folder" as const },
-  { id: "history", label: "History", type: "folder" as const },
-  { id: "collection-v1", label: "V1", type: "folder" as const },
-  { id: "collection-v2", label: "V2", type: "folder" as const },
-  { id: "liftoff", label: "Liftoff", type: "folder" as const },
-  { id: "lost-tapes", label: "Lost Tapes", type: "folder" as const },
-  { id: "team", label: "Team", type: "folder" as const },
-  { id: "about", label: "Vcente!", type: "folder" as const },
-  { id: "socials", label: "Socials", type: "folder" as const },
+  { id: "about-vceezy", label: "What is VCEEZY", type: "folder" as const, color: "#5E9EFF" },
+  { id: "history", label: "History", type: "folder" as const, color: "#F5A623" },
+  { id: "collection-v1", label: "V1", type: "folder" as const, color: "#7ED321" },
+  { id: "collection-v2", label: "V2", type: "folder" as const, color: "#9B59B6" },
+  { id: "liftoff", label: "Liftoff", type: "folder" as const, color: "#E74C3C" },
+  { id: "lost-tapes", label: "Lost Tapes", type: "folder" as const, color: "#1ABC9C" },
+  { id: "team", label: "Team", type: "folder" as const, color: "#F39C12" },
+  { id: "about", label: "Vcente!", type: "folder" as const, color: "#3498DB" },
+  { id: "socials", label: "Socials", type: "folder" as const, color: "#E91E63" },
 ];
 
 const APP_TITLES: Record<string, string> = {
@@ -82,14 +82,17 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   ),
 };
 
-// macOS document icon — white page with folded corner and text lines
-function DocumentIcon() {
+// macOS document icon — white page with colored tab and folded corner
+function DocumentIcon({ color = "#5E9EFF" }: { color?: string }) {
   return (
     <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
       {/* Page shadow */}
       <path d="M4 4a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H7a3 3 0 01-3-3V4z" fill="#D4D4D4" />
       {/* Page body */}
       <path d="M3 3a3 3 0 013-3h18l15 15v34a3 3 0 01-3 3H6a3 3 0 01-3-3V3z" fill="white" />
+      {/* Colored top tab */}
+      <rect x="3" y="0" width="21" height="6" rx="3" fill={color} />
+      <rect x="3" y="3" width="21" height="3" fill={color} />
       {/* Folded corner */}
       <path d="M24 0v12a3 3 0 003 3h13L24 0z" fill="#E8E8E8" />
       {/* Corner fold line */}
@@ -142,7 +145,7 @@ function DesktopIcon({ item, onClick, index }: {
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        <DocumentIcon />
+        <DocumentIcon color={item.color} />
       </div>
       <span
         className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
