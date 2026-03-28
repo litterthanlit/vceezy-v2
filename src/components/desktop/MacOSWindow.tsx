@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface MacOSWindowProps {
@@ -16,6 +16,39 @@ interface MacOSWindowProps {
 }
 
 export default function MacOSWindow({ title, children, isOpen, onClose, onBack, style, onMouseDown, minimized, onMinimize }: MacOSWindowProps) {
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const dragStart = useRef({ x: 0, y: 0 });
+
+  // Reset position when window opens
+  useEffect(() => {
+    if (isOpen) { setPosition({ x: 0, y: 0 }); setDragOffset({ x: 0, y: 0 }); }
+  }, [isOpen]);
+
+  const handleTitlePointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    dragStart.current = { x: e.clientX - position.x, y: e.clientY - position.y };
+    if (onMouseDown) onMouseDown();
+
+    const onMove = (ev: PointerEvent) => {
+      const nx = ev.clientX - dragStart.current.x;
+      const ny = ev.clientY - dragStart.current.y;
+      setDragOffset({ x: nx, y: ny });
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      const nx = ev.clientX - dragStart.current.x;
+      const ny = ev.clientY - dragStart.current.y;
+      setPosition({ x: nx, y: ny });
+      setDragOffset({ x: nx, y: ny });
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   // Escape key closes the window
   useEffect(() => {
@@ -41,22 +74,23 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
           >
             {/* Window */}
             <motion.div
-              layoutId={`window-${title}`}
               className="relative w-[90vw] max-w-4xl max-h-[85vh] rounded-xl overflow-hidden flex flex-col pointer-events-auto"
               onMouseDown={onMouseDown}
               style={{
                 background: "var(--color-bg)",
                 boxShadow: "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",
+                transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)`,
               }}
               initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
               animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
               exit={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
             >
-              {/* Title bar */}
+              {/* Title bar — drag to move window */}
               <div
-                className="flex items-center h-10 px-3 shrink-0 border-b border-black/[0.04]"
+                className="flex items-center h-10 px-3 shrink-0 border-b border-black/[0.04] cursor-grab active:cursor-grabbing"
                 style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)" }}
+                onPointerDown={handleTitlePointerDown}
               >
                 {/* Traffic lights */}
                 <div className="flex items-center gap-2">
