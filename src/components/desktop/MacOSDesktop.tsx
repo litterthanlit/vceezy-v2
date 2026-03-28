@@ -20,6 +20,7 @@ import {
   CollaboratorsSection,
   PlayerPreviewSection,
 } from "./DesktopSections";
+import DesktopInstrument from "./DesktopInstrument";
 
 // Desktop folder/file definitions
 const DESKTOP_ITEMS = [
@@ -32,6 +33,7 @@ const DESKTOP_ITEMS = [
   { id: "team", label: "Team", type: "folder" as const, color: "#F39C12" },
   { id: "about", label: "Vcente!", type: "folder" as const, color: "#3498DB" },
   { id: "socials", label: "Socials", type: "folder" as const, color: "#E91E63" },
+  { id: "keys", label: "Keys", type: "folder" as const, color: "#1A1A1A" },
 ];
 
 const APP_TITLES: Record<string, string> = {
@@ -47,6 +49,7 @@ const APP_TITLES: Record<string, string> = {
   collaborators: "Collaborators",
   "about-vceezy": "What is VCEEZY",
   socials: "Socials",
+  keys: "VCEEZY Keys",
 };
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
@@ -80,6 +83,7 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
       </a>
     </div>
   ),
+  keys: <DesktopInstrument />,
 };
 
 // macOS document icon — white page with colored tab and folded corner
@@ -169,6 +173,26 @@ function LiftoffIcon() {
   );
 }
 
+// Piano keyboard icon
+function KeyboardIcon() {
+  return (
+    <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
+      {/* Shadow */}
+      <rect x="2" y="4" width="48" height="38" rx="4" fill="#C0C0C0" />
+      {/* Body */}
+      <rect x="0" y="2" width="48" height="38" rx="4" fill="#1A1A1A" />
+      {/* White keys */}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect key={i} x={3 + i * 6} y={10} width={5} height={26} rx={1} fill="white" />
+      ))}
+      {/* Black keys */}
+      {[0, 1, 3, 4, 5].map((i, idx) => (
+        <rect key={idx} x={6.5 + i * 6} y={10} width={3.5} height={16} rx={0.5} fill="#333" />
+      ))}
+    </svg>
+  );
+}
+
 // NFT icon — shows actual NFT artwork in a rounded frame
 function NFTIcon({ src, label }: { src: string; label: string }) {
   return (
@@ -199,6 +223,7 @@ const ICON_POSITIONS = [
   { x: 650, y: 180 },
   { x: 60, y: 380 },
   { x: 350, y: 400 },
+  { x: 580, y: 350 },
 ];
 
 function DesktopIcon({ item, onClick, index }: {
@@ -230,6 +255,7 @@ function DesktopIcon({ item, onClick, index }: {
           : item.id === "liftoff" ? <LiftoffIcon />
           : item.id === "collection-v1" ? <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />
           : item.id === "collection-v2" ? <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />
+          : item.id === "keys" ? <KeyboardIcon />
           : <DocumentIcon color={item.color} />}
       </div>
       <span
