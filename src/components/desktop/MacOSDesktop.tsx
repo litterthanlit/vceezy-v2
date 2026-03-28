@@ -1164,7 +1164,19 @@ function MobileFallback() {
 
   return (
     <div className="bg-[--color-bg] min-h-screen">
-      <ScrollVideoHero />
+      {/* Shorter video on mobile — just show a static hero, not the full scroll experience */}
+      <div className="h-[60vh] relative overflow-hidden">
+        <video
+          src="/media/vceezy-hero.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="w-full h-full object-cover"
+        />
+        {/* Gradient fade to content */}
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[--color-bg] to-transparent" />
+      </div>
 
       <AnimatePresence mode="wait">
         {activeSection ? (
