@@ -142,28 +142,29 @@ function CassetteIcon() {
   );
 }
 
-// Liftoff icon — rocket
-function RocketIcon() {
+// Liftoff icon — concert/live music ticket
+function LiftoffIcon() {
   return (
-    <svg width="44" height="56" viewBox="0 0 44 56" fill="none">
-      {/* Flame */}
-      <ellipse cx="22" cy="50" rx="5" ry="5" fill="#F5A623" opacity="0.7" />
-      <ellipse cx="22" cy="48" rx="3" ry="4" fill="#E74C3C" opacity="0.9" />
-      <ellipse cx="22" cy="47" rx="1.5" ry="2.5" fill="#F7DC6F" />
-      {/* Rocket body */}
-      <path d="M16 40V22c0-8 6-18 6-18s6 10 6 18v18l-6 3-6-3z" fill="#E8E8E8" />
-      <path d="M16 40V22c0-8 6-18 6-18s6 10 6 18v18l-6 3-6-3z" fill="white" />
-      {/* Nose cone */}
-      <path d="M22 4c-2 4-4 10-4 14h8c0-4-2-10-4-14z" fill="#E74C3C" />
-      {/* Window */}
-      <circle cx="22" cy="24" r="3" fill="#5E9EFF" />
-      <circle cx="22" cy="24" r="2" fill="#87CEEB" />
-      <circle cx="21" cy="23" r="0.6" fill="white" opacity="0.7" />
-      {/* Body stripe */}
-      <rect x="16" y="32" width="12" height="2" fill="#E74C3C" />
-      {/* Fins */}
-      <path d="M16 34l-5 10h5V34z" fill="#E74C3C" />
-      <path d="M28 34l5 10h-5V34z" fill="#E74C3C" />
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      {/* Shadow */}
+      <rect x="3" y="5" width="46" height="30" rx="4" fill="#B0B0B0" />
+      {/* Ticket body */}
+      <rect x="1" y="3" width="46" height="30" rx="4" fill="#E74C3C" />
+      {/* Ticket notches */}
+      <circle cx="1" cy="18" r="4" fill="white" />
+      <circle cx="47" cy="18" r="4" fill="white" />
+      {/* Dashed tear line */}
+      <line x1="36" y1="5" x2="36" y2="31" stroke="rgba(255,255,255,0.3)" strokeWidth="1" strokeDasharray="2 2" />
+      {/* Text area */}
+      <rect x="6" y="8" width="26" height="2" rx="1" fill="rgba(255,255,255,0.8)" />
+      <rect x="6" y="13" width="18" height="1.5" rx="0.75" fill="rgba(255,255,255,0.5)" />
+      <rect x="6" y="17" width="22" height="1.5" rx="0.75" fill="rgba(255,255,255,0.4)" />
+      {/* Star / music note on stub */}
+      <circle cx="40" cy="15" r="4" fill="rgba(255,255,255,0.2)" />
+      <text x="40" y="18" textAnchor="middle" fill="white" fontSize="8" fontFamily="sans-serif">&#9834;</text>
+      {/* ADMIT ONE text */}
+      <rect x="6" y="24" width="14" height="5" rx="1" fill="rgba(255,255,255,0.15)" />
+      <rect x="8" y="25.5" width="10" height="2" rx="0.5" fill="rgba(255,255,255,0.4)" />
     </svg>
   );
 }
@@ -226,7 +227,7 @@ function DesktopIcon({ item, onClick, index }: {
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
         {item.id === "lost-tapes" ? <CassetteIcon />
-          : item.id === "liftoff" ? <RocketIcon />
+          : item.id === "liftoff" ? <LiftoffIcon />
           : item.id === "collection-v1" ? <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />
           : item.id === "collection-v2" ? <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />
           : <DocumentIcon color={item.color} />}
