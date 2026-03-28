@@ -1244,11 +1244,6 @@ function MobileFallback() {
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
                 >
-                  {/* Dot */}
-                  <div className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center bg-black/[0.03]">
-                    <div className="w-2.5 h-2.5 rounded-full bg-black/[0.12]" />
-                  </div>
-
                   <div className="flex-1 min-w-0">
                     <div className="text-[15px] font-medium text-[--color-text-primary]">{section.label}</div>
                     <div className="text-[13px] text-[--color-text-muted] truncate">{section.desc}</div>
