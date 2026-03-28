@@ -7,6 +7,7 @@ import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
 import MacOSMenuBar from "./MacOSMenuBar";
 import MacOSWindow from "./MacOSWindow";
 import VceezyLogo from "@/components/layout/VceezyLogo";
+import CursorDither from "./CursorDither";
 import {
   AboutVceezySection,
   CollectionSection,
@@ -365,6 +366,7 @@ export default function MacOSDesktop() {
 
       {phase === "desktop" && (
         <>
+          <CursorDither />
           <MacOSMenuBar
             onOpenApp={openApp}
             activeApp={activeApp}
