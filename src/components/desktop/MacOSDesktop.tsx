@@ -138,6 +138,7 @@ function DesktopIcon({ item, onClick, index }: {
 export default function MacOSDesktop() {
   const router = useRouter();
   const [phase, setPhase] = useState<"scrolling" | "desktop">("scrolling");
+  const [videoInCorner, setVideoInCorner] = useState(false);
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -162,6 +163,13 @@ export default function MacOSDesktop() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, [phase]);
+
+  // After desktop activates, let the video sit centered for 1.5s then move to corner
+  useEffect(() => {
+    if (phase !== "desktop") return;
+    const timer = setTimeout(() => setVideoInCorner(true), 1500);
+    return () => clearTimeout(timer);
   }, [phase]);
 
   useEffect(() => {
@@ -208,11 +216,13 @@ export default function MacOSDesktop() {
 
           {/* Desktop layer — fixed, full screen */}
           <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
-            {/* PiP video — animates from center to top-right corner */}
+            {/* PiP video — sits centered, then moves to top-right corner */}
             <motion.div
               className="absolute pointer-events-auto"
-              initial={{ top: "50%", left: "50%", x: "-50%", y: "-50%", width: "60vw" }}
-              animate={{ top: 52, right: 16, left: "auto", x: 0, y: 0, width: 220 }}
+              animate={videoInCorner
+                ? { top: 52, right: 16, left: "auto", x: 0, y: 0, width: 220 }
+                : { top: "50%", left: "50%", x: "-50%", y: "-50%", width: "55vw" }
+              }
               transition={{ type: "spring", stiffness: 80, damping: 22, mass: 1.2 }}
             >
               <div
@@ -230,18 +240,23 @@ export default function MacOSDesktop() {
               </div>
             </motion.div>
 
-            {/* Centered watermark logo */}
-            <div className="absolute inset-0 flex items-center justify-center">
+            {/* Centered watermark logo — fades in with icons */}
+            <motion.div
+              className="absolute inset-0 flex items-center justify-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: videoInCorner ? 1 : 0 }}
+              transition={{ duration: 0.6 }}
+            >
               <div className="opacity-20 [&>svg]:h-[300px] [&>svg]:w-auto">
                 <VceezyLogo className="text-[--color-text-primary]" />
               </div>
-            </div>
-            {/* Desktop icons — arranged in columns from top-left */}
+            </motion.div>
+            {/* Desktop icons — appear after video starts moving to corner */}
             <motion.div
               className="absolute top-4 left-6 pointer-events-auto"
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.15 }}
+              animate={{ opacity: videoInCorner ? 1 : 0 }}
+              transition={{ duration: 0.4 }}
             >
               <div className="grid grid-cols-2 gap-y-1 gap-x-2" style={{ gridAutoFlow: "column", gridTemplateRows: "repeat(5, auto)" }}>
                 {DESKTOP_ITEMS.map((item, i) => (
