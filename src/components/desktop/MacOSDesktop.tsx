@@ -193,7 +193,10 @@ export default function MacOSDesktop() {
 
   return (
     <div className="bg-[--color-bg] min-h-screen">
-      <ScrollVideoHero />
+      {/* Hide scroll video once desktop mode is active */}
+      <div className={phase === "desktop" ? "invisible" : ""}>
+        <ScrollVideoHero />
+      </div>
 
       {phase === "desktop" && (
         <>
