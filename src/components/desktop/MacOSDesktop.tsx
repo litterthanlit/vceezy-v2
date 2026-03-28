@@ -966,23 +966,17 @@ function Dock({
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
               aria-label={APP_TITLES[id] || id}
             >
-              <div className={`w-10 h-10 flex items-center justify-center rounded-xl overflow-hidden transition-opacity ${isMinimized ? "opacity-40" : ""}`}>
-                {DOCK_ICONS[id] || (
-                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                    <rect width="28" height="28" rx="6" fill="#999" />
-                  </svg>
-                )}
-              </div>
+              <span className={`text-[12px] font-medium whitespace-nowrap transition-opacity ${
+                isMinimized ? "opacity-40" : ""
+              } ${isFocused ? "text-[--color-text-primary]" : "text-[--color-text-secondary]"}`}>
+                {APP_TITLES[id] || id}
+              </span>
               {/* Active dot indicator */}
               <div
                 className={`w-1 h-1 rounded-full mt-0.5 transition-colors ${
                   isFocused ? "bg-[--color-text-primary]" : "bg-[--color-text-muted]"
                 }`}
               />
-              {/* Tooltip on hover */}
-              <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md text-[11px] font-medium text-white bg-black/80 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                {APP_TITLES[id] || id}
-              </div>
             </motion.button>
           );
         })}
