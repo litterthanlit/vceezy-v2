@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import ThemeToggle from "@/components/layout/ThemeToggle";
+import VceezyLogo from "@/components/layout/VceezyLogo";
 import ConnectButton from "@/components/wallet/ConnectButton";
 
 interface MenuBarProps {
@@ -178,10 +179,10 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp }: MenuB
     >
       {/* Left: Logo + menus */}
       <div className="flex items-center gap-0.5">
-        {/* VCEEZY logo as "Apple" icon */}
-        <span className="text-[13px] font-semibold text-[--color-text-primary] px-2.5">
-          VCEEZY
-        </span>
+        {/* VCEEZY logo */}
+        <div className="px-2.5">
+          <VceezyLogo className="text-text-primary h-4 w-auto" />
+        </div>
 
         <MenuDropdown
           label="File"
