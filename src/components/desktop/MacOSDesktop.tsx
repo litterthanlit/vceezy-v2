@@ -191,11 +191,7 @@ export default function MacOSDesktop() {
   }, []);
 
   const handleDesktopClick = useCallback((item: (typeof DESKTOP_ITEMS)[number]) => {
-    if (item.type === "app" && "href" in item) {
-      window.open(item.href, "_blank", "noopener,noreferrer");
-    } else {
-      openApp(item.id);
-    }
+    openApp(item.id);
   }, [openApp]);
 
   if (isMobile) {
