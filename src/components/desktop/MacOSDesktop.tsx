@@ -255,6 +255,25 @@ const ITEM_DESCRIPTIONS: Record<string, string> = {
   collection: "Browse the full NFT collection.",
 };
 
+function SocialsIcon() {
+  return (
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+      <rect x="3" y="5" width="46" height="42" rx="10" fill="#C0C0C0" />
+      <rect x="1" y="3" width="46" height="42" rx="10" fill="#E91E63" />
+      {/* Back bubble */}
+      <rect x="10" y="10" width="22" height="16" rx="8" fill="rgba(255,255,255,0.35)" />
+      <path d="M14 26l-2 5 6-3" fill="rgba(255,255,255,0.35)" />
+      {/* Front bubble */}
+      <rect x="18" y="18" width="22" height="16" rx="8" fill="rgba(255,255,255,0.55)" />
+      <path d="M36 34l2 5-6-3" fill="rgba(255,255,255,0.55)" />
+      {/* Dots in front bubble */}
+      <circle cx="25" cy="26" r="1.5" fill="rgba(255,255,255,0.9)" />
+      <circle cx="29" cy="26" r="1.5" fill="rgba(255,255,255,0.9)" />
+      <circle cx="33" cy="26" r="1.5" fill="rgba(255,255,255,0.9)" />
+    </svg>
+  );
+}
+
 function getIconContent(item: (typeof DESKTOP_ITEMS)[number]) {
   if (item.id === "lost-tapes") return <CassetteIcon />;
   if (item.id === "liftoff") return <LiftoffIcon />;
@@ -262,6 +281,7 @@ function getIconContent(item: (typeof DESKTOP_ITEMS)[number]) {
   if (item.id === "collection-v2") return <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />;
   if (item.id === "keys") return <KeyboardIcon />;
   if (item.id === "collection") return <GalleryIcon />;
+  if (item.id === "socials") return <SocialsIcon />;
   return <DocumentIcon color={item.color} />;
 }
 
