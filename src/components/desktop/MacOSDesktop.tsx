@@ -430,6 +430,7 @@ export default function MacOSDesktop() {
   // Wallpaper
   const [wallpaper, setWallpaper] = useState<WallpaperKey>("default");
   const [wallpaperOpen, setWallpaperOpen] = useState(false);
+  const [videoExpanded, setVideoExpanded] = useState(false);
 
   // Spotlight
   const [spotlightOpen, setSpotlightOpen] = useState(false);
@@ -667,12 +668,14 @@ export default function MacOSDesktop() {
                 />
               )}
 
-              {/* PiP video — top right corner */}
+              {/* PiP video — top right corner, click to expand */}
               <motion.div
-                className="absolute top-3 right-3 pointer-events-auto"
+                className="absolute top-3 right-3 pointer-events-auto cursor-pointer"
                 initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                 transition={{ type: "spring", stiffness: 200, damping: 25, delay: 0.3 }}
+                onClick={() => setVideoExpanded(true)}
+                whileHover={{ scale: 1.04, transition: { type: "spring", stiffness: 300, damping: 20 } }}
               >
                 <div
                   className="rounded-xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.12)] border border-black/[0.06]"
@@ -688,6 +691,56 @@ export default function MacOSDesktop() {
                   />
                 </div>
               </motion.div>
+
+              {/* Video lightbox */}
+              <AnimatePresence>
+                {videoExpanded && (
+                  <motion.div
+                    className="fixed inset-0 z-[99999] flex items-center justify-center pointer-events-auto cursor-pointer"
+                    onClick={() => setVideoExpanded(false)}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {/* Backdrop */}
+                    <motion.div
+                      className="absolute inset-0 bg-black/60"
+                      style={{ backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                    />
+                    {/* Expanded video */}
+                    <motion.div
+                      className="relative w-[85vw] max-w-4xl rounded-2xl overflow-hidden shadow-[0_16px_60px_rgba(0,0,0,0.25)]"
+                      onClick={(e) => e.stopPropagation()}
+                      initial={{ scale: 0.6, opacity: 0, filter: "blur(8px)" }}
+                      animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+                      exit={{ scale: 0.6, opacity: 0, filter: "blur(8px)" }}
+                      transition={{ type: "spring", stiffness: 300, damping: 28 }}
+                    >
+                      <video
+                        src="/media/vceezy-hero.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className="w-full h-auto block"
+                      />
+                      {/* Close button */}
+                      <button
+                        onClick={() => setVideoExpanded(false)}
+                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition-colors"
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                          <path d="M2 2l10 10M12 2L2 12" stroke="white" strokeWidth="2" strokeLinecap="round" />
+                        </svg>
+                      </button>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Centered watermark logo */}
               <motion.div
