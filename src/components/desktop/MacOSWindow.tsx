@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface MacOSWindowProps {
@@ -11,15 +11,11 @@ interface MacOSWindowProps {
   onBack?: () => void;
   style?: React.CSSProperties;
   onMouseDown?: () => void;
+  minimized?: boolean;
+  onMinimize?: () => void;
 }
 
-export default function MacOSWindow({ title, children, isOpen, onClose, onBack, style, onMouseDown }: MacOSWindowProps) {
-  const [minimized, setMinimized] = useState(false);
-
-  // Reset minimized state when window opens
-  useEffect(() => {
-    if (isOpen) setMinimized(false);
-  }, [isOpen]);
+export default function MacOSWindow({ title, children, isOpen, onClose, onBack, style, onMouseDown, minimized, onMinimize }: MacOSWindowProps) {
 
   // Escape key closes the window
   useEffect(() => {
@@ -70,7 +66,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
                     aria-label="Close window"
                   />
                   <button
-                    onClick={() => setMinimized(true)}
+                    onClick={onMinimize}
                     className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
                     aria-label="Minimize window"
                   />
@@ -103,36 +99,6 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
         )}
       </AnimatePresence>
 
-      {/* Minimized bar at bottom of screen */}
-      <AnimatePresence>
-        {isOpen && minimized && (
-          <motion.button
-            layoutId={`window-${title}`}
-            className="fixed bottom-4 left-1/2 z-[9999] flex items-center gap-2.5 px-4 py-2 rounded-full border border-black/[0.06] cursor-pointer"
-            style={{
-              translateX: "-50%",
-              background: "rgba(255,255,255,0.92)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.10)",
-            }}
-            onClick={() => setMinimized(false)}
-            initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: 20, filter: "blur(4px)" }}
-            transition={{ type: "spring", stiffness: 300, damping: 25 }}
-            aria-label={`Restore ${title}`}
-          >
-            {/* Traffic light dots (decorative) */}
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full bg-[#FF5F57]" />
-              <div className="w-2 h-2 rounded-full bg-[#FEBC2E]" />
-              <div className="w-2 h-2 rounded-full bg-[#28C840]" />
-            </div>
-            <span className="text-[13px] font-medium text-[--color-text-primary]">{title}</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
     </>
   );
 }

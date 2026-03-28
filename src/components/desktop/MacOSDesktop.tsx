@@ -411,6 +411,7 @@ export default function MacOSDesktop() {
   const [phase, setPhase] = useState<"scrolling" | "desktop">("scrolling");
   const [openWindows, setOpenWindows] = useState<string[]>([]);
   const [windowOrder, setWindowOrder] = useState<string[]>([]); // z-index order, last = top
+  const [minimizedWindows, setMinimizedWindows] = useState<Set<string>>(new Set());
   const [isMobile, setIsMobile] = useState(false);
 
   // Icon positions — loaded from localStorage, fallback to ICON_POSITIONS
@@ -535,6 +536,7 @@ export default function MacOSDesktop() {
   const openApp = useCallback((id: string) => {
     setOpenWindows((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setWindowOrder((prev) => [...prev.filter((w) => w !== id), id]);
+    setMinimizedWindows((prev) => { const next = new Set(prev); next.delete(id); return next; });
   }, []);
 
   const closeApp = useCallback((id: string) => {
@@ -544,6 +546,11 @@ export default function MacOSDesktop() {
 
   const focusWindow = useCallback((id: string) => {
     setWindowOrder((prev) => [...prev.filter((w) => w !== id), id]);
+    setMinimizedWindows((prev) => { const next = new Set(prev); next.delete(id); return next; });
+  }, []);
+
+  const minimizeApp = useCallback((id: string) => {
+    setMinimizedWindows((prev) => new Set([...prev, id]));
   }, []);
 
   const handleDesktopClick = useCallback(
@@ -714,6 +721,8 @@ export default function MacOSDesktop() {
                   onClose={() => closeApp(id)}
                   style={{ zIndex: 9993 + windowOrder.indexOf(id) }}
                   onMouseDown={() => focusWindow(id)}
+                  minimized={minimizedWindows.has(id)}
+                  onMinimize={() => minimizeApp(id)}
                 >
                   {APP_CONTENT[id]}
                 </MacOSWindow>
@@ -796,6 +805,7 @@ export default function MacOSDesktop() {
             <Dock
               openWindows={openWindows}
               windowOrder={windowOrder}
+              minimizedWindows={minimizedWindows}
               onFocus={focusWindow}
               onClose={closeApp}
             />
@@ -909,11 +919,13 @@ const DOCK_ICONS: Record<string, React.ReactNode> = {
 function Dock({
   openWindows,
   windowOrder,
+  minimizedWindows,
   onFocus,
   onClose,
 }: {
   openWindows: string[];
   windowOrder: string[];
+  minimizedWindows: Set<string>;
   onFocus: (id: string) => void;
   onClose: (id: string) => void;
 }) {
@@ -936,6 +948,7 @@ function Dock({
       <AnimatePresence mode="popLayout">
         {openWindows.map((id) => {
           const isFocused = windowOrder[windowOrder.length - 1] === id;
+          const isMinimized = minimizedWindows.has(id);
           return (
             <motion.button
               key={id}
@@ -953,7 +966,7 @@ function Dock({
               transition={{ type: "spring", stiffness: 300, damping: 25 }}
               aria-label={APP_TITLES[id] || id}
             >
-              <div className="w-10 h-10 flex items-center justify-center rounded-xl overflow-hidden">
+              <div className={`w-10 h-10 flex items-center justify-center rounded-xl overflow-hidden transition-opacity ${isMinimized ? "opacity-40" : ""}`}>
                 {DOCK_ICONS[id] || (
                   <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
                     <rect width="28" height="28" rx="6" fill="#999" />
