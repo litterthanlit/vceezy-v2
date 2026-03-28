@@ -187,13 +187,15 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
           <VceezyLogo className="text-text-primary h-4 w-auto" />
         </div>
 
-        <MenuDropdown
-          label="File"
-          items={fileItems}
-          isOpen={openMenu === "file"}
-          onToggle={() => toggleMenu("file")}
-          onClose={closeMenu}
-        />
+        {activeApp && (
+          <MenuDropdown
+            label="File"
+            items={fileItems}
+            isOpen={openMenu === "file"}
+            onToggle={() => toggleMenu("file")}
+            onClose={closeMenu}
+          />
+        )}
         <MenuDropdown
           label="Open"
           items={openItems}
