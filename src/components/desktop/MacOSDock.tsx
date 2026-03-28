@@ -8,7 +8,7 @@ const DOCK_APPS = [
   {
     id: "collection",
     label: "Collection",
-    gradient: "linear-gradient(145deg, #7B9DBF, #4A6D8C, #2E4A63)",
+    gradient: "linear-gradient(145deg, #5B9CFF, #2463EB, #1746A8)",
     // Gallery wall — three framed artworks, like a museum
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
@@ -32,7 +32,7 @@ const DOCK_APPS = [
   {
     id: "player",
     label: "Player",
-    gradient: "linear-gradient(145deg, #C47A85, #8E4955, #5E2D38)",
+    gradient: "linear-gradient(145deg, #FF6B8A, #E11D48, #9F1239)",
     // Vinyl record with tonearm
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
@@ -42,7 +42,7 @@ const DOCK_APPS = [
         <circle cx="14" cy="16" r="6" stroke="white" strokeOpacity="0.25" strokeWidth="0.5" fill="none" />
         <circle cx="14" cy="16" r="4" stroke="white" strokeOpacity="0.2" strokeWidth="0.5" fill="none" />
         <circle cx="14" cy="16" r="2.5" fill="white" fillOpacity="0.9" />
-        <circle cx="14" cy="16" r="0.8" fill="#8E4955" />
+        <circle cx="14" cy="16" r="0.8" fill="#E11D48" />
         {/* Grooves */}
         <circle cx="14" cy="16" r="7" stroke="white" strokeOpacity="0.12" strokeWidth="0.4" fill="none" />
         <circle cx="14" cy="16" r="9" stroke="white" strokeOpacity="0.08" strokeWidth="0.4" fill="none" />
@@ -56,7 +56,7 @@ const DOCK_APPS = [
   {
     id: "history",
     label: "History",
-    gradient: "linear-gradient(145deg, #C4A96A, #8E7438, #5E4D24)",
+    gradient: "linear-gradient(145deg, #FFD060, #D97706, #92400E)",
     // Open book with timeline
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
@@ -67,34 +67,34 @@ const DOCK_APPS = [
         {/* Right page */}
         <path d="M15 7c4-1 8-1 11 0v18c-3-1-7-1-11 0V7z" fill="white" fillOpacity="0.65" />
         {/* Text lines left */}
-        <path d="M7 11h5M7 13.5h4M7 16h5M7 18.5h3" stroke="#8E7438" strokeOpacity="0.4" strokeWidth="0.7" strokeLinecap="round" />
+        <path d="M7 11h5M7 13.5h4M7 16h5M7 18.5h3" stroke="#D97706" strokeOpacity="0.4" strokeWidth="0.7" strokeLinecap="round" />
         {/* Text lines right */}
-        <path d="M18 11h5M18 13.5h4M18 16h5M18 18.5h3" stroke="#8E7438" strokeOpacity="0.3" strokeWidth="0.7" strokeLinecap="round" />
+        <path d="M18 11h5M18 13.5h4M18 16h5M18 18.5h3" stroke="#D97706" strokeOpacity="0.3" strokeWidth="0.7" strokeLinecap="round" />
         {/* Timeline dot */}
-        <circle cx="7" cy="11" r="0.8" fill="#8E7438" fillOpacity="0.6" />
-        <circle cx="7" cy="16" r="0.8" fill="#8E7438" fillOpacity="0.6" />
+        <circle cx="7" cy="11" r="0.8" fill="#D97706" fillOpacity="0.6" />
+        <circle cx="7" cy="16" r="0.8" fill="#D97706" fillOpacity="0.6" />
       </svg>
     ),
   },
   {
     id: "lost-tapes",
     label: "Lost Tapes",
-    gradient: "linear-gradient(145deg, #9B8AAF, #6B5480, #453558)",
+    gradient: "linear-gradient(145deg, #C084FC, #7C3AED, #4C1D95)",
     // Cassette tape — detailed
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
         {/* Tape body */}
         <rect x="3" y="7" width="24" height="16" rx="2.5" fill="white" fillOpacity="0.9" />
         {/* Label area */}
-        <rect x="5" y="9" width="20" height="8" rx="1" fill="#6B5480" fillOpacity="0.3" />
+        <rect x="5" y="9" width="20" height="8" rx="1" fill="#7C3AED" fillOpacity="0.3" />
         {/* Label text lines */}
         <path d="M8 11.5h14M8 13.5h10" stroke="white" strokeOpacity="0.5" strokeWidth="0.6" strokeLinecap="round" />
         {/* Reels */}
         <circle cx="10.5" cy="18" r="2.5" fill="white" fillOpacity="0.3" stroke="white" strokeOpacity="0.5" strokeWidth="0.8" />
         <circle cx="19.5" cy="18" r="2.5" fill="white" fillOpacity="0.3" stroke="white" strokeOpacity="0.5" strokeWidth="0.8" />
         {/* Reel centers */}
-        <circle cx="10.5" cy="18" r="0.8" fill="#6B5480" fillOpacity="0.6" />
-        <circle cx="19.5" cy="18" r="0.8" fill="#6B5480" fillOpacity="0.6" />
+        <circle cx="10.5" cy="18" r="0.8" fill="#7C3AED" fillOpacity="0.6" />
+        <circle cx="19.5" cy="18" r="0.8" fill="#7C3AED" fillOpacity="0.6" />
         {/* Tape between reels */}
         <path d="M13 18h4" stroke="white" strokeOpacity="0.3" strokeWidth="0.5" />
         {/* Screw holes */}
@@ -109,28 +109,28 @@ const DOCK_APPS = [
   {
     id: "liftoff",
     label: "The Liftoff",
-    gradient: "linear-gradient(145deg, #C48A72, #8E5438, #5E3624)",
+    gradient: "linear-gradient(145deg, #FF8A65, #E64A19, #BF360C)",
     // Concert ticket with tear perforation
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
         {/* Ticket body */}
         <rect x="3" y="7" width="24" height="16" rx="2" fill="white" fillOpacity="0.9" />
         {/* Tear perforation */}
-        <path d="M21 7v1.5M21 10.5v1.5M21 14v1.5M21 17.5v1.5M21 21v2" stroke="#8E5438" strokeOpacity="0.3" strokeWidth="0.5" strokeLinecap="round" strokeDasharray="1.5 1.5" />
+        <path d="M21 7v1.5M21 10.5v1.5M21 14v1.5M21 17.5v1.5M21 21v2" stroke="#E64A19" strokeOpacity="0.3" strokeWidth="0.5" strokeLinecap="round" strokeDasharray="1.5 1.5" />
         {/* Star burst — event symbol */}
-        <path d="M11 15l-2-1.5 1-2.3h2.5L11 9l1.5 2.2H15l-2 2.3 1 2.5-2.5-1.5L9 16l1-2.5" fill="#8E5438" fillOpacity="0.4" />
+        <path d="M11 15l-2-1.5 1-2.3h2.5L11 9l1.5 2.2H15l-2 2.3 1 2.5-2.5-1.5L9 16l1-2.5" fill="#E64A19" fillOpacity="0.4" />
         {/* Text on stub */}
-        <path d="M23 11h2M23 13h1.5M23 15h2" stroke="#8E5438" strokeOpacity="0.25" strokeWidth="0.6" strokeLinecap="round" />
+        <path d="M23 11h2M23 13h1.5M23 15h2" stroke="#E64A19" strokeOpacity="0.25" strokeWidth="0.6" strokeLinecap="round" />
         {/* ADMIT ONE text */}
-        <path d="M6 19h8" stroke="#8E5438" strokeOpacity="0.2" strokeWidth="0.5" strokeLinecap="round" />
-        <path d="M6 21h5" stroke="#8E5438" strokeOpacity="0.15" strokeWidth="0.5" strokeLinecap="round" />
+        <path d="M6 19h8" stroke="#E64A19" strokeOpacity="0.2" strokeWidth="0.5" strokeLinecap="round" />
+        <path d="M6 21h5" stroke="#E64A19" strokeOpacity="0.15" strokeWidth="0.5" strokeLinecap="round" />
       </svg>
     ),
   },
   {
     id: "about",
     label: "Vcente!",
-    gradient: "linear-gradient(145deg, #7BAF8A, #4A7854, #2E4D35)",
+    gradient: "linear-gradient(145deg, #4ADE80, #16A34A, #14532D)",
     // Music producer — headphones with mic
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
@@ -154,7 +154,7 @@ const DOCK_APPS = [
   {
     id: "team",
     label: "Team",
-    gradient: "linear-gradient(145deg, #7BA8BD, #4A7389, #2E4D5C)",
+    gradient: "linear-gradient(145deg, #38BDF8, #0284C7, #075985)",
     // ID badge with lanyard
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
@@ -164,14 +164,14 @@ const DOCK_APPS = [
         {/* Badge */}
         <rect x="6" y="7" width="18" height="20" rx="2.5" fill="white" fillOpacity="0.9" />
         {/* Photo area */}
-        <rect x="9" y="10" width="12" height="8" rx="1" fill="#4A7389" fillOpacity="0.15" />
+        <rect x="9" y="10" width="12" height="8" rx="1" fill="#0284C7" fillOpacity="0.15" />
         {/* Person silhouette in photo */}
-        <circle cx="15" cy="13" r="2.5" fill="#4A7389" fillOpacity="0.25" />
-        <path d="M11 18c0-2.2 1.8-4 4-4s4 1.8 4 4" fill="#4A7389" fillOpacity="0.15" />
+        <circle cx="15" cy="13" r="2.5" fill="#0284C7" fillOpacity="0.25" />
+        <path d="M11 18c0-2.2 1.8-4 4-4s4 1.8 4 4" fill="#0284C7" fillOpacity="0.15" />
         {/* Name line */}
-        <rect x="9" y="20" width="12" height="1.2" rx="0.6" fill="#4A7389" fillOpacity="0.25" />
+        <rect x="9" y="20" width="12" height="1.2" rx="0.6" fill="#0284C7" fillOpacity="0.25" />
         {/* Role line */}
-        <rect x="11" y="23" width="8" height="1" rx="0.5" fill="#4A7389" fillOpacity="0.15" />
+        <rect x="11" y="23" width="8" height="1" rx="0.5" fill="#0284C7" fillOpacity="0.15" />
         {/* Clip */}
         <rect x="13" y="5.5" width="4" height="3" rx="0.5" fill="white" fillOpacity="0.7" />
       </svg>
@@ -180,7 +180,7 @@ const DOCK_APPS = [
   {
     id: "collaborators",
     label: "Collaborators",
-    gradient: "linear-gradient(145deg, #8B8EAF, #525080, #343258)",
+    gradient: "linear-gradient(145deg, #A5B4FC, #4F46E5, #312E81)",
     // Handshake
     icon: (
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
