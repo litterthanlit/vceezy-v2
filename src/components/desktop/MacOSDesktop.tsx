@@ -130,7 +130,7 @@ function DesktopIcon({ item, onClick, index }: {
       initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.05 }}
-      style={{ position: "absolute", left: pos.x, top: pos.y }}
+      style={{ position: "absolute", left: pos.x, top: pos.y, width: 90 }}
       onClick={() => {
         setSelected(true);
         setTimeout(() => {
@@ -140,7 +140,6 @@ function DesktopIcon({ item, onClick, index }: {
       }}
       onDoubleClick={onClick}
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
-      style={{ width: 90 }}
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
         <DocumentIcon />
