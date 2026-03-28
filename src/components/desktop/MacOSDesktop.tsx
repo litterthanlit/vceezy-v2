@@ -31,8 +31,7 @@ const DESKTOP_ITEMS = [
   { id: "lost-tapes", label: "Lost Tapes", type: "folder" as const },
   { id: "team", label: "Team", type: "folder" as const },
   { id: "about", label: "Vcente!", type: "folder" as const },
-  { id: "discord", label: "Discord", type: "app" as const, href: "https://discord.gg/mTTGvTYKaQ" },
-  { id: "x", label: "X", type: "app" as const, href: "https://x.com/VceezyNFT" },
+  { id: "socials", label: "Socials", type: "folder" as const },
 ];
 
 const APP_TITLES: Record<string, string> = {
@@ -47,6 +46,7 @@ const APP_TITLES: Record<string, string> = {
   team: "Team",
   collaborators: "Collaborators",
   "about-vceezy": "What is VCEEZY",
+  socials: "Socials",
 };
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
@@ -61,6 +61,25 @@ const APP_CONTENT: Record<string, React.ReactNode> = {
   team: <TeamSection />,
   collaborators: <CollaboratorsSection />,
   "about-vceezy": <AboutVceezySection />,
+  socials: (
+    <div className="space-y-4">
+      <h2 className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-6">Socials</h2>
+      <a href="https://discord.gg/mTTGvTYKaQ" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-black/[0.04] hover:bg-black/[0.02] transition-colors">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="9" fill="#5865F2" /><path d="M27.1 14.5a16.5 16.5 0 00-4.1-1.3.06.06 0 00-.07.03c-.18.32-.37.73-.51 1.06a15.2 15.2 0 00-4.6 0 10.6 10.6 0 00-.52-1.06.06.06 0 00-.06-.03c-1.43.25-2.8.68-4.11 1.3a.06.06 0 00-.03.02C10.6 18.3 9.9 22 10.24 25.65a.07.07 0 00.03.05 16.6 16.6 0 005.02 2.54.06.06 0 00.07-.02c.39-.53.73-1.09 1.03-1.68a.06.06 0 00-.03-.09 10.9 10.9 0 01-1.57-.75.06.06 0 01-.01-.1c.1-.08.21-.16.32-.25a.06.06 0 01.06-.01c3.29 1.5 6.85 1.5 10.1 0a.06.06 0 01.07.01c.1.08.21.17.31.25a.06.06 0 01 0 .1c-.5.3-1.02.54-1.57.75a.06.06 0 00-.04.09c.3.59.65 1.15 1.03 1.68a.06.06 0 00.07.02 16.5 16.5 0 005.03-2.54.06.06 0 00.02-.05c.4-4.13-.67-7.72-2.82-10.9a.05.05 0 00-.03-.03zM16.7 24c-.94 0-1.72-.87-1.72-1.93s.76-1.93 1.72-1.93c.97 0 1.74.88 1.72 1.93 0 1.06-.76 1.93-1.72 1.93zm6.36 0c-.95 0-1.72-.87-1.72-1.93s.76-1.93 1.72-1.93c.96 0 1.3.88 1.72 1.93 0 1.06-.76 1.93-1.72 1.93z" fill="white" /></svg>
+        <div>
+          <div className="text-sm font-medium text-[--color-text-primary]">Discord</div>
+          <div className="text-xs text-[--color-text-muted]">Join the VCEEZY community</div>
+        </div>
+      </a>
+      <a href="https://x.com/VceezyNFT" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 p-4 rounded-xl border border-black/[0.04] hover:bg-black/[0.02] transition-colors">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="9" fill="#000" /><path d="M24.3 12h2.56l-5.6 6.4L28 28h-5.16l-4.03-5.27L14.2 28H11.63l5.98-6.84L11.4 12h5.3l3.65 4.82L24.3 12zm-.9 14.37h1.42L16.1 13.46h-1.52l8.82 12.91z" fill="white" /></svg>
+        <div>
+          <div className="text-sm font-medium text-[--color-text-primary]">X / Twitter</div>
+          <div className="text-xs text-[--color-text-muted]">Follow @VceezyNFT</div>
+        </div>
+      </a>
+    </div>
+  ),
 };
 
 // macOS document icon — white page with folded corner and text lines
@@ -81,26 +100,6 @@ function DocumentIcon() {
       <rect x="9" y="32" width="20" height="1.5" rx="0.75" fill="#D0D0D0" />
       <rect x="9" y="37" width="14" height="1.5" rx="0.75" fill="#DCDCDC" />
       <rect x="9" y="42" width="22" height="1.5" rx="0.75" fill="#E4E4E4" />
-    </svg>
-  );
-}
-
-// Discord icon
-function DiscordIcon() {
-  return (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-      <rect width="48" height="48" rx="11" fill="#5865F2" />
-      <path d="M32.5 17.4a20 20 0 00-5-1.5.07.07 0 00-.08.04c-.22.38-.45.88-.62 1.28a18.4 18.4 0 00-5.6 0 12.8 12.8 0 00-.63-1.28.07.07 0 00-.08-.04c-1.73.3-3.4.82-4.97 1.57a.06.06 0 00-.03.03C12.86 22 12 26.5 12.4 30.92a.08.08 0 00.03.06 20 20 0 006.08 3.08.07.07 0 00.09-.03c.47-.64.89-1.32 1.25-2.03a.07.07 0 00-.04-.1 13.2 13.2 0 01-1.9-.91.07.07 0 01-.01-.12c.13-.1.26-.2.38-.3a.07.07 0 01.07-.01c3.99 1.82 8.3 1.82 12.25 0a.07.07 0 01.07.01c.13.1.26.2.39.3a.07.07 0 01 0 .12c-.61.35-1.24.65-1.91.91a.07.07 0 00-.04.1c.37.71.79 1.39 1.25 2.03a.07.07 0 00.09.03 20 20 0 006.09-3.08.07.07 0 00.03-.06c.48-5-.8-9.36-3.42-13.22a.06.06 0 00-.03-.03zM19.8 28.9c-1.14 0-2.08-1.05-2.08-2.34s.92-2.34 2.08-2.34c1.17 0 2.1 1.06 2.08 2.34 0 1.29-.92 2.34-2.08 2.34zm7.7 0c-1.15 0-2.08-1.05-2.08-2.34s.92-2.34 2.08-2.34c1.17 0 2.1 1.06 2.08 2.34 0 1.29-.92 2.34-2.08 2.34z" fill="white" />
-    </svg>
-  );
-}
-
-// X icon
-function XIcon() {
-  return (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-      <rect width="48" height="48" rx="11" fill="#000" />
-      <path d="M30 13h3.1l-6.8 7.7L34 35h-6.3l-4.9-6.4-5.6 6.4h-3.1l7.2-8.3L13.8 13h6.4l4.4 5.9L30 13zm-1.1 19.7h1.7L19.5 14.7h-1.8L28.9 32.7z" fill="white" />
     </svg>
   );
 }
@@ -129,9 +128,7 @@ function DesktopIcon({ item, onClick, index }: {
       style={{ width: 90 }}
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        {item.type === "folder" && <DocumentIcon />}
-        {item.id === "discord" && <DiscordIcon />}
-        {item.id === "x" && <XIcon />}
+        <DocumentIcon />
       </div>
       <span
         className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
