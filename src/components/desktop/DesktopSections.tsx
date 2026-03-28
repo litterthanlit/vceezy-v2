@@ -283,9 +283,17 @@ export function CollectionV1Section() {
       <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-4">
         The V1 Collection
       </motion.h2>
-      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-6">
-        The First Transmission. 111 pieces featuring 10 Classic designs, 10 Ultra Rare 1/1s, and The One.
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        Founded in 2021 as the first music NFT community on Hedera. Released November 12, 2021, V1 was one of the first NFT collections minted on Hedera. 10 &quot;Classic&quot; designs with 10 editions each. 10 animated &quot;Ultra Rare&quot; 1/1s. &quot;The One,&quot; the ultimate fusion of every design. Sold out instantly.
       </motion.p>
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        25 numbered &quot;VIP Membership&quot; CDs in silver and green granted exclusive access. The &quot;YGMI&quot; airdrop followed, with only 15 ever minted.
+      </motion.p>
+      <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.16 }} className="flex flex-wrap gap-3 mb-8">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">111 pieces</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">10 ultra rares</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">25 VIP CDs</span>
+      </motion.div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
         {v1Showcase.map((item, i) => (
           <motion.div
@@ -317,9 +325,13 @@ export function CollectionV2Section() {
       <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-4">
         The V2 Collection
       </motion.h2>
-      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-6">
-        500 handcrafted 3D NFTs. Sold out within minutes.
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        The first 500 of a 1,000-piece collection. Each 3D handcrafted NFT combined clean design with bold storytelling, expanding the VCEEZY universe. Even through an unexpected Hedera network outage, V2 sold out within minutes. V2 didn&apos;t just expand the universe. It proved the signal could not be stopped.
       </motion.p>
+      <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="flex flex-wrap gap-3 mb-8">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">1000 total pieces</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">3D handcrafted</span>
+      </motion.div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
         {[7, 42, 128, 263, 401].map((serial, i) => {
           const nft = COLLECTION.find((n) => n.serialNumber === serial);
@@ -395,9 +407,13 @@ export function LostTapesSection() {
       <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-3">
         Lost Tapes
       </motion.h2>
-      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-8">
-        Music has been static for centuries. LOST TAPES changes that. Fans and collectors step inside the creative process, collaborating with Vcente! and select artists to unlock tracks that evolve in real time.
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        Music has been static for centuries. LOST TAPES changes that. Fans and collectors step inside the creative process, collaborating with Vcente! and select artists to unlock tracks that evolve in real time. Songs exist as stems waiting to be discovered. Collect, combine, and complete them to bring the full song to life.
       </motion.p>
+      <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="flex flex-wrap gap-3 mb-8">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">&infin; evolving</span>
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">5 stem layers</span>
+      </motion.div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stems.map((stem, i) => (
@@ -427,9 +443,12 @@ export function LiftoffSection() {
       <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-3">
         The Liftoff
       </motion.h2>
-      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-8">
-        The first ever token-gated concert series on Hedera. Exclusive access, live music, and next generation experiences for holders only.
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-2xl leading-relaxed mb-4">
+        The first ever token-gated concert series on Hedera. Hosted in person by Vcente! in collaboration with HGraph Punks. Featured Grammy-nominated Nikki Flores and Heartbreak Alumni. Exclusive access, live music, and next generation experiences for holders only.
       </motion.p>
+      <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.12 }} className="flex flex-wrap gap-3 mb-8">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">1st token-gated on Hedera</span>
+      </motion.div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {["/images/liftoff-1.png", "/images/liftoff-2.png", "/images/liftoff-3.png"].map((src, i) => (
@@ -463,8 +482,14 @@ export function AboutVcenteSection() {
         </div>
         <h3 className="text-lg font-medium text-[--color-text-primary] mb-1">Vcente!</h3>
         <p className="text-sm text-[--color-text-muted] mb-4">Founder &middot; Artist &middot; Producer</p>
-        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-6">
-          Vcente! is a multi-platinum, #1 Billboard-winning artist, songwriter and producer whose work includes some of the world&apos;s most influential artists, including Rihanna. After years inside the traditional system, he saw where music stopped evolving. In 2021, he founded VCEEZY, a living music universe born on Planet Vercury, where music evolves, artists own their art and fans become part of the experience.
+        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
+          Vcente! is a multi-platinum, #1 Billboard-winning artist, songwriter and producer whose work includes some of the world&apos;s most influential artists, including Rihanna.
+        </p>
+        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
+          After years inside the traditional system, he saw where music stopped evolving — where creativity became formula and connection faded. In 2021, he founded VCEEZY, a living music universe born on Planet Vercury, where music evolves, artists own their art and fans become part of the experience. And you&apos;re invited.
+        </p>
+        <p className="text-sm text-[--color-text-secondary] leading-relaxed mb-4">
+          Co-authored HIP-920, the first music NFT metadata standard on Hedera. Established the framework for transparent royalties, credits, and creative ownership across the network.
         </p>
         <div className="flex flex-wrap gap-6">
           {artistStats.map((stat) => (
