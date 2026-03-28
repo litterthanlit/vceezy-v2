@@ -301,7 +301,6 @@ function getIconContent(item: (typeof DESKTOP_ITEMS)[number]) {
   if (item.id === "collection-v2") return <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />;
   if (item.id === "keys") return <KeyboardIcon />;
   if (item.id === "collection") return <GalleryIcon />;
-  if (item.id === "history") return <HistoryIcon />;
   if (item.id === "socials") return <SocialsIcon />;
   return <DocumentIcon color={item.color} />;
 }
