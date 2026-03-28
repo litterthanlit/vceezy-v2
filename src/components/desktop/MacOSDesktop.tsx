@@ -104,18 +104,33 @@ function DocumentIcon() {
   );
 }
 
+// Seeded positions — scattered but deterministic so they don't jump on re-render
+const ICON_POSITIONS = [
+  { x: 60, y: 20 },
+  { x: 200, y: 50 },
+  { x: 380, y: 15 },
+  { x: 520, y: 60 },
+  { x: 100, y: 170 },
+  { x: 300, y: 190 },
+  { x: 460, y: 160 },
+  { x: 140, y: 320 },
+  { x: 350, y: 310 },
+];
+
 function DesktopIcon({ item, onClick, index }: {
   item: (typeof DESKTOP_ITEMS)[number];
   onClick: () => void;
   index: number;
 }) {
   const [selected, setSelected] = useState(false);
+  const pos = ICON_POSITIONS[index % ICON_POSITIONS.length];
 
   return (
     <motion.button
       initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.05 }}
+      style={{ position: "absolute", left: pos.x, top: pos.y }}
       onClick={() => {
         setSelected(true);
         setTimeout(() => {
@@ -224,14 +239,14 @@ export default function MacOSDesktop() {
                 <VceezyLogo className="text-[--color-text-primary]" />
               </div>
             </motion.div>
-            {/* Desktop icons */}
+            {/* Desktop icons — scattered positions */}
             <motion.div
-              className="absolute top-4 left-6 pointer-events-auto"
+              className="absolute inset-0 pointer-events-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.4, delay: 0.1 }}
             >
-              <div className="grid grid-cols-2 gap-y-1 gap-x-2" style={{ gridAutoFlow: "column", gridTemplateRows: "repeat(5, auto)" }}>
+              <div className="relative w-full h-full">
                 {DESKTOP_ITEMS.map((item, i) => (
                   <DesktopIcon
                     key={item.id}
