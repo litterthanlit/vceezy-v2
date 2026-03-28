@@ -151,13 +151,13 @@ export default function MacOSDesktop() {
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      // ScrollVideoHero is now 400vh — trigger near the end when video is in corner
-      const triggerPoint = window.innerHeight * 2.8;
+      // ScrollVideoHero is 250vh — trigger when video is fully expanded
+      const triggerPoint = window.innerHeight * 1.2;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        window.scrollTo({ top: window.innerHeight * 3 });
+        window.scrollTo({ top: window.innerHeight * 1.5 });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -205,6 +205,28 @@ export default function MacOSDesktop() {
 
           {/* Desktop layer — fixed, full screen */}
           <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
+            {/* PiP video — animates from center to top-right corner */}
+            <motion.div
+              className="absolute pointer-events-auto"
+              initial={{ top: "50%", left: "50%", x: "-50%", y: "-50%", width: "60vw" }}
+              animate={{ top: 52, right: 16, left: "auto", x: 0, y: 0, width: 220 }}
+              transition={{ type: "spring", stiffness: 80, damping: 22, mass: 1.2 }}
+            >
+              <div
+                className="rounded-lg overflow-hidden"
+                style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.04)" }}
+              >
+                <video
+                  src="/media/vceezy-hero.mp4"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-auto block"
+                />
+              </div>
+            </motion.div>
+
             {/* Centered watermark logo */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="opacity-20 [&>svg]:h-[300px] [&>svg]:w-auto">
