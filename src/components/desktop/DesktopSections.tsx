@@ -276,6 +276,78 @@ export function CollectionSection() {
   );
 }
 
+export function CollectionV1Section() {
+  const fadeUp = useFadeUp(0);
+  return (
+    <div>
+      <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-4">
+        The V1 Collection
+      </motion.h2>
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-6">
+        The First Transmission. 111 pieces featuring 10 Classic designs, 10 Ultra Rare 1/1s, and The One.
+      </motion.p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {v1Showcase.map((item, i) => (
+          <motion.div
+            key={item.name}
+            initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+            className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+          >
+            <div className="aspect-square overflow-hidden relative">
+              <Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
+            </div>
+            <div className="p-2.5">
+              <p className="text-xs font-medium text-[--color-text-primary] truncate">{item.name}</p>
+              <p className="text-[10px] text-[--color-text-muted]">{item.desc}</p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function CollectionV2Section() {
+  const fadeUp = useFadeUp(0);
+  return (
+    <div>
+      <motion.h2 {...fadeUp} className="font-heading text-2xl font-medium tracking-tight text-[--color-text-primary] mb-4">
+        The V2 Collection
+      </motion.h2>
+      <motion.p {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.08 }} className="text-sm text-[--color-text-secondary] max-w-xl leading-relaxed mb-6">
+        500 handcrafted 3D NFTs. Sold out within minutes.
+      </motion.p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {[7, 42, 128, 263, 401].map((serial, i) => {
+          const nft = COLLECTION.find((n) => n.serialNumber === serial);
+          if (!nft) return null;
+          return (
+            <motion.div
+              key={serial}
+              initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
+              whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
+              className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+            >
+              <div className="aspect-square overflow-hidden relative">
+                <Image src={nft.image} alt={nft.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
+              </div>
+              <div className="p-2.5">
+                <p className="text-xs font-medium text-[--color-text-primary] truncate">{nft.name}</p>
+                <p className="text-[10px] text-[--color-text-muted]">#{nft.serialNumber} of 500</p>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function HistorySection() {
   const fadeUp = useFadeUp(0);
 
