@@ -176,15 +176,29 @@ function KeyboardIcon() {
 function GalleryIcon() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      <rect x="3" y="5" width="46" height="42" rx="6" fill="#B0B0B0" />
-      <rect x="1" y="3" width="46" height="42" rx="6" fill="#6C5CE7" />
-      <rect x="5" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
-      <rect x="25" y="7" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
-      <rect x="5" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.15)" />
-      <rect x="25" y="25" width="18" height="16" rx="2" fill="rgba(255,255,255,0.25)" />
-      <path d="M8 20l5-7 4 5 3-3 3 5H8z" fill="rgba(255,255,255,0.4)" />
-      <circle cx="19" cy="11" r="2.5" fill="rgba(255,255,255,0.5)" />
-      <path d="M28 38l5-7 4 5 3-3 3 5H28z" fill="rgba(255,255,255,0.4)" />
+      {/* Shadow */}
+      <rect x="3" y="5" width="46" height="42" rx="10" fill="#B0B0B0" />
+      {/* Body — VCEEZY dark */}
+      <rect x="1" y="3" width="46" height="42" rx="10" fill="#1A1A1A" />
+      {/* 2x2 grid */}
+      <rect x="5" y="7" width="17" height="16" rx="3" fill="#2a2a2a" />
+      <rect x="24" y="7" width="19" height="16" rx="3" fill="#2a2a2a" />
+      <rect x="5" y="25" width="17" height="16" rx="3" fill="#2a2a2a" />
+      <rect x="24" y="25" width="19" height="16" rx="3" fill="#2a2a2a" />
+      {/* Bear ears */}
+      <circle cx="10" cy="12" r="3" fill="#444" />
+      <circle cx="18" cy="12" r="3" fill="#444" />
+      {/* Bear head */}
+      <circle cx="14" cy="17" r="5" fill="#444" />
+      {/* Eyes */}
+      <circle cx="12" cy="16" r="1" fill="#85FF89" />
+      <circle cx="16" cy="16" r="1" fill="#85FF89" />
+      {/* V logo top-right */}
+      <text x="33" y="18" textAnchor="middle" fill="#85FF89" fontSize="10" fontFamily="monospace" fontWeight="bold">V</text>
+      {/* 500 count bottom-left */}
+      <text x="14" y="36" textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="6" fontFamily="monospace">500</text>
+      {/* VCZY bottom-right */}
+      <text x="33" y="36" textAnchor="middle" fill="#85FF89" fontSize="6" fontFamily="monospace" fontWeight="bold">VCZY</text>
     </svg>
   );
 }

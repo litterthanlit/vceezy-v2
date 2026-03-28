@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 export default function CursorDither() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
-  const trail = useRef<{ x: number; y: number; age: number }[]>([]);
+  const trail = useRef<{ x: number; y: number; age: number; size: number; drift: { dx: number; dy: number } }[]>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -31,44 +31,44 @@ export default function CursorDither() {
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw);
 
-      // Spawn particles every ~30ms
-      if (time - lastSpawn > 30 && mouse.current.x > 0) {
-        // Spawn 2-3 dithered dots near cursor
-        const count = 2 + Math.floor(Math.random() * 2);
+      // Spawn particles every ~25ms
+      if (time - lastSpawn > 25 && mouse.current.x > 0) {
+        const count = 4 + Math.floor(Math.random() * 4);
         for (let i = 0; i < count; i++) {
+          const spread = 40;
           trail.current.push({
-            x: mouse.current.x + (Math.random() - 0.5) * 16,
-            y: mouse.current.y + (Math.random() - 0.5) * 16,
+            x: mouse.current.x + (Math.random() - 0.5) * spread,
+            y: mouse.current.y + (Math.random() - 0.5) * spread,
             age: 0,
+            size: Math.random() < 0.3 ? 3 : Math.random() < 0.6 ? 2 : 1,
+            drift: { dx: (Math.random() - 0.5) * 0.8, dy: (Math.random() - 0.5) * 0.8 },
           });
         }
         lastSpawn = time;
       }
 
       // Cap trail length
-      if (trail.current.length > 60) {
-        trail.current = trail.current.slice(-60);
+      if (trail.current.length > 150) {
+        trail.current = trail.current.slice(-150);
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Draw trail
       for (let i = trail.current.length - 1; i >= 0; i--) {
         const p = trail.current[i];
         p.age++;
+        p.x += p.drift.dx;
+        p.y += p.drift.dy;
 
-        const life = 1 - p.age / 30; // fade over 30 frames (~500ms)
+        const life = 1 - p.age / 40; // fade over 40 frames (~660ms)
         if (life <= 0) {
           trail.current.splice(i, 1);
           continue;
         }
 
-        // Dither pattern: alternate between 1px and 2px dots
-        const size = p.age % 3 === 0 ? 2 : 1;
-        const alpha = life * 0.12; // very subtle
-
+        const alpha = life * 0.18;
         ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), size, size);
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
     };
 
