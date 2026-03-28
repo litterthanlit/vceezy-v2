@@ -1150,7 +1150,7 @@ const MOBILE_SECTIONS = [
   { id: "collection-v2", label: "V2 Collection", desc: "Expansion of the universe — 1000 pieces", color: "#9B59B6" },
   { id: "lost-tapes", label: "Lost Tapes", desc: "Unreleased tracks as NFTs", color: "#1ABC9C" },
   { id: "liftoff", label: "The Liftoff", desc: "Live events", color: "#E74C3C" },
-  { id: "about", label: "VCENTE!", desc: "The artist behind VCEEZY", color: "#FBBF24" },
+  { id: "about", label: "VCENTE!", desc: "The founder behind VCEEZY", color: "#FBBF24" },
   { id: "team", label: "Team", desc: "The crew", color: "#EF4444" },
   { id: "collection", label: "Collection", desc: "Browse the full NFT collection", color: "#6C5CE7" },
 ];
