@@ -2,10 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
+const CHARS = [".", ":", ";", "+", "*", "~", "0", "1", "#", "%", "x", "/", "\\"];
+
 export default function CursorDither() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
-  const trail = useRef<{ x: number; y: number; age: number; size: number; drift: { dx: number; dy: number } }[]>([]);
+  const trail = useRef<{ x: number; y: number; age: number; char: string; drift: { dx: number; dy: number } }[]>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -31,28 +33,29 @@ export default function CursorDither() {
     const draw = (time: number) => {
       frame = requestAnimationFrame(draw);
 
-      // Spawn particles every ~60ms (calmer)
-      if (time - lastSpawn > 60 && mouse.current.x > 0) {
+      if (time - lastSpawn > 70 && mouse.current.x > 0) {
         const count = 2 + Math.floor(Math.random() * 2);
         for (let i = 0; i < count; i++) {
-          const spread = 60;
+          const spread = 50;
           trail.current.push({
             x: mouse.current.x + (Math.random() - 0.5) * spread,
             y: mouse.current.y + (Math.random() - 0.5) * spread,
             age: 0,
-            size: Math.random() < 0.4 ? 2 : 1,
+            char: CHARS[Math.floor(Math.random() * CHARS.length)],
             drift: { dx: (Math.random() - 0.5) * 0.3, dy: (Math.random() - 0.5) * 0.3 },
           });
         }
         lastSpawn = time;
       }
 
-      // Cap trail length
-      if (trail.current.length > 80) {
-        trail.current = trail.current.slice(-80);
+      if (trail.current.length > 60) {
+        trail.current = trail.current.slice(-60);
       }
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
       for (let i = trail.current.length - 1; i >= 0; i--) {
         const p = trail.current[i];
@@ -60,15 +63,15 @@ export default function CursorDither() {
         p.x += p.drift.dx;
         p.y += p.drift.dy;
 
-        const life = 1 - p.age / 50; // fade over 50 frames (~830ms)
+        const life = 1 - p.age / 50;
         if (life <= 0) {
           trail.current.splice(i, 1);
           continue;
         }
 
-        const alpha = life * 0.06; // very low opacity
+        const alpha = life * 0.08;
         ctx.fillStyle = `rgba(0, 0, 0, ${alpha})`;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        ctx.fillText(p.char, Math.round(p.x), Math.round(p.y));
       }
     };
 
