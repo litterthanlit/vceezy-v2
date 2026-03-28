@@ -341,7 +341,7 @@ function DesktopIcon({
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
       <div
-        className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}
+        className={`flex items-center justify-center transition-transform scale-110 group-hover:scale-[1.15] ${selected ? "scale-100" : ""}`}
         onClick={() => {
           if (didDrag.current) return;
           setSelected(true);
