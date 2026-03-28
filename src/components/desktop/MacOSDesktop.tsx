@@ -290,6 +290,7 @@ function DesktopIcon({
   onClick,
   index,
   position,
+  onPositionChange,
   onContextMenu,
   hidden,
 }: {
@@ -297,16 +298,72 @@ function DesktopIcon({
   onClick: () => void;
   index: number;
   position: { x: number; y: number };
+  onPositionChange: (id: string, x: number, y: number) => void;
   onContextMenu: (e: React.MouseEvent, item: (typeof DESKTOP_ITEMS)[number]) => void;
   hidden?: boolean;
 }) {
   const [selected, setSelected] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const startRef = useRef({ x: 0, y: 0, moved: false });
 
   if (hidden) return null;
 
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    startRef.current = { x: e.clientX, y: e.clientY, moved: false };
+    setDragOffset({ x: 0, y: 0 });
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startRef.current.x;
+      const dy = ev.clientY - startRef.current.y;
+      if (!startRef.current.moved && Math.abs(dx) + Math.abs(dy) > 8) {
+        startRef.current.moved = true;
+        setDragging(true);
+      }
+      if (startRef.current.moved) {
+        setDragOffset({ x: dx, y: dy });
+      }
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      if (startRef.current.moved) {
+        const dx = ev.clientX - startRef.current.x;
+        const dy = ev.clientY - startRef.current.y;
+        onPositionChange(item.id, position.x + dx, position.y + dy);
+      }
+      setDragging(false);
+      setDragOffset({ x: 0, y: 0 });
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const handleClick = () => {
+    if (startRef.current.moved) return;
+    setSelected(true);
+    setTimeout(() => {
+      setSelected(false);
+      onClick();
+    }, 150);
+  };
+
   return (
     <div
-      style={{ position: "absolute", left: position.x, top: position.y, width: 100 }}
+      style={{
+        position: "absolute",
+        left: position.x + dragOffset.x,
+        top: position.y + dragOffset.y,
+        width: 100,
+        zIndex: dragging ? 9999 : undefined,
+        cursor: dragging ? "grabbing" : "pointer",
+      }}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
+      onDoubleClick={() => { if (!startRef.current.moved) onClick(); }}
       onContextMenu={(e) => {
         e.preventDefault();
         onContextMenu(e, item);
@@ -314,17 +371,9 @@ function DesktopIcon({
     >
       <motion.div
         initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ type: "spring", stiffness: 100, damping: 30, delay: index * 0.08 }}
-        className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
-        onClick={() => {
-          setSelected(true);
-          setTimeout(() => {
-            setSelected(false);
-            onClick();
-          }, 150);
-        }}
-        onDoubleClick={onClick}
+        animate={{ opacity: dragging ? 0.7 : 1, y: 0, filter: "blur(0px)" }}
+        transition={{ type: "spring", stiffness: 100, damping: 30, delay: dragging ? 0 : index * 0.08 }}
+        className="flex flex-col items-center gap-1 p-2 rounded-lg group"
       >
         <div
           className={`flex items-center justify-center transition-transform scale-[1.2] group-hover:scale-[1.28] ${selected ? "scale-110" : ""}`}
@@ -643,6 +692,7 @@ export default function MacOSDesktop() {
                       index={i}
                       position={getPosition(item.id)}
                       onClick={() => handleDesktopClick(item)}
+                      onPositionChange={handlePositionChange}
                       onContextMenu={handleIconContextMenu}
                       hidden={hiddenIcons.has(item.id)}
                     />
