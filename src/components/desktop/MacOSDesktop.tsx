@@ -876,6 +876,9 @@ export default function MacOSDesktop() {
               appTitles={APP_TITLES}
             />
 
+            {/* Onboarding hint */}
+            <OnboardingHint />
+
             {/* Dock — shows open windows */}
             <Dock
               openWindows={openWindows}
@@ -990,6 +993,62 @@ const DOCK_ICONS: Record<string, React.ReactNode> = {
     </svg>
   ),
 };
+
+function OnboardingHint() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("vceezy-onboarding-seen")) return;
+      sessionStorage.setItem("vceezy-onboarding-seen", "1");
+    } catch { /* ignore */ }
+
+    const showTimer = setTimeout(() => setVisible(true), 1200);
+    const hideTimer = setTimeout(() => setVisible(false), 6200);
+    return () => { clearTimeout(showTimer); clearTimeout(hideTimer); };
+  }, []);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          className="fixed bottom-16 left-1/2 z-[9998] pointer-events-auto"
+          style={{ x: "-50%" }}
+          initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+          transition={{ type: "spring", stiffness: 200, damping: 25 }}
+        >
+          <div
+            className="flex items-center gap-4 px-5 py-3 rounded-xl text-[13px]"
+            style={{
+              background: "rgba(0,0,0,0.75)",
+              backdropFilter: "blur(16px)",
+              WebkitBackdropFilter: "blur(16px)",
+              boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+            }}
+          >
+            <span className="text-white/90">Double-click to open</span>
+            <span className="text-white/30">|</span>
+            <span className="text-white/90">Right-click for options</span>
+            <span className="text-white/30">|</span>
+            <span className="text-white/90">
+              <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-[11px] font-mono">⌘K</kbd> to search
+            </span>
+            <button
+              onClick={() => setVisible(false)}
+              className="ml-1 text-white/40 hover:text-white/80 transition-colors"
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 function Dock({
   openWindows,
