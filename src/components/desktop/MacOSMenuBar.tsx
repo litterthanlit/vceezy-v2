@@ -152,7 +152,7 @@ export default function MacOSMenuBar({ onOpenApp, activeApp, onCloseApp, onOpenS
     { label: "Lost Tapes", action: () => onOpenApp("lost-tapes") },
     { label: "The Liftoff", action: () => onOpenApp("liftoff") },
     { separator: true },
-    { label: "About Vcente!", action: () => onOpenApp("about") },
+    { label: "About VCENTE!", action: () => onOpenApp("about") },
     { label: "Team", action: () => onOpenApp("team") },
     { label: "Collaborators", action: () => onOpenApp("collaborators") },
     { separator: true },
