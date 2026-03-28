@@ -31,6 +31,7 @@ import {
   PlayerPreviewSection,
 } from "./DesktopSections";
 import DesktopInstrument from "./DesktopInstrument";
+import DesktopDAW from "./DesktopDAW";
 
 // Desktop folder/file definitions
 const DESKTOP_ITEMS = [
@@ -44,6 +45,7 @@ const DESKTOP_ITEMS = [
   { id: "about", label: "VCENTE!", type: "folder" as const, color: "#FBBF24" },
   { id: "socials", label: "Socials", type: "folder" as const, color: "#E91E63" },
   { id: "keys", label: "Keys", type: "folder" as const, color: "#1A1A1A" },
+  { id: "daw", label: "DAW", type: "folder" as const, color: "#1A1A1A" },
   { id: "collection", label: "Collection", type: "folder" as const, color: "#6C5CE7" },
 ];
 
@@ -61,6 +63,7 @@ const APP_TITLES: Record<string, string> = {
   "about-vceezy": "What is VCEEZY",
   socials: "Socials",
   keys: "VCEEZY Keys",
+  daw: "VCEEZY DAW",
 };
 
 const APP_CONTENT: Record<string, React.ReactNode> = {
@@ -174,6 +177,36 @@ function KeyboardIcon() {
   );
 }
 
+function DAWIcon() {
+  return (
+    <svg width="52" height="44" viewBox="0 0 52 44" fill="none">
+      <rect x="2" y="4" width="48" height="38" rx="4" fill="#C0C0C0" />
+      <rect x="0" y="2" width="48" height="38" rx="4" fill="#1A1A1A" />
+      {/* Step grid — 4x4 */}
+      {[0, 1, 2, 3].map((row) =>
+        [0, 1, 2, 3].map((col) => (
+          <rect
+            key={`${row}-${col}`}
+            x={4 + col * 6}
+            y={6 + row * 5}
+            width={5}
+            height={4}
+            rx={0.5}
+            fill={(row + col) % 3 === 0 ? "#85FF89" : "rgba(133,255,137,0.15)"}
+          />
+        ))
+      )}
+      {/* Mini keyboard at bottom */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={i} x={28 + i * 4} y={10} width={3} height={16} rx={0.5} fill="white" />
+      ))}
+      {[0, 1, 3].map((i, idx) => (
+        <rect key={idx} x={30 + i * 4} y={10} width={2} height={9} rx={0.5} fill="#333" />
+      ))}
+    </svg>
+  );
+}
+
 function GalleryIcon() {
   return (
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
@@ -207,8 +240,7 @@ function GalleryIcon() {
 function NFTIcon({ src, label }: { src: string; label: string }) {
   return (
     <div className="relative" style={{ width: 52, height: 56 }}>
-      <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-xl bg-black/20" />
-      <div className="relative w-[52px] h-[52px] rounded-xl overflow-hidden border-2 border-white shadow-sm">
+      <div className="relative w-[52px] h-[52px] rounded-lg overflow-hidden border border-black/10">
         <img src={src} alt={label} className="w-full h-full object-cover" loading="lazy" draggable={false} />
       </div>
     </div>
@@ -231,6 +263,7 @@ const ICON_POSITIONS: Record<string, { x: number; y: number }> = {
   "lost-tapes": { x: 700, y: 80 },
   liftoff: { x: 830, y: 95 },
   keys: { x: 960, y: 75 },
+  daw: { x: 960, y: 210 },
   // People cluster — bottom-left
   team: { x: 80, y: 320 },
   about: { x: 200, y: 340 },
@@ -253,6 +286,7 @@ const ITEM_DESCRIPTIONS: Record<string, string> = {
   about: "About Vcente — the artist at the center of the VCEEZY universe.",
   socials: "Find VCEEZY on Discord and X / Twitter.",
   keys: "Play the VCEEZY keyboard instrument.",
+  daw: "VCEEZY DAW — step sequencer, synth, and beat maker.",
   collection: "Browse the full NFT collection.",
 };
 
@@ -301,6 +335,7 @@ function getIconContent(item: (typeof DESKTOP_ITEMS)[number]) {
   if (item.id === "collection-v1") return <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />;
   if (item.id === "collection-v2") return <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />;
   if (item.id === "keys") return <KeyboardIcon />;
+  if (item.id === "daw") return <DAWIcon />;
   if (item.id === "collection") return <GalleryIcon />;
   if (item.id === "socials") return <SocialsIcon />;
   return <DocumentIcon color={item.color} />;
@@ -809,7 +844,7 @@ export default function MacOSDesktop() {
 
             {/* Open windows — multiple supported */}
             <AnimatePresence>
-              {openWindows.filter((id) => id !== "keys").map((id) => (
+              {openWindows.filter((id) => id !== "keys" && id !== "daw").map((id) => (
                 <MacOSWindow
                   key={id}
                   title={APP_TITLES[id] || ""}
@@ -825,8 +860,11 @@ export default function MacOSDesktop() {
               ))}
             </AnimatePresence>
 
-            {/* Keys — standalone DAW plugin */}
+            {/* Keys — standalone synth plugin */}
             <DesktopInstrument isOpen={openWindows.includes("keys")} onClose={() => closeApp("keys")} />
+
+            {/* DAW — standalone beat maker */}
+            <DesktopDAW isOpen={openWindows.includes("daw")} onClose={() => closeApp("daw")} />
 
             {/* Context menu */}
             <AnimatePresence>
@@ -988,6 +1026,24 @@ const DOCK_ICONS: Record<string, React.ReactNode> = {
       {[0, 1, 3].map((i, idx) => (
         <rect key={idx} x={7 + i * 4} y={10} width={2} height={7} rx={0.5} fill="#333" />
       ))}
+    </svg>
+  ),
+  daw: (
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="6" fill="#1A1A1A" />
+      {[0, 1, 2, 3].map((row) =>
+        [0, 1, 2, 3].map((col) => (
+          <rect
+            key={`${row}-${col}`}
+            x={4 + col * 5}
+            y={5 + row * 5}
+            width={4}
+            height={4}
+            rx={0.5}
+            fill={(row + col) % 3 === 0 ? "#85FF89" : "rgba(133,255,137,0.2)"}
+          />
+        ))
+      )}
     </svg>
   ),
   collection: (

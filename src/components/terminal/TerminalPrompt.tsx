@@ -12,6 +12,7 @@ export const COMMANDS = [
   { script: "collaborators", label: "Signal partners", loading: "Loading signal partners...", hidden: false },
   { script: "midi", label: "Play MIDI keyboard", loading: "Initializing synthesizer...", hidden: false },
   { script: "drums", label: "Play drum machine", loading: "Loading drum machine...", hidden: false },
+  { script: "daw", label: "Open DAW beat maker", loading: "Initializing DAW...", hidden: false },
   { script: "merch", label: "Restricted area", loading: "", hidden: false },
   { script: "matrix", label: "???", loading: "", hidden: true },
 ] as const;

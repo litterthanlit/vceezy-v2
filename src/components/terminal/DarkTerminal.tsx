@@ -14,6 +14,7 @@ import CrewCard from "@/components/archive/CrewCard";
 import DataGutter from "@/components/archive/DataGutter";
 import MidiKeyboard from "@/components/terminal/MidiKeyboard";
 import DrumPad from "@/components/terminal/DrumPad";
+import VceezyDAW from "@/components/daw/VceezyDAW";
 import MatrixRain from "@/components/terminal/MatrixRain";
 import TerminalWindow from "@/components/terminal/TerminalWindow";
 
@@ -415,6 +416,13 @@ export default function DarkTerminal() {
               <motion.div key="drums" {...sectionAnim} className="mt-4">
                 {backButton}
                 <DrumPad />
+              </motion.div>
+            )}
+
+            {activeSection === "daw" && (
+              <motion.div key="daw" {...sectionAnim} className="mt-4">
+                {backButton}
+                <VceezyDAW variant="terminal" />
               </motion.div>
             )}
           </AnimatePresence>
