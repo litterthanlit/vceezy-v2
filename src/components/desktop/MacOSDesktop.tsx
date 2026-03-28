@@ -629,7 +629,7 @@ export default function MacOSDesktop() {
       {!bootDone && <BootScreen onComplete={() => setBootDone(true)} />}
 
       <div className="bg-[--color-bg] min-h-screen">
-        <div className={phase === "desktop" ? "relative z-[9991] pointer-events-none" : ""}>
+        <div className={phase === "desktop" ? "relative z-[5] pointer-events-none" : ""}>
           <ScrollVideoHero />
         </div>
 
@@ -712,7 +712,7 @@ export default function MacOSDesktop() {
                   title={APP_TITLES[id] || ""}
                   isOpen={true}
                   onClose={() => closeApp(id)}
-                  style={{ zIndex: 9950 + windowOrder.indexOf(id) }}
+                  style={{ zIndex: 9993 + windowOrder.indexOf(id) }}
                   onMouseDown={() => focusWindow(id)}
                 >
                   {APP_CONTENT[id]}
