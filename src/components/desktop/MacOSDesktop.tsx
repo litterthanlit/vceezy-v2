@@ -260,9 +260,17 @@ function HistoryIcon() {
     <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
       <rect x="3" y="5" width="46" height="42" rx="10" fill="#C0C0C0" />
       <rect x="1" y="3" width="46" height="42" rx="10" fill="#F5A623" />
-      {/* Double rewind arrows */}
-      <path d="M22 14L10 24l12 10" stroke="rgba(255,255,255,0.9)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M36 14L24 24l12 10" stroke="rgba(255,255,255,0.55)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* Book spine */}
+      <rect x="10" y="10" width="4" height="28" rx="1" fill="rgba(255,255,255,0.35)" />
+      {/* Book cover */}
+      <rect x="14" y="10" width="24" height="28" rx="2" fill="rgba(255,255,255,0.25)" />
+      {/* Pages */}
+      <rect x="16" y="12" width="20" height="24" rx="1" fill="rgba(255,255,255,0.5)" />
+      {/* Text lines */}
+      <line x1="19" y1="17" x2="33" y2="17" stroke="rgba(245,166,35,0.5)" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="19" y1="21" x2="30" y2="21" stroke="rgba(245,166,35,0.35)" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="19" y1="25" x2="32" y2="25" stroke="rgba(245,166,35,0.35)" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="19" y1="29" x2="28" y2="29" stroke="rgba(245,166,35,0.35)" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
