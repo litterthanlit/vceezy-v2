@@ -293,6 +293,7 @@ function DesktopIcon({
   onPositionChange,
   onContextMenu,
   hidden,
+  darkWallpaper,
 }: {
   item: (typeof DESKTOP_ITEMS)[number];
   onClick: () => void;
@@ -301,6 +302,7 @@ function DesktopIcon({
   onPositionChange: (id: string, x: number, y: number) => void;
   onContextMenu: (e: React.MouseEvent, item: (typeof DESKTOP_ITEMS)[number]) => void;
   hidden?: boolean;
+  darkWallpaper?: boolean;
 }) {
   const [selected, setSelected] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -382,9 +384,9 @@ function DesktopIcon({
         </div>
         <span
           className={`text-[13px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors pointer-events-none ${
-            selected ? "bg-[#3478F6] text-white" : "text-[--color-text-primary]"
+            selected ? "bg-[#3478F6] text-white" : darkWallpaper ? "text-white" : "text-[--color-text-primary]"
           }`}
-          style={{ textShadow: selected ? "none" : "0 0 8px rgba(255,255,255,0.8)" }}
+          style={{ textShadow: selected ? "none" : darkWallpaper ? "0 1px 4px rgba(0,0,0,0.6)" : "0 0 8px rgba(255,255,255,0.8)" }}
         >
           {item.label}
         </span>
@@ -695,6 +697,7 @@ export default function MacOSDesktop() {
                       onPositionChange={handlePositionChange}
                       onContextMenu={handleIconContextMenu}
                       hidden={hiddenIcons.has(item.id)}
+                      darkWallpaper={WALLPAPERS.find((w) => w.key === wallpaper)?.isDark}
                     />
                   ))}
                 </div>

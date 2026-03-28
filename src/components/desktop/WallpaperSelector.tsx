@@ -10,6 +10,7 @@ export interface Wallpaper {
   label: string;
   preview: string; // CSS background string
   background: string; // Full CSS applied to desktop
+  isDark?: boolean; // true if wallpaper is dark — icons should use white text
 }
 
 export const WALLPAPERS: Wallpaper[] = [
@@ -30,6 +31,7 @@ export const WALLPAPERS: Wallpaper[] = [
     label: "Dark Mesh",
     preview: "linear-gradient(135deg, #0A0E1A 0%, #1A1040 50%, #0D1B2A 100%)",
     background: "linear-gradient(135deg, #0A0E1A 0%, #1A1040 50%, #0D1B2A 100%)",
+    isDark: true,
   },
   {
     key: "vceezy",
@@ -42,6 +44,7 @@ export const WALLPAPERS: Wallpaper[] = [
     label: "Catalina",
     preview: "linear-gradient(160deg, #1A2980 0%, #26D0CE 100%)",
     background: "linear-gradient(160deg, #1A2980 0%, #26D0CE 100%)",
+    isDark: true,
   },
 ];
 
