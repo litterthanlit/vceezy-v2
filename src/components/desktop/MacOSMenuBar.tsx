@@ -11,7 +11,7 @@ import NotificationCenter from "./NotificationCenter";
 interface MenuBarProps {
   onOpenApp: (id: string) => void;
   activeApp: string | null;
-  onCloseApp: () => void;
+  onCloseApp: (id?: string) => void;
   onOpenSpotlight?: () => void;
   onChangeWallpaper?: () => void;
 }

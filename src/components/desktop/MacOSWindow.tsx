@@ -9,9 +9,11 @@ interface MacOSWindowProps {
   isOpen: boolean;
   onClose: () => void;
   onBack?: () => void;
+  style?: React.CSSProperties;
+  onMouseDown?: () => void;
 }
 
-export default function MacOSWindow({ title, children, isOpen, onClose, onBack }: MacOSWindowProps) {
+export default function MacOSWindow({ title, children, isOpen, onClose, onBack, style, onMouseDown }: MacOSWindowProps) {
   const [minimized, setMinimized] = useState(false);
 
   // Reset minimized state when window opens
@@ -34,22 +36,18 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack }
       <AnimatePresence>
         {isOpen && !minimized && (
           <motion.div
-            className="fixed inset-0 z-[9999] flex items-center justify-center"
+            className="fixed inset-0 flex items-center justify-center pointer-events-none"
+            style={{ zIndex: style?.zIndex ?? 9999, ...style }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            {/* Transparent backdrop */}
-            <motion.div
-              className="absolute inset-0"
-              onClick={onClose}
-            />
-
             {/* Window */}
             <motion.div
               layoutId={`window-${title}`}
-              className="relative w-[90vw] max-w-4xl max-h-[85vh] rounded-xl overflow-hidden flex flex-col"
+              className="relative w-[90vw] max-w-4xl max-h-[85vh] rounded-xl overflow-hidden flex flex-col pointer-events-auto"
+              onMouseDown={onMouseDown}
               style={{
                 background: "var(--color-bg)",
                 boxShadow: "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",

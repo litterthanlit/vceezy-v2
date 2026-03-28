@@ -215,19 +215,28 @@ function NFTIcon({ src, label }: { src: string; label: string }) {
 }
 
 // Seeded positions — scattered across the desktop, deterministic
-const ICON_POSITIONS = [
-  { x: 50, y: 70 },
-  { x: 300, y: 80 },
-  { x: 550, y: 60 },
-  { x: 800, y: 90 },
-  { x: 130, y: 230 },
-  { x: 450, y: 260 },
-  { x: 700, y: 210 },
-  { x: 60, y: 400 },
-  { x: 350, y: 420 },
-  { x: 620, y: 380 },
-  { x: 200, y: 520 },
-];
+// Grouped icon positions — clustered by section
+// Music (top-right): Player, Lost Tapes, Liftoff, Keys
+// Collection (top-left): V1, V2, Collection
+// About (bottom-left): What is VCEEZY, History, Vcente!, Team
+// Other (bottom-right): Socials
+const ICON_POSITIONS: Record<string, { x: number; y: number }> = {
+  // Collection cluster — top-left
+  "about-vceezy": { x: 60, y: 80 },
+  "collection-v1": { x: 180, y: 95 },
+  "collection-v2": { x: 300, y: 75 },
+  collection: { x: 420, y: 90 },
+  // Music cluster — top-right
+  "lost-tapes": { x: 700, y: 80 },
+  liftoff: { x: 830, y: 95 },
+  keys: { x: 960, y: 75 },
+  // People cluster — bottom-left
+  team: { x: 80, y: 320 },
+  about: { x: 200, y: 340 },
+  history: { x: 320, y: 310 },
+  // Other — bottom-right
+  socials: { x: 750, y: 350 },
+};
 
 const ICON_POSITIONS_KEY = "vceezy-icon-positions";
 
@@ -353,7 +362,8 @@ export default function MacOSDesktop() {
   const router = useRouter();
   const [bootDone, setBootDone] = useState(false);
   const [phase, setPhase] = useState<"scrolling" | "desktop">("scrolling");
-  const [activeApp, setActiveApp] = useState<string | null>(null);
+  const [openWindows, setOpenWindows] = useState<string[]>([]);
+  const [windowOrder, setWindowOrder] = useState<string[]>([]); // z-index order, last = top
   const [isMobile, setIsMobile] = useState(false);
 
   // Icon positions — loaded from localStorage, fallback to ICON_POSITIONS
@@ -423,25 +433,15 @@ export default function MacOSDesktop() {
   }, []);
 
   const getPosition = useCallback(
-    (id: string, index: number) => {
+    (id: string) => {
       if (iconPositions[id]) return iconPositions[id];
-      return ICON_POSITIONS[index % ICON_POSITIONS.length];
+      return ICON_POSITIONS[id] || { x: 60, y: 80 };
     },
     [iconPositions]
   );
 
   const sortIcons = useCallback(() => {
-    const next: Record<string, { x: number; y: number }> = {};
-    const cols = 8;
-    const startX = 50;
-    const startY = 70;
-    const stepX = 110;
-    const stepY = 130;
-    DESKTOP_ITEMS.forEach((item, i) => {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      next[item.id] = { x: startX + col * stepX, y: startY + row * stepY };
-    });
+    const next: Record<string, { x: number; y: number }> = { ...ICON_POSITIONS };
     setIconPositions(next);
     try {
       localStorage.setItem(ICON_POSITIONS_KEY, JSON.stringify(next));
@@ -486,11 +486,17 @@ export default function MacOSDesktop() {
   }, []);
 
   const openApp = useCallback((id: string) => {
-    setActiveApp(id);
+    setOpenWindows((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setWindowOrder((prev) => [...prev.filter((w) => w !== id), id]);
   }, []);
 
-  const closeApp = useCallback(() => {
-    setActiveApp(null);
+  const closeApp = useCallback((id: string) => {
+    setOpenWindows((prev) => prev.filter((w) => w !== id));
+    setWindowOrder((prev) => prev.filter((w) => w !== id));
+  }, []);
+
+  const focusWindow = useCallback((id: string) => {
+    setWindowOrder((prev) => [...prev.filter((w) => w !== id), id]);
   }, []);
 
   const handleDesktopClick = useCallback(
@@ -551,13 +557,6 @@ export default function MacOSDesktop() {
               });
             },
           },
-          { separator: true },
-          {
-            label: "Move to Trash",
-            action: () => {
-              setHiddenIcons((prev) => new Set([...prev, item.id]));
-            },
-          },
         ],
       });
     },
@@ -592,8 +591,8 @@ export default function MacOSDesktop() {
             <CursorDither />
             <MacOSMenuBar
               onOpenApp={openApp}
-              activeApp={activeApp}
-              onCloseApp={closeApp}
+              activeApp={windowOrder.length > 0 ? windowOrder[windowOrder.length - 1] : null}
+              onCloseApp={() => { if (windowOrder.length > 0) closeApp(windowOrder[windowOrder.length - 1]); }}
               onOpenSpotlight={() => setSpotlightOpen(true)}
               onChangeWallpaper={() => setWallpaperOpen(true)}
             />
@@ -646,7 +645,7 @@ export default function MacOSDesktop() {
                       key={item.id}
                       item={item}
                       index={i}
-                      position={getPosition(item.id, i)}
+                      position={getPosition(item.id)}
                       onPositionChange={handlePositionChange}
                       onClick={() => handleDesktopClick(item)}
                       onContextMenu={handleIconContextMenu}
@@ -657,21 +656,24 @@ export default function MacOSDesktop() {
               </motion.div>
             </div>
 
-            {/* Active app window — keys renders standalone */}
+            {/* Open windows — multiple supported */}
             <AnimatePresence>
-              {activeApp && activeApp !== "keys" && (
+              {openWindows.filter((id) => id !== "keys").map((id) => (
                 <MacOSWindow
-                  title={APP_TITLES[activeApp] || ""}
-                  isOpen={!!activeApp}
-                  onClose={closeApp}
+                  key={id}
+                  title={APP_TITLES[id] || ""}
+                  isOpen={true}
+                  onClose={() => closeApp(id)}
+                  style={{ zIndex: 10 + windowOrder.indexOf(id) }}
+                  onMouseDown={() => focusWindow(id)}
                 >
-                  {APP_CONTENT[activeApp]}
+                  {APP_CONTENT[id]}
                 </MacOSWindow>
-              )}
+              ))}
             </AnimatePresence>
 
             {/* Keys — standalone DAW plugin */}
-            <DesktopInstrument isOpen={activeApp === "keys"} onClose={closeApp} />
+            <DesktopInstrument isOpen={openWindows.includes("keys")} onClose={() => closeApp("keys")} />
 
             {/* Context menu */}
             <AnimatePresence>
