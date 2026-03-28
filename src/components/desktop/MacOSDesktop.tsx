@@ -168,6 +168,25 @@ function RocketIcon() {
   );
 }
 
+// NFT icon — shows actual NFT artwork in a rounded frame
+function NFTIcon({ src, label }: { src: string; label: string }) {
+  return (
+    <div className="relative" style={{ width: 52, height: 56 }}>
+      {/* Shadow */}
+      <div className="absolute inset-0 translate-x-0.5 translate-y-0.5 rounded-xl bg-black/20" />
+      {/* Frame */}
+      <div className="relative w-[52px] h-[52px] rounded-xl overflow-hidden border-2 border-white shadow-sm">
+        <img
+          src={src}
+          alt={label}
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  );
+}
+
 // Seeded positions — scattered across the desktop, deterministic
 const ICON_POSITIONS = [
   { x: 40, y: 30 },
@@ -206,7 +225,11 @@ function DesktopIcon({ item, onClick, index }: {
       className="flex flex-col items-center gap-1 p-2 rounded-lg cursor-pointer group"
     >
       <div className={`flex items-center justify-center transition-transform group-hover:scale-105 ${selected ? "scale-95" : ""}`}>
-        {item.id === "lost-tapes" ? <CassetteIcon /> : item.id === "liftoff" ? <RocketIcon /> : <DocumentIcon color={item.color} />}
+        {item.id === "lost-tapes" ? <CassetteIcon />
+          : item.id === "liftoff" ? <RocketIcon />
+          : item.id === "collection-v1" ? <NFTIcon src="/images/v1/ultra-rare/college-bear-ur.gif" label="V1" />
+          : item.id === "collection-v2" ? <NFTIcon src="https://bafybeia2k35wbean7iggwbwbdd7bndqjpfkgvd7qq42pql2c6lofmo27ii.ipfs.dweb.link/1.png" label="V2" />
+          : <DocumentIcon color={item.color} />}
       </div>
       <span
         className={`text-[12px] font-medium text-center leading-tight px-2 py-0.5 rounded transition-colors ${
