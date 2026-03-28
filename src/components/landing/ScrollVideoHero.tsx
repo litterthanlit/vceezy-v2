@@ -19,7 +19,7 @@ export default function ScrollVideoHero() {
   const borderRadius = useTransform(scrollYProgress, [0.5, 0.9], [16, 8]);
 
   return (
-    <div ref={containerRef} className="h-[650vh] relative z-0">
+    <div ref={containerRef} className="h-[500vh] relative z-0">
       <div className="sticky top-0 h-screen flex items-center justify-center">
         {/* Outer wrapper — handles entrance animation only */}
         <motion.div
