@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import ScrollVideoHero from "@/components/landing/ScrollVideoHero";
@@ -149,10 +149,8 @@ function DesktopIcon({ item, onClick, index }: {
 export default function MacOSDesktop() {
   const router = useRouter();
   const [phase, setPhase] = useState<"scrolling" | "desktop">("scrolling");
-  const [videoInCorner, setVideoInCorner] = useState(false);
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const pipVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -161,39 +159,21 @@ export default function MacOSDesktop() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
+  // ScrollVideoHero is 500vh — trigger when video is settled in corner (~90% through)
   useEffect(() => {
     if (phase !== "scrolling") return;
     const onScroll = () => {
-      // ScrollVideoHero is 250vh — trigger when video is fully expanded
-      const triggerPoint = window.innerHeight * 1.2;
+      const triggerPoint = window.innerHeight * 3.6;
       if (window.scrollY >= triggerPoint) {
         setPhase("desktop");
         document.body.style.overflow = "hidden";
         document.body.classList.add("desktop-active");
-        window.scrollTo({ top: window.innerHeight * 1.5 });
+        // Lock at the end of the container so sticky video stays in corner
+        window.scrollTo({ top: window.innerHeight * 4 });
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [phase]);
-
-  // Wait for the PiP video to play through once, then move to corner
-  useEffect(() => {
-    if (phase !== "desktop") return;
-    const video = pipVideoRef.current;
-    if (!video) return;
-
-    const onEnded = () => {
-      // One full play done — enable loop and move to corner
-      video.loop = true;
-      video.play();
-      setVideoInCorner(true);
-    };
-
-    // Don't loop initially so `ended` event fires after one play
-    video.loop = false;
-    video.addEventListener("ended", onEnded);
-    return () => video.removeEventListener("ended", onEnded);
   }, [phase]);
 
   useEffect(() => {
@@ -225,10 +205,8 @@ export default function MacOSDesktop() {
 
   return (
     <div className="bg-[--color-bg] min-h-screen">
-      {/* Hide scroll video once desktop mode is active */}
-      <div className={phase === "desktop" ? "invisible" : ""}>
-        <ScrollVideoHero />
-      </div>
+      {/* Video stays visible — scroll drives it to the corner */}
+      <ScrollVideoHero />
 
       {phase === "desktop" && (
         <>
@@ -240,47 +218,23 @@ export default function MacOSDesktop() {
 
           {/* Desktop layer — fixed, full screen */}
           <div className="fixed inset-0 z-[9990] pt-[48px] pointer-events-none">
-            {/* PiP video — sits centered, then moves to top-right corner */}
-            <motion.div
-              className="absolute pointer-events-auto"
-              animate={videoInCorner
-                ? { top: 52, right: 16, left: "auto", x: 0, y: 0, width: 220 }
-                : { top: "50%", left: "50%", x: "-50%", y: "-50%", width: "55vw" }
-              }
-              transition={{ type: "spring", stiffness: 80, damping: 22, mass: 1.2 }}
-            >
-              <div
-                className="rounded-lg overflow-hidden"
-                style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.1), 0 0 0 1px rgba(0,0,0,0.04)" }}
-              >
-                <video
-                  ref={pipVideoRef}
-                  src="/media/vceezy-hero.mp4"
-                  autoPlay
-                  muted
-                  playsInline
-                  className="w-full h-auto block"
-                />
-              </div>
-            </motion.div>
-
-            {/* Centered watermark logo — fades in with icons */}
+            {/* Centered watermark logo */}
             <motion.div
               className="absolute inset-0 flex items-center justify-center"
               initial={{ opacity: 0 }}
-              animate={{ opacity: videoInCorner ? 1 : 0 }}
-              transition={{ duration: 0.6 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
             >
               <div className="opacity-20 [&>svg]:h-[300px] [&>svg]:w-auto">
                 <VceezyLogo className="text-[--color-text-primary]" />
               </div>
             </motion.div>
-            {/* Desktop icons — appear after video starts moving to corner */}
+            {/* Desktop icons */}
             <motion.div
               className="absolute top-4 left-6 pointer-events-auto"
               initial={{ opacity: 0 }}
-              animate={{ opacity: videoInCorner ? 1 : 0 }}
-              transition={{ duration: 0.4 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
             >
               <div className="grid grid-cols-2 gap-y-1 gap-x-2" style={{ gridAutoFlow: "column", gridTemplateRows: "repeat(5, auto)" }}>
                 {DESKTOP_ITEMS.map((item, i) => (
