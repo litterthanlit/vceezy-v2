@@ -670,7 +670,7 @@ export default function MacOSDesktop() {
 
               {/* PiP video — top right corner, click to expand */}
               <motion.div
-                className="absolute top-3 right-3 pointer-events-auto cursor-pointer"
+                className="absolute top-14 right-3 pointer-events-auto cursor-pointer"
                 initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                 transition={{ type: "spring", stiffness: 200, damping: 25, delay: 0.3 }}
