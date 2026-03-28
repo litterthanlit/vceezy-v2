@@ -1207,7 +1207,7 @@ function MobileFallback() {
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto px-5 py-6">
+            <div className="flex-1 overflow-y-auto px-5 py-6 bg-[--color-bg]">
               {content}
             </div>
           </motion.div>
