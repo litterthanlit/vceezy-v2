@@ -414,7 +414,7 @@ export default function FinderWindow({
                               <BlueFolderIcon />
                             )}
                           </div>
-                          <span className="text-[11px] text-white/60 text-center leading-tight">
+                          <span className="text-[13px] text-white/60 text-center leading-tight">
                             {folder.label}
                           </span>
                         </motion.button>
