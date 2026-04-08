@@ -69,12 +69,13 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
     <AnimatePresence>
       {isOpen && !minimized && (
         <motion.div
-          className="fixed inset-0 flex items-center justify-center pointer-events-none"
+          className="fixed inset-0 flex items-center justify-center"
           style={{ zIndex: style?.zIndex ?? 9999, ...style }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
+          onClick={onClose}
         >
           <motion.div
             className={`relative overflow-hidden flex flex-col pointer-events-auto ${
@@ -83,6 +84,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
                 : "w-[90vw] max-w-4xl max-h-[85vh] rounded-xl"
             }`}
             onMouseDown={onMouseDown}
+            onClick={(e) => e.stopPropagation()}
             style={{
               background: "var(--color-bg)",
               boxShadow: isMobile ? "none" : "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",
