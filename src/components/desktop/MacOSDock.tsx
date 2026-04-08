@@ -19,34 +19,8 @@ const DOCK_APPS: DockApp[] = [
     label: "Finder",
     action: "open-finder",
     icon: (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-        {/* macOS Finder — iconic two-tone face */}
-        <defs>
-          <linearGradient id="dock-finder-bg" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#68C8ED" />
-            <stop offset="100%" stopColor="#1A73E8" />
-          </linearGradient>
-        </defs>
-        <rect width="48" height="48" rx="11" fill="url(#dock-finder-bg)" />
-        {/* Two-tone face split — left light, right dark */}
-        <clipPath id="dock-finder-clip">
-          <rect x="8" y="8" width="32" height="32" rx="4" />
-        </clipPath>
-        <g clipPath="url(#dock-finder-clip)">
-          {/* Left half — lighter blue face */}
-          <rect x="8" y="8" width="16" height="32" fill="rgba(255,255,255,0.2)" />
-          {/* Right half — darker */}
-          <rect x="24" y="8" width="16" height="32" fill="rgba(0,0,0,0.15)" />
-        </g>
-        {/* Left eye — dark oval */}
-        <ellipse cx="18" cy="21" rx="2" ry="3" fill="white" />
-        {/* Right eye — white oval */}
-        <ellipse cx="30" cy="21" rx="2" ry="3" fill="#1A1A1A" />
-        {/* Nose line */}
-        <line x1="24" y1="18" x2="24" y2="28" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
-        {/* Smile */}
-        <path d="M16 30q8 6 16 0" stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/images/finder-app-icon.png" alt="Finder" width={48} height={48} className="rounded-[11px]" draggable={false} />
     ),
   },
   {
@@ -54,19 +28,8 @@ const DOCK_APPS: DockApp[] = [
     label: "Photos",
     action: "open-photos",
     icon: (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-        {/* Rainbow flower / Photos icon */}
-        <rect width="48" height="48" rx="11" fill="white" />
-        {/* 8 petals in a flower arrangement */}
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FF3B30" fillOpacity="0.85" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FF9500" fillOpacity="0.85" transform="rotate(45 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FFCC00" fillOpacity="0.85" transform="rotate(90 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#34C759" fillOpacity="0.85" transform="rotate(135 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#00C7BE" fillOpacity="0.85" transform="rotate(180 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#007AFF" fillOpacity="0.85" transform="rotate(225 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#5856D6" fillOpacity="0.85" transform="rotate(270 24 24)" />
-        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#AF52DE" fillOpacity="0.85" transform="rotate(315 24 24)" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/images/photos-app-icon.png" alt="Photos" width={48} height={48} className="rounded-[11px]" draggable={false} />
     ),
   },
   {
