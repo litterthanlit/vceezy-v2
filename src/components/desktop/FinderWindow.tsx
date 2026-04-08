@@ -198,18 +198,24 @@ export default function FinderWindow({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="w-[90vw] max-w-[800px] h-[70vh] max-h-[560px] rounded-xl overflow-hidden flex flex-col select-none"
-          style={{
-            boxShadow:
-              "0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08)",
-            ...style,
-          }}
-          initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
-          animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-          exit={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          onMouseDown={onMouseDown}
+          className="fixed inset-0 z-[9995] flex items-center justify-center pointer-events-none"
+          style={style}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
         >
+          <motion.div
+            className="w-[90vw] max-w-[800px] h-[70vh] max-h-[560px] rounded-xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            style={{
+              boxShadow:
+                "0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08)",
+            }}
+            initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
+            animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+            exit={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            onMouseDown={onMouseDown}
+          >
           {/* ----------------------------------------------------------------- */}
           {/* Title bar                                                         */}
           {/* ----------------------------------------------------------------- */}
@@ -431,6 +437,7 @@ export default function FinderWindow({
               <span>{folderCount} items</span>
             </div>
           )}
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

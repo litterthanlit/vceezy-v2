@@ -20,19 +20,32 @@ const DOCK_APPS: DockApp[] = [
     action: "open-finder",
     icon: (
       <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-        {/* macOS Finder — blue gradient face */}
+        {/* macOS Finder — iconic two-tone face */}
         <defs>
-          <linearGradient id="finder-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#6EC1E4" />
-            <stop offset="100%" stopColor="#2176FF" />
+          <linearGradient id="dock-finder-bg" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#68C8ED" />
+            <stop offset="100%" stopColor="#1A73E8" />
           </linearGradient>
         </defs>
-        <rect width="48" height="48" rx="11" fill="url(#finder-bg)" />
-        {/* Simplified Finder face */}
-        <path d="M16 16v16h2V16h-2z" fill="white" fillOpacity="0.95" />
-        <path d="M30 16v16h2V16h-2z" fill="white" fillOpacity="0.95" />
-        <path d="M20 30c0-2 2-4 4-4s4 2 4 4" stroke="white" strokeOpacity="0.95" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <line x1="14" y1="24" x2="34" y2="24" stroke="white" strokeOpacity="0.3" strokeWidth="1" />
+        <rect width="48" height="48" rx="11" fill="url(#dock-finder-bg)" />
+        {/* Two-tone face split — left light, right dark */}
+        <clipPath id="dock-finder-clip">
+          <rect x="8" y="8" width="32" height="32" rx="4" />
+        </clipPath>
+        <g clipPath="url(#dock-finder-clip)">
+          {/* Left half — lighter blue face */}
+          <rect x="8" y="8" width="16" height="32" fill="rgba(255,255,255,0.2)" />
+          {/* Right half — darker */}
+          <rect x="24" y="8" width="16" height="32" fill="rgba(0,0,0,0.15)" />
+        </g>
+        {/* Left eye — dark oval */}
+        <ellipse cx="18" cy="21" rx="2" ry="3" fill="white" />
+        {/* Right eye — white oval */}
+        <ellipse cx="30" cy="21" rx="2" ry="3" fill="#1A1A1A" />
+        {/* Nose line */}
+        <line x1="24" y1="18" x2="24" y2="28" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+        {/* Smile */}
+        <path d="M16 30q8 6 16 0" stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
       </svg>
     ),
   },
