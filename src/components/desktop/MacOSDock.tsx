@@ -89,13 +89,12 @@ function DockIcon({ app, onClick, active }: DockIconProps) {
         onClick={() => onClick(app)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative cursor-pointer flex items-center justify-center"
-        style={{ width: 64, height: 64 }}
+        className="relative cursor-pointer flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16"
         animate={{ y: hovered ? -10 : 0 }}
         transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
         whileTap={{ scale: 0.95, transition: { duration: 0.1 } }}
       >
-        <div className="w-full h-full flex items-center justify-center">
+        <div className="w-full h-full flex items-center justify-center [&>img]:w-full [&>img]:h-full [&>svg]:w-full [&>svg]:h-full">
           {app.icon}
         </div>
       </motion.button>
@@ -151,7 +150,7 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
 
   return (
     <motion.div
-      className="fixed bottom-[12%] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-3 px-4 py-3"
+      className="fixed bottom-[8%] sm:bottom-[10%] md:bottom-[12%] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3"
       style={{
         borderRadius: "22px",
         background: "rgba(255,255,255,0.15)",

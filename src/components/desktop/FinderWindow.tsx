@@ -226,7 +226,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-[92vw] max-w-[960px] h-[78vh] max-h-[680px] rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-full h-full sm:w-[92vw] sm:max-w-[960px] sm:h-[78vh] sm:max-h-[680px] sm:rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -378,7 +378,7 @@ export default function FinderWindow({
                   <div className="text-[11px] text-white/25 font-medium uppercase tracking-wider mb-4">
                     Folders
                   </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
                     {filteredFolders.map((folder, i) => {
                       const isDiscord = folder.id === "discord";
                       const isX = folder.id === "x";
