@@ -47,7 +47,7 @@ const DOCK_APPS: DockApp[] = [
     action: "portal",
     icon: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/images/vceezy-app-icon.png" alt="VCEEZY" width={64} height={64} className="rounded-[14px]" draggable={false} />
+      <img src="/images/vceezy-app-icon.png" alt="VCEEZY" width={58} height={58} className="rounded-[12px]" draggable={false} />
     ),
   },
 ];

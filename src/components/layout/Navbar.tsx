@@ -115,8 +115,8 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Theme toggle — hidden on homepage (dock has portal switch) */}
-          {!isHome && <ThemeToggle />}
+          {/* Theme toggle */}
+          <ThemeToggle />
 
           <ConnectButton />
 

@@ -170,10 +170,10 @@ export default function FinderWindow({
   const dragRef = useRef({ startX: 0, startY: 0, origX: 0, origY: 0 });
 
   // Sync activeTab when parent changes initialTab (e.g. dock Photos icon)
+  // Always sync — even if Finder is already open on a different tab
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
+    setActiveTab(initialTab);
+    setSearch("");
   }, [initialTab]);
 
   // Reset position when window opens
