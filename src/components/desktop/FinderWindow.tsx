@@ -74,15 +74,19 @@ function BlueFolderIcon() {
 
 function DiscordFolderIcon() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/images/discord-icon.webp" alt="Discord" width={68} height={68} className="rounded-xl" draggable={false} />
+    <div className="w-[68px] h-[68px] rounded-[16px] overflow-hidden flex-shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/discord-icon.webp" alt="Discord" className="w-full h-full object-cover" draggable={false} />
+    </div>
   );
 }
 
 function XFolderIcon() {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/images/x-icon.png" alt="X" width={68} height={68} className="rounded-xl" draggable={false} />
+    <div className="w-[68px] h-[68px] rounded-[16px] overflow-hidden flex-shrink-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/x-icon.png" alt="X" className="w-full h-full object-cover" draggable={false} />
+    </div>
   );
 }
 
