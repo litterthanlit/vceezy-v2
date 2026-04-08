@@ -88,8 +88,8 @@ function SidebarVceezyIcon({ active = false }: { active?: boolean }) {
   const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -103,8 +103,8 @@ function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
   const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -119,8 +119,8 @@ function SidebarMerchIcon({ active = false }: { active?: boolean }) {
   const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -139,7 +139,7 @@ function SidebarMerchIcon({ active = false }: { active?: boolean }) {
 function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
   const color = active ? "#0A84FF" : "#6B6B6B";
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+    <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
       <circle cx="7" cy="7" r="5.5" stroke={color} strokeWidth="1" />
       <ellipse cx="7" cy="7" rx="2.5" ry="5.5" stroke={color} strokeWidth="1" />
       <line x1="1.5" y1="7" x2="12.5" y2="7" stroke={color} strokeWidth="1" />
@@ -228,7 +228,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-full h-full sm:w-[92vw] sm:max-w-[960px] sm:h-[78vh] sm:max-h-[680px] sm:rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-full h-full sm:w-[94vw] sm:max-w-[1152px] sm:h-[82vh] sm:max-h-[816px] sm:rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -360,7 +360,7 @@ export default function FinderWindow({
                         : "text-white/50 hover:bg-white/[0.05] hover:text-white/70"
                     }`}
                   >
-                    <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
+                    <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
                       <IconComponent active={isActive} />
                     </span>
                     {item.label}
