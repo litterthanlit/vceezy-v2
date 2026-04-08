@@ -224,7 +224,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-full h-full sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] sm:rounded-[14px] overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-[94vw] h-[80vh] max-h-[600px] rounded-[14px] sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -245,9 +245,9 @@ export default function FinderWindow({
           {/* Main layout: sidebar (full height) | right column               */}
           {/* ----------------------------------------------------------------- */}
           <div className="flex flex-1 overflow-hidden">
-            {/* Sidebar — full height, top to bottom */}
+            {/* Sidebar — full height, hidden on mobile */}
             <div
-              className="w-[216px] shrink-0 flex flex-col overflow-y-auto"
+              className="hidden sm:flex w-[216px] shrink-0 flex-col overflow-y-auto"
               style={{
                 background: "rgba(0,0,0,0.2)",
                 borderRight: "1px solid rgba(255,255,255,0.06)",
@@ -295,9 +295,32 @@ export default function FinderWindow({
 
             {/* Right column — title bar + content + bottom bar */}
             <div className="flex-1 flex flex-col overflow-hidden">
-              {/* Title bar */}
+              {/* Mobile: traffic lights + tab bar */}
+              <div className="sm:hidden shrink-0" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+                  <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#FF5F57] cursor-pointer" aria-label="Close" />
+                  <button onClick={onMinimize} className="w-3 h-3 rounded-full bg-[#FEBC2E] cursor-pointer" aria-label="Minimize" />
+                  <div className="w-3 h-3 rounded-full bg-[#28C840]" />
+                  <span className="ml-2 text-[14px] text-white font-semibold">Desktop</span>
+                </div>
+                <div className="flex px-2 pb-1">
+                  {SIDEBAR_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => { setActiveTab(item.id); setSearch(""); }}
+                      className={`flex-1 py-1.5 text-[11px] font-medium text-center rounded-md transition-colors ${
+                        activeTab === item.id ? "text-[#0A84FF] bg-[#0A84FF]/10" : "text-white/50"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Title bar (desktop only) */}
               <div
-                className="shrink-0 cursor-grab active:cursor-grabbing"
+                className="hidden sm:block shrink-0 cursor-grab active:cursor-grabbing"
                 style={{
                   background: "rgba(255,255,255,0.02)",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
