@@ -11,7 +11,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useColorScheme } from "@/hooks/useColorScheme";
 
 const NAV_LINKS = [
-  { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/#lost-tapes" },
+  { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/lost-tapes" },
   { label: "Player", darkLabel: "PLAYER", href: "/player" },
   { label: "Collection", darkLabel: "COLLECTION", href: "/collection" },
 ];
@@ -23,83 +23,38 @@ export default function Navbar() {
   const isDark = scheme === "dark";
   const isHome = pathname === "/";
 
-  // Show navbar on scroll up, hide on scroll down (desktop only)
-  // On mobile: always visible after passing video intro
-  // On homepage in light mode: stay hidden until user scrolls past the video intro
-  // In dark mode: always visible (no video intro)
-  const [navVisible, setNavVisible] = useState(!isHome || isDark);
+  // On homepage in light mode, force dark styling (dark video wallpaper)
+  const forceDark = isHome && !isDark;
+  const visualDark = isDark || forceDark;
+
+  // Navbar visibility:
+  // - Homepage: always visible
+  // - Other pages: show on scroll up, hide on scroll down
+  const [navVisible, setNavVisible] = useState(true);
   const lastY = useRef(0);
-  const passedIntro = useRef(!isHome || isDark);
-  const isMobile = useRef(false);
-
-  // Force navbar visible when switching to dark mode
-  useEffect(() => {
-    if (isDark) {
-      setNavVisible(true);
-      passedIntro.current = true;
-    }
-  }, [isDark]);
 
   useEffect(() => {
-    isMobile.current = window.innerWidth < 768;
     lastY.current = window.scrollY;
 
-    // On mobile, show navbar immediately (no video intro gate)
-    if (isMobile.current) {
-      passedIntro.current = true;
+    if (isHome) {
       setNavVisible(true);
+      return;
     }
-
-    const onResize = () => {
-      isMobile.current = window.innerWidth < 768;
-      if (isMobile.current && !passedIntro.current) {
-        passedIntro.current = true;
-        setNavVisible(true);
-      }
-    };
 
     const onScroll = () => {
       const y = window.scrollY;
 
-      // If macOS desktop is active (light mode homepage), keep navbar hidden
-      if (document.body.classList.contains("desktop-active")) {
-        setNavVisible(false);
-        return;
-      }
-
-      // On homepage in light mode, don't show until past the video section
-      if (!passedIntro.current) {
-        const threshold = isMobile.current ? window.innerHeight * 0.4 : window.innerHeight * 2;
-        if (y > threshold) {
-          passedIntro.current = true;
-          setNavVisible(true);
-        } else {
-          lastY.current = y;
-          return;
-        }
-      }
-
-      // Mobile: always visible after intro
-      if (isMobile.current) {
-        setNavVisible(true);
-        lastY.current = y;
-        return;
-      }
-
-      // Desktop: hide on scroll down, show on scroll up
       if (Math.abs(y - lastY.current) > 5) {
-        setNavVisible(y < lastY.current);
+        setNavVisible(y < lastY.current || y < 10);
         lastY.current = y;
       }
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [isHome]);
 
   return (
     <motion.nav
@@ -112,47 +67,49 @@ export default function Navbar() {
       className={cn(
         "fixed top-0 left-0 right-0 z-[9999]",
         "pt-[env(safe-area-inset-top)]",
-        "bg-bg/85 backdrop-blur-xl dark:backdrop-blur-none dark:bg-[#0c0c0f]",
-        "shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-none",
-        "border-b border-transparent dark:border-border"
+        visualDark
+          ? "bg-[#0c0c0f]/85 backdrop-blur-xl border-b border-white/10"
+          : "bg-bg/85 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.04)] border-b border-transparent"
       )}
       style={{ pointerEvents: navVisible ? "auto" : "none" }}
     >
-      <div className="flex items-center justify-between px-5 sm:px-8 h-16 dark:h-14 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between px-5 sm:px-8 h-16 max-w-7xl mx-auto">
         {/* Brand */}
         <Link href="/" className="flex items-center group">
-          {/* Light mode: inline SVG logo with pulse animation */}
-          <VceezyLogo className="dark:hidden text-text-primary" />
-          {/* Dark mode: OG logo */}
-          <img
-            src="/images/vceezy-nav-logo-og.svg"
-            alt="VCEEZY"
-            className="hidden dark:inline h-5 w-auto"
-          />
+          {visualDark ? (
+            <VceezyLogo className="text-white" />
+          ) : (
+            <VceezyLogo className="text-text-primary" />
+          )}
         </Link>
 
         {/* Right side — nav links + connect button pushed right */}
-        <div className="flex items-center gap-8 dark:gap-6">
+        <div className="flex items-center gap-8">
           {/* Nav links — desktop */}
-          <div className="hidden md:flex items-center gap-7 dark:gap-6">
-            {NAV_LINKS.map(({ label, darkLabel, href }) => {
+          <div className="hidden md:flex items-center gap-7">
+            {NAV_LINKS.map(({ label, href }) => {
               const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
               return (
                 <Link
                   key={href}
                   href={href}
                   className={cn(
-                    "relative text-[13px] dark:text-sm dark:uppercase tracking-normal dark:tracking-[2px]",
-                    "transition-colors duration-150",
+                    "relative text-[13px] tracking-normal transition-colors duration-150",
                     "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                    isActive
-                      ? "text-text-primary dark:text-text-secondary font-medium dark:font-normal"
-                      : "text-text-muted hover:text-text-primary dark:hover:text-text-secondary font-normal dark:font-normal",
-                    !darkLabel && "dark:hidden"
+                    visualDark
+                      ? cn(
+                          isActive
+                            ? "text-white font-medium px-3 py-1 rounded-md border border-white/20"
+                            : "text-white/50 hover:text-white/80 font-normal"
+                        )
+                      : cn(
+                          isActive
+                            ? "text-text-primary font-medium px-3 py-1 rounded-md border border-black/10"
+                            : "text-text-muted hover:text-text-primary font-normal"
+                        ),
                   )}
                 >
-                  <span className="dark:hidden">{label}</span>
-                  {darkLabel && <span className="hidden dark:inline">{darkLabel}</span>}
+                  {label}
                 </Link>
               );
             })}
@@ -171,20 +128,19 @@ export default function Navbar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             className={cn(
               "md:hidden p-2.5 rounded-lg",
-              "text-text-secondary hover:text-text-primary hover:bg-accent-soft",
-              "dark:hover:bg-transparent dark:hover:text-text-secondary",
               "transition-colors duration-150",
-              "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
+              "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
+              visualDark
+                ? "text-white/50 hover:text-white/80 hover:bg-transparent"
+                : "text-text-secondary hover:text-text-primary hover:bg-accent-soft"
             )}
           >
-            {/* Light mode — clean SVG */}
             <svg
               width="18"
               height="18"
               viewBox="0 0 18 18"
               fill="none"
               aria-hidden="true"
-              className="dark:hidden"
             >
               {menuOpen ? (
                 <path
@@ -202,8 +158,6 @@ export default function Navbar() {
                 />
               )}
             </svg>
-            {/* Dark mode — text glyph */}
-            <span className="hidden dark:inline text-base leading-none">☰</span>
           </button>
         </div>
       </div>
@@ -213,14 +167,12 @@ export default function Navbar() {
         <div
           className={cn(
             "md:hidden flex flex-col",
-            // Light: rounded card with shadow, floating below the bar
-            "mx-3 mb-3 rounded-[--radius-panel] shadow-[--shadow-dropdown]",
-            "bg-surface dark:bg-bg dark:rounded-none dark:shadow-none dark:mx-0 dark:mb-0",
-            "border border-border",
-            "px-4 py-3 gap-1 dark:gap-4 dark:px-4 dark:py-3"
+            visualDark
+              ? "mx-0 mb-0 rounded-none shadow-none bg-[#0c0c0f]/95 backdrop-blur-xl border-b border-white/10 px-4 py-3 gap-4"
+              : "mx-3 mb-3 rounded-[--radius-panel] shadow-[--shadow-dropdown] bg-surface border border-border px-4 py-3 gap-1"
           )}
         >
-          {NAV_LINKS.map(({ label, darkLabel, href }) => {
+          {NAV_LINKS.map(({ label, href }) => {
             const isActive = href.startsWith("/#") ? pathname === "/" : pathname === href;
             return (
               <Link
@@ -228,19 +180,22 @@ export default function Navbar() {
                 href={href}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
-                  // Light: row with hover background
-                  "flex items-center gap-2 px-3 py-2.5 rounded-lg dark:rounded-none dark:px-0 dark:py-0",
-                  "text-sm dark:text-sm dark:uppercase tracking-normal dark:tracking-[2px]",
-                  "transition-colors duration-150",
+                  "flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm tracking-normal transition-colors duration-150",
                   "focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2",
-                  isActive
-                    ? "bg-accent-soft text-text-primary font-medium dark:bg-transparent dark:text-text-secondary dark:font-normal"
-                    : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal dark:font-normal dark:text-text-muted dark:hover:bg-transparent dark:hover:text-text-secondary",
-                  !darkLabel && "dark:hidden"
+                  visualDark
+                    ? cn(
+                        isActive
+                          ? "bg-white/10 text-white font-medium"
+                          : "text-white/50 hover:bg-white/5 hover:text-white/80 font-normal"
+                      )
+                    : cn(
+                        isActive
+                          ? "bg-accent-soft text-text-primary font-medium"
+                          : "text-text-secondary hover:bg-accent-soft hover:text-text-primary font-normal"
+                      ),
                 )}
               >
-                <span className="dark:hidden">{label}</span>
-                {darkLabel && <span className="hidden dark:inline">{darkLabel}</span>}
+                {label}
               </Link>
             );
           })}

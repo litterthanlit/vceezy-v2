@@ -1,107 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import CrewCard from "@/components/archive/CrewCard";
 import { COLLECTION } from "@/data/collection";
 import { useFadeUp } from "./animations";
-
-// ---------------------------------------------------------------------------
-// Glitch reveal text
-// ---------------------------------------------------------------------------
-
-const GLITCH_POOL = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ#!*@:"/;.+-=';
-
-function GlitchText({ text, className, delay = 0, duration = 10 }: { text: string; className?: string; delay?: number; duration?: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-80px" });
-  const [display, setDisplay] = useState(() =>
-    text.split("").map((c) => c === " " ? " " : GLITCH_POOL[Math.floor(Math.random() * GLITCH_POOL.length)]).join("")
-  );
-  const revealed = useRef<boolean[]>(new Array(text.length).fill(false));
-
-  useEffect(() => {
-    if (!isInView) return;
-    const chars = text.split("");
-    let revealCount = 0;
-    let delayTimer: ReturnType<typeof setTimeout>;
-    let scrambleInterval: ReturnType<typeof setInterval>;
-    let revealTimeout: ReturnType<typeof setTimeout>;
-
-    const scheduleReveal = () => {
-      const nonSpaceCount = chars.filter((c) => c !== " ").length;
-      const avgInterval = (duration * 1000) / Math.max(nonSpaceCount, 1);
-      const wait = avgInterval * 0.5 + Math.random() * avgInterval;
-      revealTimeout = setTimeout(() => {
-        const unrevealed = chars.map((_, i) => i).filter((i) => !revealed.current[i] && chars[i] !== " ");
-        if (unrevealed.length === 0) {
-          revealCount = chars.length;
-          clearInterval(scrambleInterval);
-          setDisplay(text);
-          return;
-        }
-        const idx = unrevealed[Math.floor(Math.random() * unrevealed.length)];
-        revealed.current[idx] = true;
-        revealCount++;
-        if (revealCount >= chars.filter((c) => c !== " ").length) {
-          clearInterval(scrambleInterval);
-          setDisplay(text);
-        } else {
-          scheduleReveal();
-        }
-      }, wait);
-    };
-
-    delayTimer = setTimeout(() => {
-      scrambleInterval = setInterval(() => {
-        setDisplay(
-          chars.map((c, i) => {
-            if (revealed.current[i]) return c;
-            if (c === " ") return " ";
-            if (Math.random() < 0.3) return display[i] ?? GLITCH_POOL[0];
-            return GLITCH_POOL[Math.floor(Math.random() * GLITCH_POOL.length)];
-          }).join("")
-        );
-      }, 80);
-      scheduleReveal();
-    }, delay);
-
-    return () => {
-      clearTimeout(delayTimer);
-      clearInterval(scrambleInterval);
-      clearTimeout(revealTimeout);
-    };
-  }, [isInView]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return (
-    <motion.span
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0.3, filter: "blur(3px)" }}
-      animate={isInView ? { opacity: 1, filter: "blur(0px)" } : {}}
-      transition={{ type: "spring", stiffness: 40, damping: 20, delay: delay / 1000 }}
-    >
-      {display.split("").map((char, i) => (
-        <motion.span
-          key={i}
-          animate={revealed.current?.[i]
-            ? { opacity: 1, y: 0 }
-            : { opacity: [0.4, 0.9, 0.5], y: [0, -1, 1, 0] }
-          }
-          transition={revealed.current?.[i]
-            ? { type: "spring", stiffness: 300, damping: 20 }
-            : { duration: 0.8, repeat: Infinity, repeatType: "mirror" as const }
-          }
-          style={{ display: "inline-block", minWidth: char === " " ? "0.25em" : undefined }}
-        >
-          {char}
-        </motion.span>
-      ))}
-    </motion.span>
-  );
-}
+import GlitchText from "@/components/ui/GlitchText";
 
 // ---------------------------------------------------------------------------
 // Data
@@ -232,7 +137,7 @@ export function CollectionSection() {
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+            className="rounded-2xl border border-[--color-border] overflow-hidden bg-[--color-surface] shadow-[--shadow-card]"
           >
             <div className="aspect-square overflow-hidden relative">
               <Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
@@ -263,7 +168,7 @@ export function CollectionSection() {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
               whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-              className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+              className="rounded-2xl border border-[--color-border] overflow-hidden bg-[--color-surface] shadow-[--shadow-card]"
             >
               <div className="aspect-square overflow-hidden relative">
                 <Image src={nft.image} alt={nft.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
@@ -306,7 +211,7 @@ export function CollectionV1Section() {
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+            className="rounded-2xl border border-[--color-border] overflow-hidden bg-[--color-surface] shadow-[--shadow-card]"
           >
             <div className="aspect-square overflow-hidden relative">
               <Image src={item.image} alt={item.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
@@ -347,7 +252,7 @@ export function CollectionV2Section() {
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ type: "spring", stiffness: 100, damping: 30, delay: i * 0.08 }}
               whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-              className="rounded-2xl border border-black/[0.04] overflow-hidden bg-white shadow-[--shadow-card]"
+              className="rounded-2xl border border-[--color-border] overflow-hidden bg-[--color-surface] shadow-[--shadow-card]"
             >
               <div className="aspect-square overflow-hidden relative">
                 <Image src={nft.image} alt={nft.name} fill sizes="(max-width: 640px) 50vw, 20vw" className="object-cover" />
@@ -422,6 +327,15 @@ export function LostTapesSection() {
         <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-black/[0.04] text-[--color-text-secondary]">5 stem layers</span>
       </motion.div>
 
+      <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.14 }} className="mb-8">
+        <Link
+          href="/lost-tapes"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[--color-accent] text-[--color-surface] text-[13px] font-medium tracking-[1px] uppercase hover:scale-[1.02] hover:shadow-[0_4px_12px_rgba(0,0,0,0.12)] active:scale-[0.97] transition-all"
+        >
+          Farm Lost Tapes
+        </Link>
+      </motion.div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stems.map((stem, i) => (
           <motion.div
@@ -429,7 +343,7 @@ export function LostTapesSection() {
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: i * 0.08 }}
             whileHover={{ y: -4, transition: { type: "spring", stiffness: 300, damping: 20 } }}
-            className="rounded-2xl bg-white border border-black/[0.04] shadow-[--shadow-card] p-6"
+            className="rounded-2xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] p-6"
           >
             <div className="text-xs font-medium tracking-widest uppercase mb-3 text-[--color-text-muted]">{stem.num}</div>
             <div className="text-sm font-medium text-[--color-text-primary] mb-1">{stem.name}</div>
@@ -483,7 +397,7 @@ export function AboutVcenteSection() {
         Founder
       </motion.h2>
 
-      <motion.div {...fadeUp} className="rounded-2xl bg-white border border-black/[0.04] shadow-[--shadow-card] overflow-hidden p-8">
+      <motion.div {...fadeUp} className="rounded-2xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] overflow-hidden p-8">
         <div className="w-40 rounded-xl overflow-hidden mb-3">
           <Image src="/images/vcente.png" alt="Vcente!" width={160} height={160} className="w-full h-auto" />
         </div>
@@ -570,7 +484,7 @@ export function PlayerPreviewSection() {
   return (
     <div className="text-center py-8">
       <div className="mb-6">
-        <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-neutral-100 to-neutral-50 flex items-center justify-center mb-4">
+        <div className="w-20 h-20 mx-auto rounded-2xl bg-[--color-surface] border border-[--color-border] flex items-center justify-center mb-4">
           <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
             <path d="M12 8l12 8-12 8V8z" fill="var(--color-text-secondary)" />
           </svg>
