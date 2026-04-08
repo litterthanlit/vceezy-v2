@@ -85,7 +85,7 @@ function XFolderIcon() {
   return (
     <div className="w-[68px] h-[68px] rounded-[16px] overflow-hidden flex-shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/x-icon.png" alt="X" className="w-full h-full object-cover" draggable={false} />
+      <img src="/images/x-icon.png" alt="X" className="w-[90%] h-[90%] object-contain m-auto" draggable={false} />
     </div>
   );
 }
