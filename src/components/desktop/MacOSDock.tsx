@@ -167,10 +167,10 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
           height: size,
         }}
         animate={bouncing ? {
-          y: [0, -12, 0, -5, 0],
-          transition: { duration: 0.4, ease: "easeInOut", times: [0, 0.25, 0.5, 0.75, 1] },
+          y: [0, -14, 0],
+          transition: { type: "spring", stiffness: 400, damping: 15 },
         } : {}}
-        whileTap={{ scale: 0.92, transition: { duration: 0.1 } }}
+        whileTap={{ scale: 0.92, transition: { type: "spring", stiffness: 400, damping: 20 } }}
       >
         <div className="w-full h-full flex items-center justify-center">
           {app.icon}
