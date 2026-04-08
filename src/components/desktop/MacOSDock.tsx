@@ -37,27 +37,8 @@ const DOCK_APPS: DockApp[] = [
     label: "DAW",
     action: "open-daw",
     icon: (
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-        {/* Step sequencer grid */}
-        <rect width="64" height="64" rx="14" fill="#1A1A1A" />
-        {/* 4x4 grid of pads */}
-        {[0, 1, 2, 3].map((row) =>
-          [0, 1, 2, 3].map((col) => {
-            const active = (row === 0 && col === 0) || (row === 1 && col === 1) || (row === 2 && col === 2) || (row === 0 && col === 3) || (row === 3 && col === 1);
-            return (
-              <rect
-                key={`${row}-${col}`}
-                x={12 + col * 11}
-                y={12 + row * 11}
-                width="9"
-                height="9"
-                rx="2"
-                fill={active ? "#4AFF7F" : "rgba(255,255,255,0.12)"}
-              />
-            );
-          })
-        )}
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/images/daw-app-icon.png" alt="DAW" width={64} height={64} className="rounded-[14px]" draggable={false} />
     ),
   },
   {
