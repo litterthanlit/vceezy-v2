@@ -140,9 +140,9 @@ function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
   const color = active ? "#5865F2" : "#6B6B6B";
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-      <circle cx="5" cy="6" r="3" stroke={color} strokeWidth="1" fill="none" />
-      <circle cx="9" cy="6" r="3" stroke={color} strokeWidth="1" fill="none" />
-      <path d="M5 9.5c0 1.5 1.5 2.5 2 2.5s2-1 2-2.5" stroke={color} strokeWidth="1" strokeLinecap="round" fill="none" />
+      <circle cx="7" cy="7" r="5.5" stroke={color} strokeWidth="1" />
+      <ellipse cx="7" cy="7" rx="2.5" ry="5.5" stroke={color} strokeWidth="1" />
+      <line x1="1.5" y1="7" x2="12.5" y2="7" stroke={color} strokeWidth="1" />
     </svg>
   );
 }
