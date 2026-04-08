@@ -95,7 +95,8 @@ function XFolderIcon() {
   );
 }
 
-function SidebarVceezyIcon() {
+function SidebarVceezyIcon({ active = false }: { active?: boolean }) {
+  const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
       width="14"
@@ -103,13 +104,14 @@ function SidebarVceezyIcon() {
       viewBox="0 0 14 14"
       fill="none"
     >
-      <rect x="1" y="2" width="12" height="8" rx="1" stroke="currentColor" strokeWidth="1" fill="none" />
-      <path d="M5 12h4M7 10v2" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+      <rect x="1" y="2" width="12" height="8" rx="1" stroke={color} strokeWidth="1" fill="none" />
+      <path d="M5 12h4M7 10v2" stroke={color} strokeWidth="1" strokeLinecap="round" />
     </svg>
   );
 }
 
-function SidebarGalleryIcon() {
+function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
+  const color = active ? "#30D158" : "#6B6B6B";
   return (
     <svg
       width="14"
@@ -117,14 +119,15 @@ function SidebarGalleryIcon() {
       viewBox="0 0 14 14"
       fill="none"
     >
-      <rect x="1" y="2" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1" fill="none" />
-      <circle cx="4.5" cy="5.5" r="1.5" stroke="currentColor" strokeWidth="0.8" fill="none" />
-      <path d="M1 10l3-3 2 1.5 3-4 4 5" stroke="currentColor" strokeWidth="0.8" strokeLinejoin="round" />
+      <rect x="1" y="2" width="12" height="10" rx="1.5" stroke={color} strokeWidth="1" fill="none" />
+      <circle cx="4.5" cy="5.5" r="1.5" stroke={color} strokeWidth="0.8" fill="none" />
+      <path d="M1 10l3-3 2 1.5 3-4 4 5" stroke={color} strokeWidth="0.8" strokeLinejoin="round" />
     </svg>
   );
 }
 
-function SidebarMerchIcon() {
+function SidebarMerchIcon({ active = false }: { active?: boolean }) {
+  const color = active ? "#FF9F0A" : "#6B6B6B";
   return (
     <svg
       width="14"
@@ -134,7 +137,7 @@ function SidebarMerchIcon() {
     >
       <path
         d="M2 4l1.5-2h7L12 4M2 4v7.5a1 1 0 001 1h8a1 1 0 001-1V4M2 4h10M5 6.5v1"
-        stroke="currentColor"
+        stroke={color}
         strokeWidth="1"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -144,10 +147,13 @@ function SidebarMerchIcon() {
   );
 }
 
-const SIDEBAR_ICONS: Record<SidebarTab, React.ReactNode> = {
-  vceezy: <SidebarVceezyIcon />,
-  gallery: <SidebarGalleryIcon />,
-  merch: <SidebarMerchIcon />,
+const SIDEBAR_ICON_COMPONENTS: Record<
+  SidebarTab,
+  React.FC<{ active?: boolean }>
+> = {
+  vceezy: SidebarVceezyIcon,
+  gallery: SidebarGalleryIcon,
+  merch: SidebarMerchIcon,
 };
 
 // ---------------------------------------------------------------------------
@@ -302,25 +308,29 @@ export default function FinderWindow({
               <div className="text-[10px] font-medium text-white/30 uppercase tracking-wider px-2 mb-2">
                 Favourites
               </div>
-              {SIDEBAR_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setSearch("");
-                  }}
-                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-left transition-colors ${
-                    activeTab === item.id
-                      ? "bg-white/10 text-white"
-                      : "text-white/50 hover:bg-white/[0.05]"
-                  }`}
-                >
-                  <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
-                    {SIDEBAR_ICONS[item.id]}
-                  </span>
-                  {item.label}
-                </button>
-              ))}
+              {SIDEBAR_ITEMS.map((item) => {
+                const IconComponent = SIDEBAR_ICON_COMPONENTS[item.id];
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSearch("");
+                    }}
+                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-left transition-colors ${
+                      isActive
+                        ? "bg-white/10 text-white"
+                        : "text-white/50 hover:bg-white/[0.05]"
+                    }`}
+                  >
+                    <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
+                      <IconComponent active={isActive} />
+                    </span>
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Main content */}
