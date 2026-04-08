@@ -30,26 +30,20 @@ const FINDER_FOLDERS = [
   { id: "liftoff", label: "Liftoff", type: "folder" as const },
   { id: "lost-tapes", label: "Lost Tapes", type: "folder" as const },
   { id: "team", label: "Team", type: "folder" as const },
-  {
-    id: "discord",
-    label: "Discord",
-    type: "link" as const,
-    href: "https://discord.gg/mTTGvTYKaQ",
-  },
-  {
-    id: "x",
-    label: "X",
-    type: "link" as const,
-    href: "https://x.com/VceezyNFT",
-  },
 ];
 
-type SidebarTab = "vceezy" | "gallery" | "merch";
+const SOCIAL_LINKS = [
+  { id: "discord", label: "Discord", href: "https://discord.gg/mTTGvTYKaQ" },
+  { id: "x", label: "X", href: "https://x.com/VceezyNFT" },
+];
 
-const SIDEBAR_ITEMS: { id: SidebarTab; label: string }[] = [
+type SidebarTab = "vceezy" | "gallery" | "merch" | "socials";
+
+const SIDEBAR_ITEMS: { id: SidebarTab; label: string; section?: string }[] = [
   { id: "vceezy", label: "Vceezy" },
   { id: "gallery", label: "Gallery" },
   { id: "merch", label: "Merch" },
+  { id: "socials", label: "Socials" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -142,6 +136,17 @@ function SidebarMerchIcon({ active = false }: { active?: boolean }) {
   );
 }
 
+function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
+  const color = active ? "#5865F2" : "#6B6B6B";
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <circle cx="5" cy="6" r="3" stroke={color} strokeWidth="1" fill="none" />
+      <circle cx="9" cy="6" r="3" stroke={color} strokeWidth="1" fill="none" />
+      <path d="M5 9.5c0 1.5 1.5 2.5 2 2.5s2-1 2-2.5" stroke={color} strokeWidth="1" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 const SIDEBAR_ICON_COMPONENTS: Record<
   SidebarTab,
   React.FC<{ active?: boolean }>
@@ -149,6 +154,7 @@ const SIDEBAR_ICON_COMPONENTS: Record<
   vceezy: SidebarVceezyIcon,
   gallery: SidebarGalleryIcon,
   merch: SidebarMerchIcon,
+  socials: SidebarSocialsIcon,
 };
 
 // ---------------------------------------------------------------------------
@@ -208,11 +214,7 @@ export default function FinderWindow({
   const folderCount = filteredFolders.length;
 
   function handleFolderClick(folder: (typeof FINDER_FOLDERS)[number]) {
-    if (folder.type === "link" && "href" in folder) {
-      window.open(folder.href, "_blank", "noopener,noreferrer");
-    } else {
-      onOpenFolder(folder.id);
-    }
+    onOpenFolder(folder.id);
   }
 
   return (
@@ -379,11 +381,7 @@ export default function FinderWindow({
                     Folders
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
-                    {filteredFolders.map((folder, i) => {
-                      const isDiscord = folder.id === "discord";
-                      const isX = folder.id === "x";
-
-                      return (
+                    {filteredFolders.map((folder, i) => (
                         <motion.button
                           key={folder.id}
                           initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
@@ -406,20 +404,13 @@ export default function FinderWindow({
                           className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer group"
                         >
                           <div className="w-[83px] h-[68px] flex items-center justify-center">
-                            {isDiscord ? (
-                              <DiscordFolderIcon />
-                            ) : isX ? (
-                              <XFolderIcon />
-                            ) : (
-                              <BlueFolderIcon />
-                            )}
+                            <BlueFolderIcon />
                           </div>
                           <span className="text-[13px] text-white/60 text-center leading-tight">
                             {folder.label}
                           </span>
                         </motion.button>
-                      );
-                    })}
+                    ))}
                   </div>
 
                   {filteredFolders.length === 0 && (
@@ -446,6 +437,38 @@ export default function FinderWindow({
 
               {/* ---- Merch tab ---- */}
               {activeTab === "merch" && <MerchMacOS />}
+
+              {/* ---- Socials tab ---- */}
+              {activeTab === "socials" && (
+                <div className="p-6 space-y-3">
+                  {SOCIAL_LINKS.map((link) => (
+                    <a
+                      key={link.id}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-4 p-4 rounded-xl hover:bg-white/[0.04] transition-colors group"
+                    >
+                      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0">
+                        {link.id === "discord" ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src="/images/discord-icon.webp" alt="Discord" className="w-full h-full object-cover" />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src="/images/x-icon.png" alt="X" className="w-[90%] h-[90%] object-contain m-auto" />
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">{link.label}</div>
+                        <div className="text-xs text-white/30">{link.id === "discord" ? "Join the community" : "Follow @VceezyNFT"}</div>
+                      </div>
+                      <svg className="ml-auto text-white/20 group-hover:text-white/40 transition-colors" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
