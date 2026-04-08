@@ -503,19 +503,20 @@ export default function FinderWindow({
               </span>
               <div className="flex-1 flex justify-end">
                 {/* macOS-style slider */}
-                <div className="flex items-center w-[72px] h-[6px] rounded-full overflow-hidden relative" style={{ background: "rgba(255,255,255,0.08)" }}>
-                  <div className="h-full rounded-full" style={{ width: "70%", background: "#0A84FF" }} />
+                <div className="flex items-center w-[80px] h-[4px] rounded-full relative" style={{ background: "rgba(255,255,255,0.1)" }}>
+                  <div className="h-full rounded-full" style={{ width: "65%", background: "#0A84FF" }} />
                   <div
-                    className="absolute rounded-full border"
+                    className="absolute"
                     style={{
-                      width: 14,
+                      width: 22,
                       height: 14,
-                      left: "calc(70% - 7px)",
+                      borderRadius: 7,
+                      left: "calc(65% - 11px)",
                       top: "50%",
                       transform: "translateY(-50%)",
-                      background: "linear-gradient(180deg, #FAFAFA 0%, #D4D4D4 100%)",
-                      borderColor: "rgba(0,0,0,0.2)",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+                      background: "linear-gradient(180deg, #F0F0F0 0%, #C8C8C8 100%)",
+                      border: "0.5px solid rgba(0,0,0,0.15)",
+                      boxShadow: "0 2px 6px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.2)",
                     }}
                   />
                 </div>
