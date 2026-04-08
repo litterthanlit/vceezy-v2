@@ -224,7 +224,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-[92vw] h-[70vh] max-h-[500px] rounded-[14px] sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-[88vw] h-[55vh] rounded-[14px] sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
