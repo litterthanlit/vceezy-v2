@@ -205,10 +205,14 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-[92vw] max-w-[960px] h-[78vh] max-h-[680px] rounded-xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-[92vw] max-w-[960px] h-[78vh] max-h-[680px] rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
+              background: "rgba(30, 30, 30, 0.65)",
+              backdropFilter: "blur(60px) saturate(1.8)",
+              WebkitBackdropFilter: "blur(60px) saturate(1.8)",
               boxShadow:
-                "0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08)",
+                "0 12px 48px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.12), inset 0 0.5px 0 rgba(255,255,255,0.1)",
+              border: "1px solid rgba(255,255,255,0.08)",
             }}
             initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
             animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
@@ -222,8 +226,8 @@ export default function FinderWindow({
           <div
             className="flex items-center h-12 px-4 shrink-0"
             style={{
-              background: "#2A2A2A",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
+              background: "rgba(255,255,255,0.04)",
+              borderBottom: "1px solid rgba(255,255,255,0.08)",
               cursor: "grab",
             }}
           >
@@ -308,7 +312,7 @@ export default function FinderWindow({
             <div
               className="w-[180px] shrink-0 py-3 px-2 overflow-y-auto"
               style={{
-                background: "#1E1E1E",
+                background: "rgba(0,0,0,0.2)",
                 borderRight: "1px solid rgba(255,255,255,0.06)",
               }}
             >
@@ -343,7 +347,7 @@ export default function FinderWindow({
             {/* Main content */}
             <div
               className="flex-1 overflow-y-auto"
-              style={{ background: "#2A2A2A" }}
+              style={{ background: "rgba(255,255,255,0.03)" }}
             >
               {/* ---- Vceezy tab ---- */}
               {activeTab === "vceezy" && (
@@ -429,7 +433,7 @@ export default function FinderWindow({
             <div
               className="flex items-center justify-between h-6 px-4 text-[10px] text-white/25 shrink-0"
               style={{
-                background: "#1E1E1E",
+                background: "rgba(0,0,0,0.15)",
                 borderTop: "1px solid rgba(255,255,255,0.06)",
               }}
             >

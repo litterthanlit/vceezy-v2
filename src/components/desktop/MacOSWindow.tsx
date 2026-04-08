@@ -81,13 +81,16 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             className={`relative overflow-hidden flex flex-col pointer-events-auto ${
               isMobile
                 ? "w-full h-full"
-                : "w-[90vw] max-w-4xl max-h-[85vh] rounded-xl"
+                : "w-[90vw] max-w-4xl max-h-[85vh] rounded-2xl"
             }`}
             onMouseDown={onMouseDown}
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: "var(--color-bg)",
-              boxShadow: isMobile ? "none" : "0 8px 40px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03)",
+              background: isMobile ? "var(--color-bg)" : "rgba(25, 25, 25, 0.7)",
+              backdropFilter: isMobile ? "none" : "blur(60px) saturate(1.8)",
+              WebkitBackdropFilter: isMobile ? "none" : "blur(60px) saturate(1.8)",
+              boxShadow: isMobile ? "none" : "0 12px 48px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.12), inset 0 0.5px 0 rgba(255,255,255,0.1)",
+              border: isMobile ? "none" : "1px solid rgba(255,255,255,0.08)",
               x: isMobile ? 0 : pos.x,
               y: isMobile ? 0 : pos.y,
             }}
@@ -98,10 +101,13 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
           >
             {/* Title bar */}
             <div
-              className={`flex items-center shrink-0 border-b border-black/[0.04] select-none ${
-                isMobile ? "h-12 px-4" : "h-10 px-3 cursor-grab active:cursor-grabbing"
+              className={`flex items-center shrink-0 select-none ${
+                isMobile ? "h-12 px-4 border-b border-black/[0.04]" : "h-10 px-3 cursor-grab active:cursor-grabbing border-b border-white/[0.08]"
               }`}
-              style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)" }}
+              style={{
+                background: isMobile ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.04)",
+                backdropFilter: isMobile ? "blur(20px)" : "none",
+              }}
               onPointerDown={handleTitlePointerDown}
             >
               {/* Traffic lights */}
@@ -128,8 +134,10 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
               {/* Back button */}
               <button
                 onClick={onBack || onClose}
-                className={`flex items-center gap-1 ml-3 rounded text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04] transition-colors ${
-                  isMobile ? "px-2 py-1 text-[14px]" : "px-2 py-0.5 text-[12px]"
+                className={`flex items-center gap-1 ml-3 rounded transition-colors ${
+                  isMobile
+                    ? "px-2 py-1 text-[14px] text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04]"
+                    : "px-2 py-0.5 text-[12px] text-white/40 hover:text-white/70 hover:bg-white/[0.06]"
                 }`}
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -140,14 +148,26 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
 
               {/* Window title */}
               <span className={`absolute left-0 right-0 text-center font-medium pointer-events-none ${
-                isMobile ? "text-[14px] text-[--color-text-primary]" : "text-[13px] text-[--color-text-secondary]"
+                isMobile ? "text-[14px] text-[--color-text-primary]" : "text-[13px] text-white/60"
               }`}>
                 {title}
               </span>
             </div>
 
             {/* Content */}
-            <div className={`flex-1 overflow-y-auto ${isMobile ? "px-4 py-6" : "px-12 py-10"}`}>
+            <div
+              className={`flex-1 overflow-y-auto ${isMobile ? "px-4 py-6" : "px-12 py-10"}`}
+              style={isMobile ? undefined : {
+                "--color-text-primary": "rgba(255,255,255,0.9)",
+                "--color-text-secondary": "rgba(255,255,255,0.55)",
+                "--color-text-muted": "rgba(255,255,255,0.3)",
+                "--color-border": "rgba(255,255,255,0.08)",
+                "--color-surface": "rgba(255,255,255,0.05)",
+                "--color-accent": "rgba(255,255,255,0.9)",
+                "--color-accent-soft": "rgba(255,255,255,0.06)",
+                color: "rgba(255,255,255,0.9)",
+              } as React.CSSProperties}
+            >
               {children}
             </div>
           </motion.div>
