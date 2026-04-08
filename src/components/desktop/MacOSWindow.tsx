@@ -81,7 +81,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             className={`relative overflow-hidden flex flex-col pointer-events-auto ${
               isMobile
                 ? "w-full h-full"
-                : "w-[90vw] max-w-4xl max-h-[85vh] rounded-2xl"
+                : "w-[90vw] max-w-4xl max-h-[85vh] rounded-[14px]"
             }`}
             onMouseDown={onMouseDown}
             onClick={(e) => e.stopPropagation()}
@@ -99,60 +99,79 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             exit={isMobile ? { opacity: 0, y: 20 } : { scale: 0.95, opacity: 0, filter: "blur(4px)" }}
             transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
-            {/* Title bar */}
-            <div
-              className={`flex items-center shrink-0 select-none ${
-                isMobile ? "h-12 px-4 border-b border-black/[0.04]" : "h-10 px-3 cursor-grab active:cursor-grabbing border-b border-white/[0.08]"
-              }`}
-              style={{
-                background: isMobile ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.04)",
-                backdropFilter: isMobile ? "blur(20px)" : "none",
-              }}
-              onPointerDown={handleTitlePointerDown}
-            >
-              {/* Traffic lights */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={onClose}
-                  className={`rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer ${
-                    isMobile ? "w-4 h-4" : "w-3 h-3"
-                  }`}
-                  aria-label="Close window"
-                />
-                {!isMobile && (
-                  <>
-                    <button
-                      onClick={onMinimize}
-                      className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
-                      aria-label="Minimize window"
-                    />
-                    <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
-                  </>
-                )}
-              </div>
-
-              {/* Back button */}
-              <button
-                onClick={onBack || onClose}
-                className={`flex items-center gap-1 ml-3 rounded transition-colors ${
-                  isMobile
-                    ? "px-2 py-1 text-[14px] text-[--color-text-muted] hover:text-[--color-text-secondary] hover:bg-black/[0.04]"
-                    : "px-2 py-0.5 text-[12px] text-white/40 hover:text-white/70 hover:bg-white/[0.06]"
-                }`}
+            {/* Title bar — mobile */}
+            {isMobile && (
+              <div
+                className="flex items-center h-12 px-4 shrink-0 select-none border-b border-black/[0.04]"
+                style={{ background: "rgba(255,255,255,0.8)", backdropFilter: "blur(20px)" }}
               >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Back
-              </button>
+                <button onClick={onClose} className="w-4 h-4 rounded-full bg-[#FF5F57] cursor-pointer" aria-label="Close" />
+                <button
+                  onClick={onBack || onClose}
+                  className="flex items-center gap-1 ml-3 px-2 py-1 text-[14px] text-[--color-text-muted] hover:text-[--color-text-secondary] rounded transition-colors"
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                    <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Back
+                </button>
+                <span className="absolute left-0 right-0 text-center text-[14px] font-medium text-[--color-text-primary] pointer-events-none">{title}</span>
+              </div>
+            )}
 
-              {/* Window title */}
-              <span className={`absolute left-0 right-0 text-center font-medium pointer-events-none ${
-                isMobile ? "text-[14px] text-[--color-text-primary]" : "text-[13px] text-white/60"
-              }`}>
-                {title}
-              </span>
-            </div>
+            {/* Title bar — desktop (Finder-style) */}
+            {!isMobile && (
+              <div
+                className="shrink-0 select-none cursor-grab active:cursor-grabbing"
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  borderBottom: "1px solid rgba(255,255,255,0.06)",
+                }}
+                onPointerDown={handleTitlePointerDown}
+              >
+                <div className="flex items-center h-[48px] px-5">
+                  {/* Traffic lights */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 cursor-pointer" aria-label="Close" />
+                    <button onClick={onMinimize} className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 cursor-pointer" aria-label="Minimize" />
+                    <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
+                  </div>
+
+                  {/* Back/Forward chevrons */}
+                  <div className="flex items-center gap-3 ml-6 shrink-0">
+                    <button onClick={onBack || onClose} className="text-white/40 hover:text-white/70 transition-colors cursor-pointer">
+                      <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
+                        <path d="M8 2L2 8l6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <span className="text-white/20 cursor-default">
+                      <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
+                        <path d="M2 2l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  {/* Title */}
+                  <span className="ml-4 text-[16px] text-white font-semibold pointer-events-none">{title}</span>
+
+                  <div className="flex-1" />
+
+                  {/* Search (decorative) */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                      <circle cx="5" cy="5" r="3.5" stroke="white" strokeOpacity="0.35" strokeWidth="1.2" />
+                      <path d="M7.5 7.5l2.5 2.5" stroke="white" strokeOpacity="0.35" strokeWidth="1.2" strokeLinecap="round" />
+                    </svg>
+                    <span className="text-[14px] text-white/35">Search</span>
+                  </div>
+                </div>
+
+                {/* Back/Forward label */}
+                <div className="flex items-center h-[18px] px-5 pb-1">
+                  <div className="ml-[56px] text-[10px] text-white/20 tracking-wide">Back/Forward</div>
+                </div>
+              </div>
+            )}
 
             {/* Content */}
             <div
@@ -172,6 +191,40 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             >
               {children}
             </div>
+
+            {/* Bottom bar (desktop only) */}
+            {!isMobile && (
+              <div
+                className="flex items-center justify-between h-8 px-5 text-[11px] text-white/30 shrink-0"
+                style={{
+                  background: "rgba(0,0,0,0.12)",
+                  borderTop: "1px solid rgba(255,255,255,0.06)",
+                }}
+              >
+                <div className="flex items-center gap-1">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                    <circle cx="5" cy="5" r="3.5" fill="#0A84FF" fillOpacity="0.6" />
+                  </svg>
+                  <span>iCloud Drive</span>
+                  <span className="text-white/15">&gt;</span>
+                  <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
+                    <rect x="1" y="2" width="8" height="6" rx="1" fill="white" fillOpacity="0.25" />
+                  </svg>
+                  <span>{title}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                    <rect width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                    <rect x="4" y="0" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                    <rect x="0" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                    <rect x="4" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                  </svg>
+                  <div className="w-16 h-1 rounded-full bg-white/10 relative">
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#0A84FF]" />
+                  </div>
+                </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
