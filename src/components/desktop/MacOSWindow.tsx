@@ -165,6 +165,8 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
                 "--color-surface": "rgba(255,255,255,0.05)",
                 "--color-accent": "rgba(255,255,255,0.9)",
                 "--color-accent-soft": "rgba(255,255,255,0.06)",
+                "--shadow-card": "0 1px 3px rgba(0,0,0,0.2)",
+                "--shadow-hover": "0 4px 16px rgba(0,0,0,0.3)",
                 color: "rgba(255,255,255,0.9)",
               } as React.CSSProperties}
             >
