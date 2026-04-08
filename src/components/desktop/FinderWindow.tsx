@@ -84,8 +84,7 @@ function XFolderIcon() {
   );
 }
 
-function SidebarVceezyIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#0A84FF" : "#6B6B6B";
+function SidebarVceezyIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
       width="18"
@@ -99,8 +98,7 @@ function SidebarVceezyIcon({ active = false }: { active?: boolean }) {
   );
 }
 
-function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#0A84FF" : "#6B6B6B";
+function SidebarGalleryIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
       width="18"
@@ -115,8 +113,7 @@ function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
   );
 }
 
-function SidebarMerchIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#0A84FF" : "#6B6B6B";
+function SidebarMerchIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
       width="18"
@@ -136,8 +133,7 @@ function SidebarMerchIcon({ active = false }: { active?: boolean }) {
   );
 }
 
-function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#0A84FF" : "#6B6B6B";
+function SidebarSocialsIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
       <circle cx="7" cy="7" r="5.5" stroke={color} strokeWidth="1" />
@@ -147,9 +143,17 @@ function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
   );
 }
 
+// Active colors per tab
+const SIDEBAR_ACTIVE_COLORS: Record<SidebarTab, string> = {
+  vceezy: "#0A84FF",
+  gallery: "#30D158",
+  merch: "#FF9F0A",
+  socials: "#5865F2",
+};
+
 const SIDEBAR_ICON_COMPONENTS: Record<
   SidebarTab,
-  React.FC<{ active?: boolean }>
+  React.FC<{ active?: boolean; color?: string }>
 > = {
   vceezy: SidebarVceezyIcon,
   gallery: SidebarGalleryIcon,
@@ -327,6 +331,8 @@ export default function FinderWindow({
               {SIDEBAR_ITEMS.map((item) => {
                 const IconComponent = SIDEBAR_ICON_COMPONENTS[item.id];
                 const isActive = activeTab === item.id;
+                const activeColor = SIDEBAR_ACTIVE_COLORS[item.id];
+                const iconColor = isActive ? activeColor : "white";
                 return (
                   <button
                     key={item.id}
@@ -334,16 +340,19 @@ export default function FinderWindow({
                       setActiveTab(item.id);
                       setSearch("");
                     }}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
+                    className={`group/sb w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#0A84FF]/15 text-[#0A84FF]"
-                        : "text-white/70 hover:bg-[#0A84FF]/10 hover:text-[#0A84FF]/80"
+                        ? "bg-white/[0.08]"
+                        : "hover:bg-[#0A84FF]/10"
                     }`}
+                    style={isActive ? { color: activeColor } : undefined}
                   >
-                    <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
-                      <IconComponent active={isActive} />
+                    <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0 group-hover/sb:[&_svg]:stroke-[#0A84FF] group-hover/sb:[&_svg_*]:stroke-[#0A84FF]">
+                      <IconComponent active={isActive} color={iconColor} />
                     </span>
-                    {item.label}
+                    <span className={isActive ? "" : "text-white/80 group-hover/sb:text-[#0A84FF]"}>
+                      {item.label}
+                    </span>
                   </button>
                 );
               })}
