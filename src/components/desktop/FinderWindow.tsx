@@ -249,83 +249,63 @@ export default function FinderWindow({
           {/* Title bar                                                         */}
           {/* ----------------------------------------------------------------- */}
           <div
-            className="flex items-center h-12 px-4 shrink-0 cursor-grab active:cursor-grabbing"
+            className="shrink-0 cursor-grab active:cursor-grabbing"
             style={{
-              background: "rgba(255,255,255,0.04)",
-              borderBottom: "1px solid rgba(255,255,255,0.08)",
+              background: "rgba(255,255,255,0.03)",
+              borderBottom: "1px solid rgba(255,255,255,0.06)",
             }}
             onPointerDown={handleTitlePointerDown}
           >
-            {/* Traffic lights */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={onClose}
-                className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer"
-                aria-label="Close"
-              />
-              <button
-                onClick={onMinimize}
-                className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
-                aria-label="Minimize"
-              />
-              <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
-            </div>
-
-            {/* Nav arrows (decorative) */}
-            <div className="flex items-center gap-1 ml-4 shrink-0">
-              <span className="text-white/20 cursor-default">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M10 4L6 8l4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="text-white/20 cursor-default">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M6 4l4 4-4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-            </div>
-
-            {/* Title */}
-            <span className="flex-1 text-center text-[13px] text-white/60 font-medium pointer-events-none">
-              Desktop
-            </span>
-
-            {/* Search field */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/[0.08] shrink-0">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <circle
-                  cx="5"
-                  cy="5"
-                  r="3.5"
-                  stroke="white"
-                  strokeOpacity="0.3"
-                  strokeWidth="1"
+            {/* Top row — traffic lights, arrows, title, search */}
+            <div className="flex items-center h-[38px] px-4">
+              {/* Traffic lights */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  onClick={onClose}
+                  className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer"
+                  aria-label="Close"
                 />
-                <path
-                  d="M8 8l2.5 2.5"
-                  stroke="white"
-                  strokeOpacity="0.3"
-                  strokeWidth="1"
-                  strokeLinecap="round"
+                <button
+                  onClick={onMinimize}
+                  className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
+                  aria-label="Minimize"
                 />
-              </svg>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search"
-                className="bg-transparent text-[11px] text-white/60 placeholder:text-white/25 outline-none w-20 font-sans"
-              />
+                <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
+              </div>
+
+              {/* Back/Forward arrows */}
+              <div className="flex items-center gap-1.5 ml-5 shrink-0">
+                <button className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:bg-white/[0.06] transition-colors cursor-default">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M8.5 3L4.5 7l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+                <button className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:bg-white/[0.06] transition-colors cursor-default">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M5.5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Title */}
+              <span className="flex-1 text-center text-[14px] text-white/80 font-medium pointer-events-none">
+                Desktop
+              </span>
+
+              {/* Search field */}
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/[0.06] border border-white/[0.06] shrink-0">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="5" cy="5" r="3.5" stroke="white" strokeOpacity="0.3" strokeWidth="1" />
+                  <path d="M8 8l2.5 2.5" stroke="white" strokeOpacity="0.3" strokeWidth="1" strokeLinecap="round" />
+                </svg>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search"
+                  className="bg-transparent text-[12px] text-white/60 placeholder:text-white/25 outline-none w-24 font-sans"
+                />
+              </div>
             </div>
           </div>
 
@@ -357,7 +337,7 @@ export default function FinderWindow({
                     className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
                       isActive
                         ? "bg-[#0A84FF]/15 text-[#0A84FF]"
-                        : "text-white/50 hover:bg-[#0A84FF]/10 hover:text-[#0A84FF]/80"
+                        : "text-white/70 hover:bg-[#0A84FF]/10 hover:text-[#0A84FF]/80"
                     }`}
                   >
                     <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
@@ -406,7 +386,7 @@ export default function FinderWindow({
                           <div className="w-[83px] h-[68px] flex items-center justify-center">
                             <BlueFolderIcon />
                           </div>
-                          <span className="text-[13px] text-white/60 text-center leading-tight">
+                          <span className="text-[13px] text-white/80 text-center leading-tight">
                             {folder.label}
                           </span>
                         </motion.button>
@@ -473,20 +453,44 @@ export default function FinderWindow({
           </div>
 
           {/* ----------------------------------------------------------------- */}
-          {/* Bottom bar (Vceezy view only)                                     */}
+          {/* Bottom bar                                                        */}
           {/* ----------------------------------------------------------------- */}
-          {activeTab === "vceezy" && (
-            <div
-              className="flex items-center justify-between h-6 px-4 text-[10px] text-white/25 shrink-0"
-              style={{
-                background: "rgba(0,0,0,0.15)",
-                borderTop: "1px solid rgba(255,255,255,0.06)",
-              }}
-            >
-              <span>iCloud Drive &gt; Desktop</span>
-              <span>{folderCount} items</span>
+          <div
+            className="flex items-center justify-between h-7 px-4 text-[10px] text-white/30 shrink-0"
+            style={{
+              background: "rgba(0,0,0,0.12)",
+              borderTop: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            {/* Breadcrumb */}
+            <div className="flex items-center gap-1">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                <circle cx="5" cy="5" r="3.5" fill="#0A84FF" fillOpacity="0.6" />
+              </svg>
+              <span>iCloud Drive</span>
+              <span className="text-white/15">&gt;</span>
+              <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
+                <rect x="1" y="2" width="8" height="6" rx="1" fill="white" fillOpacity="0.25" />
+              </svg>
+              <span>{activeTab === "vceezy" ? "Desktop" : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</span>
             </div>
-          )}
+
+            {/* Item count */}
+            <span>{activeTab === "vceezy" ? `${folderCount} items` : ""}</span>
+
+            {/* Icon size slider (decorative) */}
+            <div className="flex items-center gap-2">
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
+                <rect width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                <rect x="4" y="0" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                <rect x="0" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+                <rect x="4" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
+              </svg>
+              <div className="w-16 h-1 rounded-full bg-white/10 relative">
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#0A84FF]" />
+              </div>
+            </div>
+          </div>
           </motion.div>
         </motion.div>
       )}
