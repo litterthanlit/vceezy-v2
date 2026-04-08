@@ -173,10 +173,8 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
           width: size,
           height: size,
         }}
-        animate={bouncing ? {
-          y: [0, -14, 0],
-          transition: { type: "spring", stiffness: 400, damping: 15 },
-        } : {}}
+        animate={{ y: bouncing ? -14 : 0 }}
+        transition={{ type: "spring", stiffness: 400, damping: 15 }}
         whileTap={{ scale: 0.92, transition: { type: "spring", stiffness: 400, damping: 20 } }}
       >
         <div className="w-full h-full flex items-center justify-center">
@@ -237,7 +235,7 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
 
   return (
     <motion.div
-      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 px-3 py-2"
+      className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 px-3 py-2"
       style={{
         borderRadius: "18px",
         background: "rgba(255,255,255,0.15)",
