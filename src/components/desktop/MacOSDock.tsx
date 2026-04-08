@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 
 // --- Dock app definitions ---
@@ -111,8 +111,15 @@ interface DockIconProps {
 
 function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
   const [hovered, setHovered] = useState(false);
   const [bouncing, setBouncing] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   const distance = useTransform(mouseX, (mx: number) => {
     if (mx < 0) return 300;
@@ -128,7 +135,7 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
 
   const handleClick = () => {
     setBouncing(true);
-    setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
       setBouncing(false);
       onClick(app);
     }, 350);
