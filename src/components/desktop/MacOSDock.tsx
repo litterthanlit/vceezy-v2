@@ -170,7 +170,7 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
 
   return (
     <motion.div
-      className="fixed bottom-[88px] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-3 px-4 py-3"
+      className="fixed bottom-[12%] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-3 px-4 py-3"
       style={{
         borderRadius: "22px",
         background: "rgba(255,255,255,0.15)",
