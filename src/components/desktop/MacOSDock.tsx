@@ -102,18 +102,8 @@ const DOCK_APPS: DockApp[] = [
     label: "VCEEZY",
     action: "portal",
     icon: (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
-        {/* VCEEZY logo — mirrored sound wave arcs */}
-        <rect width="48" height="48" rx="11" fill="#FCFCFC" />
-        {/* Left-facing arcs (right side) */}
-        <path d="M26 17c3.5 2 6 4.5 6 7s-2.5 5-6 7" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <path d="M28 13c5.5 3 9 6.5 9 11s-3.5 8-9 11" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <path d="M30 9.5c7 3.5 11.5 8.5 11.5 14.5s-4.5 11-11.5 14.5" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        {/* Right-facing arcs (left side) */}
-        <path d="M22 17c-3.5 2-6 4.5-6 7s2.5 5 6 7" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <path d="M20 13c-5.5 3-9 6.5-9 11s3.5 8 9 11" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-        <path d="M18 9.5c-7 3.5-11.5 8.5-11.5 14.5s4.5 11 11.5 14.5" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" fill="none" />
-      </svg>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src="/images/vceezy-app-icon.png" alt="VCEEZY" width={48} height={48} className="rounded-[11px]" draggable={false} />
     ),
   },
 ];
