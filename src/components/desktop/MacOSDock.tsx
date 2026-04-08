@@ -141,9 +141,9 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
     return Math.abs(mx - (bounds.left + bounds.width / 2));
   });
 
-  // True macOS magnification: peak 1.6x, smooth 120px falloff
-  const rawScale = useTransform(distance, [0, 60, 120, 200], [1.6, 1.3, 1.05, 1.0]);
-  const scale = useSpring(rawScale, { stiffness: 200, damping: 24, mass: 0.8 });
+  // macOS magnification: gentle scale, heavily damped so no bounce
+  const rawScale = useTransform(distance, [0, 60, 120, 200], [1.4, 1.15, 1.02, 1.0]);
+  const scale = useSpring(rawScale, { stiffness: 300, damping: 30, mass: 0.5 });
   const size = useTransform(scale, (s: number) => s * 48);
 
   const handleClick = () => {
@@ -186,8 +186,8 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
           width: size,
           height: size,
         }}
-        animate={{ y: bouncing ? -14 : 0 }}
-        transition={{ type: "spring", stiffness: 400, damping: 15 }}
+        animate={{ y: bouncing ? -6 : 0 }}
+        transition={{ type: "spring", stiffness: 400, damping: 25 }}
         whileTap={{ scale: 0.92, transition: { type: "spring", stiffness: 400, damping: 20 } }}
       >
         <div className="w-full h-full flex items-center justify-center">
