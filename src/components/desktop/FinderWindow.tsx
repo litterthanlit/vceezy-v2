@@ -143,14 +143,6 @@ function SidebarSocialsIcon({ color = "white" }: { color?: string; active?: bool
   );
 }
 
-// Active colors per tab
-const SIDEBAR_ACTIVE_COLORS: Record<SidebarTab, string> = {
-  vceezy: "#0A84FF",
-  gallery: "#30D158",
-  merch: "#FF9F0A",
-  socials: "#5865F2",
-};
-
 const SIDEBAR_ICON_COMPONENTS: Record<
   SidebarTab,
   React.FC<{ active?: boolean; color?: string }>
@@ -331,8 +323,7 @@ export default function FinderWindow({
               {SIDEBAR_ITEMS.map((item) => {
                 const IconComponent = SIDEBAR_ICON_COMPONENTS[item.id];
                 const isActive = activeTab === item.id;
-                const activeColor = SIDEBAR_ACTIVE_COLORS[item.id];
-                const iconColor = isActive ? activeColor : "white";
+                const iconColor = isActive ? "#0A84FF" : "white";
                 return (
                   <button
                     key={item.id}
@@ -342,10 +333,9 @@ export default function FinderWindow({
                     }}
                     className={`group/sb w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-white/[0.08]"
+                        ? "bg-[#0A84FF]/15 text-[#0A84FF]"
                         : "hover:bg-[#0A84FF]/10"
                     }`}
-                    style={isActive ? { color: activeColor } : undefined}
                   >
                     <span className="w-[22px] h-[22px] flex items-center justify-center shrink-0 group-hover/sb:[&_svg]:stroke-[#0A84FF] group-hover/sb:[&_svg_*]:stroke-[#0A84FF]">
                       <IconComponent active={isActive} color={iconColor} />
