@@ -68,7 +68,7 @@ function BlueFolderIcon() {
 
 function DiscordFolderIcon() {
   return (
-    <div className="w-[82px] h-[82px] rounded-[18px] overflow-hidden flex-shrink-0">
+    <div className="w-[50px] h-[50px] sm:w-[82px] sm:h-[82px] rounded-[12px] sm:rounded-[18px] overflow-hidden flex-shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/discord-icon.webp" alt="Discord" className="w-full h-full object-cover" draggable={false} />
     </div>
@@ -77,7 +77,7 @@ function DiscordFolderIcon() {
 
 function XFolderIcon() {
   return (
-    <div className="w-[82px] h-[82px] rounded-[18px] overflow-hidden flex-shrink-0">
+    <div className="w-[50px] h-[50px] sm:w-[82px] sm:h-[82px] rounded-[12px] sm:rounded-[18px] overflow-hidden flex-shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/x-icon.png" alt="X" className="w-[90%] h-[90%] object-contain m-auto" draggable={false} />
     </div>
@@ -224,7 +224,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-[94vw] h-[80vh] max-h-[600px] rounded-[14px] sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-[92vw] h-[70vh] max-h-[500px] rounded-[14px] sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -378,11 +378,11 @@ export default function FinderWindow({
               >
               {/* ---- Vceezy tab ---- */}
               {activeTab === "vceezy" && (
-                <div className="p-7">
-                  <div className="text-[14px] text-white/40 font-medium mb-5">
+                <div className="p-4 sm:p-7">
+                  <div className="text-[12px] sm:text-[14px] text-white/40 font-medium mb-3 sm:mb-5">
                     Folders
                   </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1 sm:gap-4">
                     {filteredFolders.map((folder, i) => (
                         <motion.button
                           key={folder.id}
@@ -403,12 +403,12 @@ export default function FinderWindow({
                             },
                           }}
                           onClick={() => handleFolderClick(folder)}
-                          className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer group"
+                          className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer group"
                         >
-                          <div className="w-[100px] h-[82px] flex items-center justify-center">
-                            <BlueFolderIcon />
+                          <div className="w-[60px] h-[50px] sm:w-[100px] sm:h-[82px] flex items-center justify-center">
+                            <div className="w-full h-full [&>svg]:w-full [&>svg]:h-full"><BlueFolderIcon /></div>
                           </div>
-                          <span className="text-[15px] font-medium text-white/80 text-center leading-tight px-2.5 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
+                          <span className="text-[11px] sm:text-[15px] font-medium text-white/80 text-center leading-tight px-1.5 sm:px-2.5 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
                             {folder.label}
                           </span>
                         </motion.button>
