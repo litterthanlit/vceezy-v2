@@ -381,12 +381,12 @@ export default function FinderWindow({
                             },
                           }}
                           onClick={() => handleFolderClick(folder)}
-                          className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer group"
+                          className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer group"
                         >
                           <div className="w-[83px] h-[68px] flex items-center justify-center">
                             <BlueFolderIcon />
                           </div>
-                          <span className="text-[13px] text-white/80 text-center leading-tight">
+                          <span className="text-[13px] text-white/80 text-center leading-tight px-2 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
                             {folder.label}
                           </span>
                         </motion.button>
