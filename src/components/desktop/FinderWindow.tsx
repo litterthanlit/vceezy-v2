@@ -473,40 +473,52 @@ export default function FinderWindow({
               )}
             </div>
 
-          {/* Bottom bar */}
+          {/* Bottom bar — two rows */}
           <div
-            className="flex items-center justify-between h-8 px-5 text-[11px] text-white/30 shrink-0"
+            className="shrink-0 text-[12px] text-white/40"
             style={{
               background: "rgba(0,0,0,0.12)",
               borderTop: "1px solid rgba(255,255,255,0.12)",
             }}
           >
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-1">
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                <circle cx="5" cy="5" r="3.5" fill="#0A84FF" fillOpacity="0.6" />
+            {/* Row 1: Breadcrumb */}
+            <div className="flex items-center gap-1.5 h-7 px-5">
+              {/* Blue cloud icon */}
+              <svg width="14" height="11" viewBox="0 0 14 11" fill="none">
+                <path d="M11.2 4.5a3.5 3.5 0 00-6.7-1A2.5 2.5 0 002.5 6 2.5 2.5 0 005 8.5h6.5a2 2 0 00.7-3.9z" fill="#0A84FF" />
               </svg>
               <span>iCloud Drive</span>
-              <span className="text-white/15">&gt;</span>
-              <svg width="8" height="8" viewBox="0 0 10 10" fill="none">
-                <rect x="1" y="2" width="8" height="6" rx="1" fill="white" fillOpacity="0.25" />
+              <span className="text-white/25">&gt;</span>
+              {/* Blue folder icon */}
+              <svg width="14" height="12" viewBox="0 0 14 12" fill="none">
+                <path d="M1 3a1 1 0 011-1h3.5l1 1H12a1 1 0 011 1v6a1 1 0 01-1 1H2a1 1 0 01-1-1V3z" fill="#0A84FF" />
               </svg>
               <span>{activeTab === "vceezy" ? "Desktop" : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</span>
             </div>
-
-            {/* Item count */}
-            <span>{activeTab === "vceezy" ? `${folderCount} items` : ""}</span>
-
-            {/* Icon size slider (decorative) */}
-            <div className="flex items-center gap-2">
-              <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                <rect width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
-                <rect x="4" y="0" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
-                <rect x="0" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
-                <rect x="4" y="4" width="3" height="3" rx="0.5" fill="white" fillOpacity="0.25" />
-              </svg>
-              <div className="w-16 h-1 rounded-full bg-white/10 relative">
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#0A84FF]" />
+            {/* Row 2: Item count + slider */}
+            <div className="flex items-center justify-center h-7 px-5 border-t border-white/[0.06]">
+              <span className="flex-1" />
+              <span className="text-[11px] text-white/35">
+                {activeTab === "vceezy" ? `${folderCount} items, 1.74 TB available on iCloud` : ""}
+              </span>
+              <div className="flex-1 flex justify-end">
+                {/* macOS-style slider */}
+                <div className="flex items-center w-[72px] h-[6px] rounded-full overflow-hidden relative" style={{ background: "rgba(255,255,255,0.08)" }}>
+                  <div className="h-full rounded-full" style={{ width: "70%", background: "#0A84FF" }} />
+                  <div
+                    className="absolute rounded-full border"
+                    style={{
+                      width: 14,
+                      height: 14,
+                      left: "calc(70% - 7px)",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "linear-gradient(180deg, #FAFAFA 0%, #D4D4D4 100%)",
+                      borderColor: "rgba(0,0,0,0.2)",
+                      boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div> {/* closes bottom bar */}
