@@ -52,7 +52,7 @@ const SIDEBAR_ITEMS: { id: SidebarTab; label: string; section?: string }[] = [
 
 function BlueFolderIcon() {
   return (
-    <svg width="83" height="68" viewBox="0 0 64 52" fill="none">
+    <svg width="100" height="82" viewBox="0 0 64 52" fill="none">
       <path
         d="M2 8a4 4 0 014-4h16l4 4h32a4 4 0 014 4v32a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"
         fill="#5AB2FF"
@@ -68,7 +68,7 @@ function BlueFolderIcon() {
 
 function DiscordFolderIcon() {
   return (
-    <div className="w-[68px] h-[68px] rounded-[16px] overflow-hidden flex-shrink-0">
+    <div className="w-[82px] h-[82px] rounded-[18px] overflow-hidden flex-shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/discord-icon.webp" alt="Discord" className="w-full h-full object-cover" draggable={false} />
     </div>
@@ -77,7 +77,7 @@ function DiscordFolderIcon() {
 
 function XFolderIcon() {
   return (
-    <div className="w-[68px] h-[68px] rounded-[16px] overflow-hidden flex-shrink-0">
+    <div className="w-[82px] h-[82px] rounded-[18px] overflow-hidden flex-shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/x-icon.png" alt="X" className="w-[90%] h-[90%] object-contain m-auto" draggable={false} />
     </div>
@@ -87,8 +87,8 @@ function XFolderIcon() {
 function SidebarVceezyIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width="22"
+      height="22"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -101,8 +101,8 @@ function SidebarVceezyIcon({ color = "white" }: { color?: string; active?: boole
 function SidebarGalleryIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width="22"
+      height="22"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -116,8 +116,8 @@ function SidebarGalleryIcon({ color = "white" }: { color?: string; active?: bool
 function SidebarMerchIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
     <svg
-      width="18"
-      height="18"
+      width="22"
+      height="22"
       viewBox="0 0 14 14"
       fill="none"
     >
@@ -135,7 +135,7 @@ function SidebarMerchIcon({ color = "white" }: { color?: string; active?: boolea
 
 function SidebarSocialsIcon({ color = "white" }: { color?: string; active?: boolean }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
+    <svg width="22" height="22" viewBox="0 0 14 14" fill="none">
       <circle cx="7" cy="7" r="5.5" stroke={color} strokeWidth="1" />
       <ellipse cx="7" cy="7" rx="2.5" ry="5.5" stroke={color} strokeWidth="1" />
       <line x1="1.5" y1="7" x2="12.5" y2="7" stroke={color} strokeWidth="1" />
@@ -232,7 +232,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-full h-full sm:w-[94vw] sm:max-w-[1152px] sm:h-[82vh] sm:max-h-[816px] sm:rounded-[14px] overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-full h-full sm:w-[96vw] sm:max-w-[1380px] sm:h-[88vh] sm:max-h-[980px] sm:rounded-[14px] overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -261,7 +261,7 @@ export default function FinderWindow({
             onPointerDown={handleTitlePointerDown}
           >
             {/* Row 1: traffic lights + arrows + title + search */}
-            <div className="flex items-center h-[40px] px-4">
+            <div className="flex items-center h-[48px] px-5">
               {/* Traffic lights */}
               <div className="flex items-center gap-2 shrink-0">
                 <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 cursor-pointer" aria-label="Close" />
@@ -284,7 +284,7 @@ export default function FinderWindow({
               </div>
 
               {/* Title — bold, left of center (pushed by arrows) */}
-              <span className="ml-4 text-[14px] text-white font-semibold pointer-events-none">
+              <span className="ml-4 text-[16px] text-white font-semibold pointer-events-none">
                 Desktop
               </span>
 
@@ -302,14 +302,14 @@ export default function FinderWindow({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search"
-                  className="bg-transparent text-[13px] text-white/60 placeholder:text-white/35 outline-none w-20 font-sans"
+                  className="bg-transparent text-[14px] text-white/60 placeholder:text-white/35 outline-none w-24 font-sans"
                 />
               </div>
             </div>
 
             {/* Row 2: "Back/Forward" label under arrows */}
-            <div className="flex items-center h-[16px] px-4 pb-1">
-              <div className="ml-[52px] text-[9px] text-white/20 tracking-wide">Back/Forward</div>
+            <div className="flex items-center h-[18px] px-5 pb-1">
+              <div className="ml-[56px] text-[10px] text-white/20 tracking-wide">Back/Forward</div>
             </div>
           </div>
 
@@ -319,13 +319,13 @@ export default function FinderWindow({
           <div className="flex flex-1 overflow-hidden">
             {/* Sidebar */}
             <div
-              className="w-[180px] shrink-0 py-3 px-2 overflow-y-auto"
+              className="w-[216px] shrink-0 py-4 px-3 overflow-y-auto"
               style={{
                 background: "rgba(0,0,0,0.2)",
                 borderRight: "1px solid rgba(255,255,255,0.06)",
               }}
             >
-              <div className="text-[10px] font-medium text-white/30 uppercase tracking-wider px-2 mb-2">
+              <div className="text-[11px] font-medium text-white/30 uppercase tracking-wider px-3 mb-2">
                 Favourites
               </div>
               {SIDEBAR_ITEMS.map((item) => {
@@ -340,14 +340,14 @@ export default function FinderWindow({
                       setActiveTab(item.id);
                       setSearch("");
                     }}
-                    className={`group/sb w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
+                    className={`group/sb w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] text-left transition-colors cursor-pointer ${
                       isActive
                         ? "bg-white/[0.08]"
                         : "hover:bg-[#0A84FF]/10"
                     }`}
                     style={isActive ? { color: activeColor } : undefined}
                   >
-                    <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0 group-hover/sb:[&_svg]:stroke-[#0A84FF] group-hover/sb:[&_svg_*]:stroke-[#0A84FF]">
+                    <span className="w-[22px] h-[22px] flex items-center justify-center shrink-0 group-hover/sb:[&_svg]:stroke-[#0A84FF] group-hover/sb:[&_svg_*]:stroke-[#0A84FF]">
                       <IconComponent active={isActive} color={iconColor} />
                     </span>
                     <span className={isActive ? "" : "text-white/80 group-hover/sb:text-[#0A84FF]"}>
@@ -365,8 +365,8 @@ export default function FinderWindow({
             >
               {/* ---- Vceezy tab ---- */}
               {activeTab === "vceezy" && (
-                <div className="p-6">
-                  <div className="text-[12px] text-white/40 font-medium mb-4">
+                <div className="p-7">
+                  <div className="text-[14px] text-white/40 font-medium mb-5">
                     Folders
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
@@ -392,10 +392,10 @@ export default function FinderWindow({
                           onClick={() => handleFolderClick(folder)}
                           className="flex flex-col items-center gap-2 p-3 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer group"
                         >
-                          <div className="w-[83px] h-[68px] flex items-center justify-center">
+                          <div className="w-[100px] h-[82px] flex items-center justify-center">
                             <BlueFolderIcon />
                           </div>
-                          <span className="text-[13px] font-medium text-white/80 text-center leading-tight px-2 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
+                          <span className="text-[15px] font-medium text-white/80 text-center leading-tight px-2.5 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
                             {folder.label}
                           </span>
                         </motion.button>
@@ -465,7 +465,7 @@ export default function FinderWindow({
           {/* Bottom bar                                                        */}
           {/* ----------------------------------------------------------------- */}
           <div
-            className="flex items-center justify-between h-7 px-4 text-[10px] text-white/30 shrink-0"
+            className="flex items-center justify-between h-8 px-5 text-[11px] text-white/30 shrink-0"
             style={{
               background: "rgba(0,0,0,0.12)",
               borderTop: "1px solid rgba(255,255,255,0.06)",
