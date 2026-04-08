@@ -74,25 +74,15 @@ function BlueFolderIcon() {
 
 function DiscordFolderIcon() {
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      <rect width="52" height="52" rx="12" fill="#5865F2" />
-      <path
-        d="M35.4 17.8a18.5 18.5 0 00-4.6-1.4.07.07 0 00-.07.03c-.2.35-.42.82-.58 1.18a17.1 17.1 0 00-5.14 0 11.9 11.9 0 00-.58-1.18.07.07 0 00-.08-.03 18.4 18.4 0 00-4.6 1.4.06.06 0 00-.03.02c-2.93 4.38-3.73 8.65-3.34 12.86a.07.07 0 00.03.05 18.6 18.6 0 005.6 2.83.07.07 0 00.08-.02c.43-.59.82-1.22 1.15-1.87a.07.07 0 00-.04-.1 12.2 12.2 0 01-1.76-.84.07.07 0 01-.01-.12c.12-.09.24-.18.35-.27a.07.07 0 01.07-.01c3.69 1.69 7.69 1.69 11.33 0a.07.07 0 01.08.01c.12.1.24.19.36.28a.07.07 0 01 0 .11c-.56.33-1.15.61-1.76.84a.07.07 0 00-.04.1c.34.66.72 1.28 1.15 1.88a.07.07 0 00.08.02 18.5 18.5 0 005.62-2.83.07.07 0 00.03-.05c.46-4.76-.77-8.9-3.26-12.57a.06.06 0 00-.03-.02zM21.2 30.3c-1.09 0-1.98-1-1.98-2.22s.88-2.23 1.98-2.23c1.11 0 2 1.01 1.98 2.23 0 1.22-.88 2.22-1.98 2.22zm7.33 0c-1.08 0-1.98-1-1.98-2.22s.88-2.23 1.98-2.23c1.11 0 2 1.01 1.98 2.23 0 1.22-.87 2.22-1.98 2.22z"
-        fill="white"
-      />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/discord-icon.webp" alt="Discord" width={52} height={52} className="rounded-xl" draggable={false} />
   );
 }
 
 function XFolderIcon() {
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-      <rect width="52" height="52" rx="12" fill="#000" />
-      <path
-        d="M32.8 16h2.6l-5.68 6.5L36.5 36h-5.24l-4.1-5.35L21.6 36h-2.6l6.07-6.94L18.5 16h5.37l3.7 4.89L32.8 16zm-.91 18h1.44L21.3 17.5h-1.55L31.89 34z"
-        fill="white"
-      />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/x-icon.png" alt="X" width={52} height={52} className="rounded-xl" draggable={false} />
   );
 }
 
