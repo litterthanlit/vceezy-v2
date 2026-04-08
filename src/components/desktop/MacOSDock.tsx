@@ -20,7 +20,7 @@ const DOCK_APPS: DockApp[] = [
     action: "open-finder",
     icon: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/images/finder-app-icon.png" alt="Finder" width={48} height={48} className="rounded-[11px]" draggable={false} />
+      <img src="/images/finder-app-icon.png" alt="Finder" width={64} height={64} className="rounded-[14px]" draggable={false} />
     ),
   },
   {
@@ -29,7 +29,7 @@ const DOCK_APPS: DockApp[] = [
     action: "open-photos",
     icon: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/images/photos-app-icon.png" alt="Photos" width={48} height={48} className="rounded-[11px]" draggable={false} />
+      <img src="/images/photos-app-icon.png" alt="Photos" width={64} height={64} className="rounded-[14px]" draggable={false} />
     ),
   },
   {
@@ -37,9 +37,9 @@ const DOCK_APPS: DockApp[] = [
     label: "DAW",
     action: "open-daw",
     icon: (
-      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
         {/* Step sequencer grid */}
-        <rect width="48" height="48" rx="11" fill="#1A1A1A" />
+        <rect width="64" height="64" rx="14" fill="#1A1A1A" />
         {/* 4x4 grid of pads */}
         {[0, 1, 2, 3].map((row) =>
           [0, 1, 2, 3].map((col) => {
@@ -47,11 +47,11 @@ const DOCK_APPS: DockApp[] = [
             return (
               <rect
                 key={`${row}-${col}`}
-                x={10 + col * 8}
-                y={10 + row * 8}
-                width="6"
-                height="6"
-                rx="1"
+                x={12 + col * 11}
+                y={12 + row * 11}
+                width="9"
+                height="9"
+                rx="2"
                 fill={active ? "#4AFF7F" : "rgba(255,255,255,0.12)"}
               />
             );
@@ -66,7 +66,7 @@ const DOCK_APPS: DockApp[] = [
     action: "portal",
     icon: (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src="/images/vceezy-app-icon.png" alt="VCEEZY" width={48} height={48} className="rounded-[11px]" draggable={false} />
+      <img src="/images/vceezy-app-icon.png" alt="VCEEZY" width={64} height={64} className="rounded-[14px]" draggable={false} />
     ),
   },
 ];
@@ -101,7 +101,7 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
   // macOS magnification: subtle scale, critically damped
   const rawScale = useTransform(distance, [0, 50, 100, 160], [1.18, 1.08, 1.01, 1.0]);
   const scale = useSpring(rawScale, { stiffness: 400, damping: 35, mass: 0.3 });
-  const size = useTransform(scale, (s: number) => s * 48);
+  const size = useTransform(scale, (s: number) => s * 64);
 
   const handleClick = () => {
     setBouncing(true);
@@ -205,9 +205,9 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
 
   return (
     <motion.div
-      className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 px-3 py-2"
+      className="fixed bottom-[88px] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-3 px-4 py-3"
       style={{
-        borderRadius: "18px",
+        borderRadius: "22px",
         background: "rgba(255,255,255,0.15)",
         backdropFilter: "blur(40px)",
         WebkitBackdropFilter: "blur(40px)",
