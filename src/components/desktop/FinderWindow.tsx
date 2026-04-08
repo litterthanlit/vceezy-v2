@@ -357,7 +357,7 @@ export default function FinderWindow({
                     className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
                       isActive
                         ? "bg-[#0A84FF]/15 text-[#0A84FF]"
-                        : "text-white/50 hover:bg-white/[0.05] hover:text-white/70"
+                        : "text-white/50 hover:bg-[#0A84FF]/10 hover:text-[#0A84FF]/80"
                     }`}
                   >
                     <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
