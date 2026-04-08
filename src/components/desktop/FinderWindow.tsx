@@ -403,7 +403,7 @@ export default function FinderWindow({
                             },
                           }}
                           onClick={() => handleFolderClick(folder)}
-                          className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer group"
+                          className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3 rounded-xl hover:bg-[#0A84FF]/10 transition-colors cursor-pointer group"
                         >
                           <div className="w-[60px] h-[50px] sm:w-[100px] sm:h-[82px] flex items-center justify-center">
                             <div className="w-full h-full [&>svg]:w-full [&>svg]:h-full"><BlueFolderIcon /></div>
