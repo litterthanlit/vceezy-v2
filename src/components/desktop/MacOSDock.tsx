@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 // --- Dock app definitions ---
 type DockAction = "open-finder" | "open-photos" | "open-daw" | "portal";
@@ -71,81 +71,48 @@ const DOCK_APPS: DockApp[] = [
   },
 ];
 
-// --- DockIcon with true macOS magnification ---
+// --- DockIcon ---
 interface DockIconProps {
   app: DockApp;
-  mouseX: ReturnType<typeof useMotionValue<number>>;
   onClick: (app: DockApp) => void;
   active?: boolean;
 }
 
-function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+function DockIcon({ app, onClick, active }: DockIconProps) {
   const [hovered, setHovered] = useState(false);
-  const [bouncing, setBouncing] = useState(false);
-
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  const distance = useTransform(mouseX, (mx: number) => {
-    if (mx < 0) return 300;
-    const bounds = ref.current?.getBoundingClientRect();
-    if (!bounds) return 300;
-    return Math.abs(mx - (bounds.left + bounds.width / 2));
-  });
-
-  // macOS magnification: subtle scale, critically damped
-  const rawScale = useTransform(distance, [0, 50, 100, 160], [1.18, 1.08, 1.01, 1.0]);
-  const scale = useSpring(rawScale, { stiffness: 400, damping: 35, mass: 0.3 });
-  const size = useTransform(scale, (s: number) => s * 64);
-
-  const handleClick = () => {
-    setBouncing(true);
-    timeoutRef.current = setTimeout(() => {
-      setBouncing(false);
-      onClick(app);
-    }, 350);
-  };
 
   return (
     <div className="flex flex-col items-center relative">
+      {/* Tooltip label */}
       <AnimatePresence>
         {hovered && (
           <motion.div
-            className="absolute -top-10 px-3 py-1.5 rounded-md text-[11px] font-medium text-white whitespace-nowrap pointer-events-none"
+            className="absolute -top-12 px-3 py-1 rounded-lg text-[12px] font-medium text-white whitespace-nowrap pointer-events-none"
             style={{
-              background: "rgba(30,30,30,0.8)",
-              backdropFilter: "blur(16px)",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.12)",
+              background: "rgba(30,30,30,0.85)",
+              backdropFilter: "blur(12px)",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+              border: "1px solid rgba(255,255,255,0.08)",
             }}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 6 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
             {app.label}
-            <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45" style={{ background: "rgba(30,30,30,0.8)" }} />
           </motion.div>
         )}
       </AnimatePresence>
 
       <motion.button
-        ref={ref}
-        onClick={handleClick}
+        onClick={() => onClick(app)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         className="relative cursor-pointer flex items-center justify-center"
-        style={{
-          width: size,
-          height: size,
-        }}
-        animate={{ y: bouncing ? -6 : 0 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        whileTap={{ scale: 0.92, transition: { type: "spring", stiffness: 400, damping: 20 } }}
+        style={{ width: 64, height: 64 }}
+        animate={{ y: hovered ? -10 : 0 }}
+        transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+        whileTap={{ scale: 0.95, transition: { duration: 0.1 } }}
       >
         <div className="w-full h-full flex items-center justify-center">
           {app.icon}
@@ -156,17 +123,17 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
       <AnimatePresence>
         {active && (
           <motion.div
-            className="absolute -bottom-1.5 rounded-full"
+            className="absolute -bottom-2 rounded-full"
             style={{
               width: 4,
               height: 4,
               background: "white",
               boxShadow: "0 0 6px rgba(255,255,255,0.6)",
             }}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           />
         )}
       </AnimatePresence>
@@ -184,8 +151,6 @@ interface MacOSDockProps {
 }
 
 export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPortalSwitch, activeWindows = [] }: MacOSDockProps) {
-  const mouseX = useMotionValue(-1);
-
   const handleClick = (app: DockApp) => {
     switch (app.action) {
       case "open-finder":
@@ -218,8 +183,6 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
           inset 0 1px 0 rgba(255,255,255,0.3)
         `,
       }}
-      onMouseMove={(e) => mouseX.set(e.clientX)}
-      onMouseLeave={() => mouseX.set(-1)}
       initial={{ y: 80, opacity: 0, filter: "blur(4px)" }}
       animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
       transition={{ type: "spring", stiffness: 100, damping: 30, delay: 2 }}
@@ -228,7 +191,6 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
         <DockIcon
           key={app.id}
           app={app}
-          mouseX={mouseX}
           onClick={handleClick}
           active={activeWindows.includes(app.id)}
         />
