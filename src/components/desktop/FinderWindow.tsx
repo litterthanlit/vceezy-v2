@@ -386,7 +386,7 @@ export default function FinderWindow({
                           <div className="w-[83px] h-[68px] flex items-center justify-center">
                             <BlueFolderIcon />
                           </div>
-                          <span className="text-[13px] text-white/80 text-center leading-tight px-2 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
+                          <span className="text-[13px] font-medium text-white/80 text-center leading-tight px-2 py-0.5 rounded group-hover:bg-[#0A84FF] group-hover:text-white transition-colors">
                             {folder.label}
                           </span>
                         </motion.button>
