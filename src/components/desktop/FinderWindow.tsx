@@ -58,7 +58,7 @@ const SIDEBAR_ITEMS: { id: SidebarTab; label: string }[] = [
 
 function BlueFolderIcon() {
   return (
-    <svg width="64" height="52" viewBox="0 0 64 52" fill="none">
+    <svg width="83" height="68" viewBox="0 0 64 52" fill="none">
       <path
         d="M2 8a4 4 0 014-4h16l4 4h32a4 4 0 014 4v32a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"
         fill="#5AB2FF"
@@ -75,14 +75,14 @@ function BlueFolderIcon() {
 function DiscordFolderIcon() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/images/discord-icon.webp" alt="Discord" width={52} height={52} className="rounded-xl" draggable={false} />
+    <img src="/images/discord-icon.webp" alt="Discord" width={68} height={68} className="rounded-xl" draggable={false} />
   );
 }
 
 function XFolderIcon() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/images/x-icon.png" alt="X" width={52} height={52} className="rounded-xl" draggable={false} />
+    <img src="/images/x-icon.png" alt="X" width={68} height={68} className="rounded-xl" draggable={false} />
   );
 }
 
@@ -401,7 +401,7 @@ export default function FinderWindow({
                           onClick={() => handleFolderClick(folder)}
                           className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer group"
                         >
-                          <div className="w-16 h-[52px] flex items-center justify-center">
+                          <div className="w-[83px] h-[68px] flex items-center justify-center">
                             {isDiscord ? (
                               <DiscordFolderIcon />
                             ) : isX ? (
