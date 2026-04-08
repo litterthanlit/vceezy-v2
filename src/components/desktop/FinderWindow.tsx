@@ -75,7 +75,7 @@ function BlueFolderIcon() {
 function DiscordFolderIcon() {
   return (
     <svg width="64" height="52" viewBox="0 0 64 52" fill="none">
-      <rect x="2" y="2" width="60" height="48" rx="8" fill="#5865F2" />
+      <rect x="0" y="0" width="64" height="52" rx="8" fill="#5865F2" />
       <path
         d="M41.1 17.5a24 24 0 00-6-1.9.09.09 0 00-.1.05c-.26.47-.55 1.07-.75 1.55a22.2 22.2 0 00-6.7 0 15.5 15.5 0 00-.76-1.55.09.09 0 00-.1-.05 24 24 0 00-6 1.9.08.08 0 00-.04.03C16.8 24.1 15.8 30.4 16.3 36.65a.1.1 0 00.04.07A24 24 0 0023.6 40.4a.09.09 0 00.1-.03c.57-.78 1.07-1.6 1.5-2.45a.09.09 0 00-.05-.13 15.9 15.9 0 01-2.3-1.1.09.09 0 01-.01-.15c.15-.12.31-.24.46-.36a.09.09 0 01.1-.01c4.8 2.2 10 2.2 14.7 0a.09.09 0 01.1.01c.15.12.31.24.46.37a.09.09 0 01 0 .14c-.73.43-1.5.8-2.3 1.1a.09.09 0 00-.05.13c.44.85.94 1.67 1.5 2.45a.09.09 0 00.1.03 24 24 0 007.3-3.7.09.09 0 00.04-.07c.58-6.02-.98-11.25-4.12-15.89a.07.07 0 00-.04-.03zM24.7 34c-1.37 0-2.5-1.26-2.5-2.81s1.1-2.81 2.5-2.81c1.41 0 2.53 1.28 2.5 2.81 0 1.55-1.1 2.81-2.5 2.81zm9.26 0c-1.37 0-2.5-1.26-2.5-2.81s1.1-2.81 2.5-2.81 2.53 1.28 2.5 2.81c0 1.55-1.1 2.81-2.5 2.81z"
         fill="white"
@@ -87,7 +87,7 @@ function DiscordFolderIcon() {
 function XFolderIcon() {
   return (
     <svg width="64" height="52" viewBox="0 0 64 52" fill="none">
-      <rect x="2" y="2" width="60" height="48" rx="8" fill="#000" />
+      <rect x="0" y="0" width="64" height="52" rx="8" fill="#000" />
       <path
         d="M39.3 14h3.74l-8.17 9.34L44.5 38h-7.53l-5.88-7.69L24.6 38h-3.74l8.73-9.98L20.3 14h7.72l5.32 7.03L39.3 14zm-1.31 21.56h2.07L25.3 16.13h-2.22l14.91 19.43z"
         fill="white"
@@ -205,7 +205,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-[90vw] max-w-[800px] h-[70vh] max-h-[560px] rounded-xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-[92vw] max-w-[960px] h-[78vh] max-h-[680px] rounded-xl overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               boxShadow:
                 "0 8px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08)",
