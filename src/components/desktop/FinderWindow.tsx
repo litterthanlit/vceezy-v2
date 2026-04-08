@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import MerchMacOS from "./MerchMacOS";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -411,11 +412,7 @@ export default function FinderWindow({
               )}
 
               {/* ---- Merch tab ---- */}
-              {activeTab === "merch" && (
-                <div className="flex items-center justify-center h-full text-white/35 text-sm">
-                  Merch loading...
-                </div>
-              )}
+              {activeTab === "merch" && <MerchMacOS />}
             </div>
           </div>
 
