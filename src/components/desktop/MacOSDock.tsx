@@ -1,99 +1,130 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
 
-// 4 dock apps — clean, minimal, glassmorphic
-const DOCK_APPS = [
+// --- Dock app definitions ---
+type DockAction = "open-finder" | "open-photos" | "open-daw" | "portal";
+
+interface DockApp {
+  id: string;
+  label: string;
+  action: DockAction;
+  icon: React.ReactNode;
+}
+
+const DOCK_APPS: DockApp[] = [
   {
     id: "finder",
     label: "Finder",
-    action: "finder" as const,
-    tint: "rgba(90, 200, 250, 0.35)",
-    borderTint: "rgba(90, 200, 250, 0.2)",
+    action: "open-finder",
     icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M3 7a1.5 1.5 0 011.5-1.5h4.5L10.5 7H19a1.5 1.5 0 011.5 1.5V18A1.5 1.5 0 0119 19.5H4.5A1.5 1.5 0 013 18V7z" fill="white" fillOpacity="0.85" />
-        <path d="M2 10a1.5 1.5 0 011.5-1.5h17A1.5 1.5 0 0122 10v9.5a1.5 1.5 0 01-1.5 1.5h-17A1.5 1.5 0 012 19.5V10z" fill="white" fillOpacity="0.95" />
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        {/* macOS Finder — blue gradient face */}
+        <defs>
+          <linearGradient id="finder-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#6EC1E4" />
+            <stop offset="100%" stopColor="#2176FF" />
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="11" fill="url(#finder-bg)" />
+        {/* Simplified Finder face */}
+        <path d="M16 16v16h2V16h-2z" fill="white" fillOpacity="0.95" />
+        <path d="M30 16v16h2V16h-2z" fill="white" fillOpacity="0.95" />
+        <path d="M20 30c0-2 2-4 4-4s4 2 4 4" stroke="white" strokeOpacity="0.95" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <line x1="14" y1="24" x2="34" y2="24" stroke="white" strokeOpacity="0.3" strokeWidth="1" />
       </svg>
     ),
   },
   {
-    id: "collection",
-    label: "Collection",
-    action: "navigate" as const,
-    href: "/collection",
-    tint: "rgba(255, 120, 150, 0.3)",
-    borderTint: "rgba(255, 120, 150, 0.15)",
+    id: "photos",
+    label: "Photos",
+    action: "open-photos",
     icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.9" />
-        <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.65" />
-        <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.65" />
-        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="white" fillOpacity="0.45" />
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        {/* Rainbow flower / Photos icon */}
+        <rect width="48" height="48" rx="11" fill="white" />
+        {/* 8 petals in a flower arrangement */}
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FF3B30" fillOpacity="0.85" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FF9500" fillOpacity="0.85" transform="rotate(45 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#FFCC00" fillOpacity="0.85" transform="rotate(90 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#34C759" fillOpacity="0.85" transform="rotate(135 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#00C7BE" fillOpacity="0.85" transform="rotate(180 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#007AFF" fillOpacity="0.85" transform="rotate(225 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#5856D6" fillOpacity="0.85" transform="rotate(270 24 24)" />
+        <ellipse cx="24" cy="16" rx="4" ry="7" fill="#AF52DE" fillOpacity="0.85" transform="rotate(315 24 24)" />
       </svg>
     ),
   },
   {
-    id: "player",
-    label: "Player",
-    action: "navigate" as const,
-    href: "/player",
-    tint: "rgba(225, 29, 72, 0.3)",
-    borderTint: "rgba(225, 29, 72, 0.15)",
+    id: "daw",
+    label: "DAW",
+    action: "open-daw",
     icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="white" strokeOpacity="0.5" strokeWidth="1" fill="none" />
-        <circle cx="12" cy="12" r="6" stroke="white" strokeOpacity="0.25" strokeWidth="0.5" fill="none" />
-        <circle cx="12" cy="12" r="2.5" fill="white" fillOpacity="0.9" />
-        <path d="M20 4l-0.8 1.2-6 7.5" stroke="white" strokeOpacity="0.7" strokeWidth="1" strokeLinecap="round" />
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        {/* Step sequencer grid */}
+        <rect width="48" height="48" rx="11" fill="#1A1A1A" />
+        {/* 4x4 grid of pads */}
+        {[0, 1, 2, 3].map((row) =>
+          [0, 1, 2, 3].map((col) => {
+            const active = (row === 0 && col === 0) || (row === 1 && col === 1) || (row === 2 && col === 2) || (row === 0 && col === 3) || (row === 3 && col === 1);
+            return (
+              <rect
+                key={`${row}-${col}`}
+                x={10 + col * 8}
+                y={10 + row * 8}
+                width="6"
+                height="6"
+                rx="1"
+                fill={active ? "#4AFF7F" : "rgba(255,255,255,0.12)"}
+              />
+            );
+          })
+        )}
       </svg>
     ),
   },
   {
-    id: "merch",
-    label: "Merch",
-    action: "navigate" as const,
-    href: "/merch",
-    tint: "rgba(30, 30, 30, 0.5)",
-    borderTint: "rgba(255, 255, 255, 0.08)",
+    id: "vceezy",
+    label: "VCEEZY",
+    action: "portal",
     icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
-        <rect x="7" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.8" />
-        <rect x="11" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
-        <rect x="15" y="6" width="3.2" height="12" rx="0.5" fill="white" fillOpacity="0.8" />
-        <rect x="19" y="6" width="2.5" height="12" rx="0.5" fill="white" fillOpacity="0.9" />
-        <rect x="5.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
-        <rect x="9.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
-        <rect x="16.5" y="6" width="2.2" height="7.5" rx="0.3" fill="rgba(0,0,0,0.7)" />
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        {/* Ripple logo */}
+        <rect width="48" height="48" rx="11" fill="#FCFCFC" />
+        <circle cx="24" cy="24" r="4" fill="#1A1A1A" />
+        <circle cx="24" cy="24" r="9" stroke="#1A1A1A" strokeWidth="1.2" fill="none" strokeOpacity="0.5" />
+        <circle cx="24" cy="24" r="14" stroke="#1A1A1A" strokeWidth="0.8" fill="none" strokeOpacity="0.3" />
+        <circle cx="24" cy="24" r="19" stroke="#1A1A1A" strokeWidth="0.5" fill="none" strokeOpacity="0.15" />
       </svg>
     ),
   },
-] as const;
+];
 
+// --- DockIcon with true macOS magnification ---
 interface DockIconProps {
-  app: (typeof DOCK_APPS)[number];
+  app: DockApp;
   mouseX: ReturnType<typeof useMotionValue<number>>;
-  onClick: (app: (typeof DOCK_APPS)[number]) => void;
+  onClick: (app: DockApp) => void;
+  active?: boolean;
 }
 
-function DockIcon({ app, mouseX, onClick }: DockIconProps) {
+function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false);
   const [bouncing, setBouncing] = useState(false);
 
   const distance = useTransform(mouseX, (mx: number) => {
-    if (mx < 0) return 200;
+    if (mx < 0) return 300;
     const bounds = ref.current?.getBoundingClientRect();
-    if (!bounds) return 200;
+    if (!bounds) return 300;
     return Math.abs(mx - (bounds.left + bounds.width / 2));
   });
 
-  // Heavier physics — high damping, low stiffness = smooth and weighted
-  const rawScale = useTransform(distance, [0, 70, 150], [1.35, 1.12, 1.0]);
-  const scale = useSpring(rawScale, { stiffness: 170, damping: 26, mass: 1.2 });
-  const size = useTransform(scale, (s: number) => s * 50);
+  // True macOS magnification: peak 1.6x, smooth 120px falloff
+  const rawScale = useTransform(distance, [0, 60, 120, 200], [1.6, 1.3, 1.05, 1.0]);
+  const scale = useSpring(rawScale, { stiffness: 200, damping: 24, mass: 0.8 });
+  const size = useTransform(scale, (s: number) => s * 48);
 
   const handleClick = () => {
     setBouncing(true);
@@ -105,43 +136,35 @@ function DockIcon({ app, mouseX, onClick }: DockIconProps) {
 
   return (
     <div className="flex flex-col items-center relative">
-      {hovered && (
-        <motion.div
-          className="absolute -top-10 px-3 py-1.5 rounded-md text-[11px] font-medium text-white whitespace-nowrap pointer-events-none"
-          style={{
-            background: "rgba(30,30,30,0.8)",
-            backdropFilter: "blur(16px)",
-            boxShadow: "0 2px 10px rgba(0,0,0,0.12)",
-          }}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.15, ease: "easeOut" }}
-        >
-          {app.label}
-          <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45" style={{ background: "rgba(30,30,30,0.8)" }} />
-        </motion.div>
-      )}
+      <AnimatePresence>
+        {hovered && (
+          <motion.div
+            className="absolute -top-10 px-3 py-1.5 rounded-md text-[11px] font-medium text-white whitespace-nowrap pointer-events-none"
+            style={{
+              background: "rgba(30,30,30,0.8)",
+              backdropFilter: "blur(16px)",
+              boxShadow: "0 2px 10px rgba(0,0,0,0.12)",
+            }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          >
+            {app.label}
+            <div className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45" style={{ background: "rgba(30,30,30,0.8)" }} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <motion.button
         ref={ref}
         onClick={handleClick}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative cursor-pointer"
+        className="relative cursor-pointer flex items-center justify-center"
         style={{
           width: size,
           height: size,
-          borderRadius: "22%",
-          background: app.tint,
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          border: `1px solid ${app.borderTint}`,
-          boxShadow: `
-            0 1px 2px rgba(0,0,0,0.04),
-            0 3px 8px rgba(0,0,0,0.06),
-            inset 0 1px 0 rgba(255,255,255,0.2),
-            inset 0 -1px 0 rgba(0,0,0,0.05)
-          `,
         }}
         animate={bouncing ? {
           y: [0, -12, 0, -5, 0],
@@ -149,39 +172,59 @@ function DockIcon({ app, mouseX, onClick }: DockIconProps) {
         } : {}}
         whileTap={{ scale: 0.92, transition: { duration: 0.1 } }}
       >
-        {/* Glass highlight */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            borderRadius: "22%",
-            background: "linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 50%)",
-          }}
-        />
-        <div className="w-full h-full flex items-center justify-center relative z-10">
+        <div className="w-full h-full flex items-center justify-center">
           {app.icon}
         </div>
       </motion.button>
+
+      {/* Active indicator dot */}
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            className="absolute -bottom-1.5 rounded-full"
+            style={{
+              width: 4,
+              height: 4,
+              background: "white",
+              boxShadow: "0 0 6px rgba(255,255,255,0.6)",
+            }}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
+// --- MacOSDock component ---
 interface MacOSDockProps {
   onOpenFinder: () => void;
-  onNavigate?: (href: string) => void;
+  onOpenPhotos: () => void;
+  onOpenDAW: () => void;
+  onPortalSwitch: () => void;
+  activeWindows?: string[];
 }
 
-export default function MacOSDock({ onOpenFinder, onNavigate }: MacOSDockProps) {
+export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPortalSwitch, activeWindows = [] }: MacOSDockProps) {
   const mouseX = useMotionValue(-1);
 
-  const handleClick = (app: (typeof DOCK_APPS)[number]) => {
-    if (app.action === "finder") {
-      onOpenFinder();
-    } else if (app.action === "navigate" && "href" in app) {
-      if (onNavigate) {
-        onNavigate(app.href);
-      } else {
-        window.location.href = app.href;
-      }
+  const handleClick = (app: DockApp) => {
+    switch (app.action) {
+      case "open-finder":
+        onOpenFinder();
+        break;
+      case "open-photos":
+        onOpenPhotos();
+        break;
+      case "open-daw":
+        onOpenDAW();
+        break;
+      case "portal":
+        onPortalSwitch();
+        break;
     }
   };
 
@@ -202,17 +245,18 @@ export default function MacOSDock({ onOpenFinder, onNavigate }: MacOSDockProps) 
       }}
       onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(-1)}
-      initial={{ y: 80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 120, damping: 20, mass: 1.5, delay: 0.3 }}
+      initial={{ y: 80, opacity: 0, filter: "blur(4px)" }}
+      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+      transition={{ type: "spring", stiffness: 100, damping: 30, delay: 2 }}
     >
-      {DOCK_APPS.map((app, i) => (
-        <span key={app.id} className="flex items-end">
-          <DockIcon app={app} mouseX={mouseX} onClick={handleClick} />
-          {i === 0 && (
-            <div className="w-px h-8 mx-1.5 bg-white/10 self-center" />
-          )}
-        </span>
+      {DOCK_APPS.map((app) => (
+        <DockIcon
+          key={app.id}
+          app={app}
+          mouseX={mouseX}
+          onClick={handleClick}
+          active={activeWindows.includes(app.id)}
+        />
       ))}
     </motion.div>
   );
