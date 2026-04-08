@@ -100,7 +100,7 @@ function SidebarVceezyIcon({ active = false }: { active?: boolean }) {
 }
 
 function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#30D158" : "#6B6B6B";
+  const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
       width="14"
@@ -116,7 +116,7 @@ function SidebarGalleryIcon({ active = false }: { active?: boolean }) {
 }
 
 function SidebarMerchIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#FF9F0A" : "#6B6B6B";
+  const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg
       width="14"
@@ -137,7 +137,7 @@ function SidebarMerchIcon({ active = false }: { active?: boolean }) {
 }
 
 function SidebarSocialsIcon({ active = false }: { active?: boolean }) {
-  const color = active ? "#5865F2" : "#6B6B6B";
+  const color = active ? "#0A84FF" : "#6B6B6B";
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
       <circle cx="7" cy="7" r="5.5" stroke={color} strokeWidth="1" />
@@ -354,10 +354,10 @@ export default function FinderWindow({
                       setActiveTab(item.id);
                       setSearch("");
                     }}
-                    className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-[12px] text-left transition-colors ${
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-white/10 text-white"
-                        : "text-white/50 hover:bg-white/[0.05]"
+                        ? "bg-[#0A84FF]/15 text-[#0A84FF]"
+                        : "text-white/50 hover:bg-white/[0.05] hover:text-white/70"
                     }`}
                   >
                     <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
