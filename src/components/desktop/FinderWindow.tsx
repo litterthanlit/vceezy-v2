@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import MerchMacOS from "./MerchMacOS";
 
@@ -172,6 +172,8 @@ export default function FinderWindow({
 }: FinderWindowProps) {
   const [activeTab, setActiveTab] = useState<SidebarTab>(initialTab);
   const [search, setSearch] = useState("");
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const dragRef = useRef({ startX: 0, startY: 0, origX: 0, origY: 0 });
 
   // Sync activeTab when parent changes initialTab (e.g. dock Photos icon)
   useEffect(() => {
@@ -179,6 +181,31 @@ export default function FinderWindow({
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  // Reset position when window opens
+  useEffect(() => {
+    if (isOpen) setPos({ x: 0, y: 0 });
+  }, [isOpen]);
+
+  const handleTitlePointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("button") || (e.target as HTMLElement).closest("input")) return;
+    e.preventDefault();
+    onMouseDown();
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y };
+
+    const onMove = (ev: PointerEvent) => {
+      setPos({
+        x: dragRef.current.origX + (ev.clientX - dragRef.current.startX),
+        y: dragRef.current.origY + (ev.clientY - dragRef.current.startY),
+      });
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   const filteredFolders = FINDER_FOLDERS.filter((f) =>
     f.label.toLowerCase().includes(search.toLowerCase()),
@@ -213,6 +240,8 @@ export default function FinderWindow({
               boxShadow:
                 "0 12px 48px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.12), inset 0 0.5px 0 rgba(255,255,255,0.1)",
               border: "1px solid rgba(255,255,255,0.08)",
+              x: pos.x,
+              y: pos.y,
             }}
             initial={{ scale: 0.95, opacity: 0, filter: "blur(4px)" }}
             animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
@@ -224,12 +253,12 @@ export default function FinderWindow({
           {/* Title bar                                                         */}
           {/* ----------------------------------------------------------------- */}
           <div
-            className="flex items-center h-12 px-4 shrink-0"
+            className="flex items-center h-12 px-4 shrink-0 cursor-grab active:cursor-grabbing"
             style={{
               background: "rgba(255,255,255,0.04)",
               borderBottom: "1px solid rgba(255,255,255,0.08)",
-              cursor: "grab",
             }}
+            onPointerDown={handleTitlePointerDown}
           >
             {/* Traffic lights */}
             <div className="flex items-center gap-2 shrink-0">

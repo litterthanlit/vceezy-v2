@@ -141,9 +141,9 @@ function DockIcon({ app, mouseX, onClick, active }: DockIconProps) {
     return Math.abs(mx - (bounds.left + bounds.width / 2));
   });
 
-  // macOS magnification: gentle scale, heavily damped so no bounce
-  const rawScale = useTransform(distance, [0, 60, 120, 200], [1.4, 1.15, 1.02, 1.0]);
-  const scale = useSpring(rawScale, { stiffness: 300, damping: 30, mass: 0.5 });
+  // macOS magnification: subtle scale, critically damped
+  const rawScale = useTransform(distance, [0, 50, 100, 160], [1.18, 1.08, 1.01, 1.0]);
+  const scale = useSpring(rawScale, { stiffness: 400, damping: 35, mass: 0.3 });
   const size = useTransform(scale, (s: number) => s * 48);
 
   const handleClick = () => {
