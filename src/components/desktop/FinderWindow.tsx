@@ -230,8 +230,8 @@ export default function FinderWindow({
               backdropFilter: "blur(24px) saturate(1.2)",
               WebkitBackdropFilter: "blur(24px) saturate(1.2)",
               boxShadow:
-                "0 8px 32px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.06)",
+                "0 8px 32px rgba(0,0,0,0.35), inset 0 0.5px 0 rgba(255,255,255,0.15)",
+              border: "1px solid rgba(255,255,255,0.12)",
               x: pos.x,
               y: pos.y,
             }}
@@ -250,7 +250,7 @@ export default function FinderWindow({
               className="hidden sm:flex w-[216px] shrink-0 flex-col overflow-y-auto"
               style={{
                 background: "rgba(0,0,0,0.2)",
-                borderRight: "1px solid rgba(255,255,255,0.06)",
+                borderRight: "1px solid rgba(255,255,255,0.12)",
               }}
             >
               {/* Traffic lights in sidebar top */}
@@ -296,7 +296,7 @@ export default function FinderWindow({
             {/* Right column — title bar + content + bottom bar */}
             <div className="flex-1 flex flex-col overflow-hidden">
               {/* Mobile: traffic lights + tab bar */}
-              <div className="sm:hidden shrink-0" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+              <div className="sm:hidden shrink-0" style={{ borderBottom: "1px solid rgba(255,255,255,0.12)" }}>
                 <div className="flex items-center gap-2 px-4 pt-4 pb-2">
                   <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#FF5F57] cursor-pointer" aria-label="Close" />
                   <button onClick={onMinimize} className="w-3 h-3 rounded-full bg-[#FEBC2E] cursor-pointer" aria-label="Minimize" />
@@ -323,7 +323,7 @@ export default function FinderWindow({
                 className="hidden sm:block shrink-0 cursor-grab active:cursor-grabbing"
                 style={{
                   background: "rgba(255,255,255,0.02)",
-                  borderBottom: "1px solid rgba(255,255,255,0.06)",
+                  borderBottom: "1px solid rgba(255,255,255,0.12)",
                 }}
                 onPointerDown={handleTitlePointerDown}
               >
@@ -478,7 +478,7 @@ export default function FinderWindow({
             className="flex items-center justify-between h-8 px-5 text-[11px] text-white/30 shrink-0"
             style={{
               background: "rgba(0,0,0,0.12)",
-              borderTop: "1px solid rgba(255,255,255,0.06)",
+              borderTop: "1px solid rgba(255,255,255,0.12)",
             }}
           >
             {/* Breadcrumb */}

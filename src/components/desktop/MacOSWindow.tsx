@@ -89,8 +89,8 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
               background: isMobile ? "var(--color-bg)" : "rgba(25, 25, 25, 0.88)",
               backdropFilter: isMobile ? "none" : "blur(24px) saturate(1.2)",
               WebkitBackdropFilter: isMobile ? "none" : "blur(24px) saturate(1.2)",
-              boxShadow: isMobile ? "none" : "0 8px 32px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.06)",
-              border: isMobile ? "none" : "1px solid rgba(255,255,255,0.06)",
+              boxShadow: isMobile ? "none" : "0 8px 32px rgba(0,0,0,0.35), inset 0 0.5px 0 rgba(255,255,255,0.15)",
+              border: isMobile ? "none" : "1px solid rgba(255,255,255,0.12)",
               x: isMobile ? 0 : pos.x,
               y: isMobile ? 0 : pos.y,
             }}
@@ -125,7 +125,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
                 className="shrink-0 select-none cursor-grab active:cursor-grabbing"
                 style={{
                   background: "rgba(255,255,255,0.02)",
-                  borderBottom: "1px solid rgba(255,255,255,0.06)",
+                  borderBottom: "1px solid rgba(255,255,255,0.12)",
                 }}
                 onPointerDown={handleTitlePointerDown}
               >
@@ -198,7 +198,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
                 className="flex items-center justify-between h-8 px-5 text-[11px] text-white/30 shrink-0"
                 style={{
                   background: "rgba(0,0,0,0.12)",
-                  borderTop: "1px solid rgba(255,255,255,0.06)",
+                  borderTop: "1px solid rgba(255,255,255,0.12)",
                 }}
               >
                 <div className="flex items-center gap-1">
