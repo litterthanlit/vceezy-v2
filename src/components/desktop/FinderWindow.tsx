@@ -228,7 +228,7 @@ export default function FinderWindow({
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="w-full h-full sm:w-[94vw] sm:max-w-[1152px] sm:h-[82vh] sm:max-h-[816px] sm:rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
+            className="w-full h-full sm:w-[94vw] sm:max-w-[1152px] sm:h-[82vh] sm:max-h-[816px] sm:rounded-[14px] overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
               background: "rgba(30, 30, 30, 0.88)",
               backdropFilter: "blur(24px) saturate(1.2)",
@@ -251,61 +251,61 @@ export default function FinderWindow({
           <div
             className="shrink-0 cursor-grab active:cursor-grabbing"
             style={{
-              background: "rgba(255,255,255,0.03)",
+              background: "rgba(255,255,255,0.02)",
               borderBottom: "1px solid rgba(255,255,255,0.06)",
             }}
             onPointerDown={handleTitlePointerDown}
           >
-            {/* Top row — traffic lights, arrows, title, search */}
-            <div className="flex items-center h-[38px] px-4">
+            {/* Row 1: traffic lights + arrows + title + search */}
+            <div className="flex items-center h-[40px] px-4">
               {/* Traffic lights */}
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  onClick={onClose}
-                  className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 transition-all cursor-pointer"
-                  aria-label="Close"
-                />
-                <button
-                  onClick={onMinimize}
-                  className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 transition-all cursor-pointer"
-                  aria-label="Minimize"
-                />
+                <button onClick={onClose} className="w-3 h-3 rounded-full bg-[#FF5F57] hover:brightness-110 cursor-pointer" aria-label="Close" />
+                <button onClick={onMinimize} className="w-3 h-3 rounded-full bg-[#FEBC2E] hover:brightness-110 cursor-pointer" aria-label="Minimize" />
                 <div className="w-3 h-3 rounded-full bg-[#28C840] cursor-default" />
               </div>
 
-              {/* Back/Forward arrows */}
-              <div className="flex items-center gap-1.5 ml-5 shrink-0">
-                <button className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:bg-white/[0.06] transition-colors cursor-default">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M8.5 3L4.5 7l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              {/* Back/Forward — simple chevrons, no bg */}
+              <div className="flex items-center gap-3 ml-6 shrink-0">
+                <span className="text-white/40 cursor-default">
+                  <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
+                    <path d="M8 2L2 8l6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </button>
-                <button className="w-7 h-7 rounded-full flex items-center justify-center text-white/40 hover:bg-white/[0.06] transition-colors cursor-default">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M5.5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </span>
+                <span className="text-white/40 cursor-default">
+                  <svg width="10" height="16" viewBox="0 0 10 16" fill="none">
+                    <path d="M2 2l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </button>
+                </span>
               </div>
 
-              {/* Title */}
-              <span className="flex-1 text-center text-[14px] text-white/80 font-medium pointer-events-none">
+              {/* Title — bold, left of center (pushed by arrows) */}
+              <span className="ml-4 text-[14px] text-white font-semibold pointer-events-none">
                 Desktop
               </span>
 
-              {/* Search field */}
-              <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white/[0.06] border border-white/[0.06] shrink-0">
+              {/* Spacer */}
+              <div className="flex-1" />
+
+              {/* Search — minimal, just icon + text, no border */}
+              <div className="flex items-center gap-1.5 shrink-0 cursor-text" onClick={(e) => { e.stopPropagation(); (e.currentTarget.querySelector("input") as HTMLInputElement)?.focus(); }}>
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <circle cx="5" cy="5" r="3.5" stroke="white" strokeOpacity="0.3" strokeWidth="1" />
-                  <path d="M8 8l2.5 2.5" stroke="white" strokeOpacity="0.3" strokeWidth="1" strokeLinecap="round" />
+                  <circle cx="5" cy="5" r="3.5" stroke="white" strokeOpacity="0.35" strokeWidth="1.2" />
+                  <path d="M7.5 7.5l2.5 2.5" stroke="white" strokeOpacity="0.35" strokeWidth="1.2" strokeLinecap="round" />
                 </svg>
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search"
-                  className="bg-transparent text-[12px] text-white/60 placeholder:text-white/25 outline-none w-24 font-sans"
+                  className="bg-transparent text-[13px] text-white/60 placeholder:text-white/35 outline-none w-20 font-sans"
                 />
               </div>
+            </div>
+
+            {/* Row 2: "Back/Forward" label under arrows */}
+            <div className="flex items-center h-[16px] px-4 pb-1">
+              <div className="ml-[52px] text-[9px] text-white/20 tracking-wide">Back/Forward</div>
             </div>
           </div>
 
@@ -357,7 +357,7 @@ export default function FinderWindow({
               {/* ---- Vceezy tab ---- */}
               {activeTab === "vceezy" && (
                 <div className="p-6">
-                  <div className="text-[11px] text-white/25 font-medium uppercase tracking-wider mb-4">
+                  <div className="text-[12px] text-white/40 font-medium mb-4">
                     Folders
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-4">
