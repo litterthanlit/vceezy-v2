@@ -86,11 +86,11 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             onMouseDown={onMouseDown}
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: isMobile ? "var(--color-bg)" : "rgba(25, 25, 25, 0.7)",
-              backdropFilter: isMobile ? "none" : "blur(60px) saturate(1.8)",
-              WebkitBackdropFilter: isMobile ? "none" : "blur(60px) saturate(1.8)",
-              boxShadow: isMobile ? "none" : "0 12px 48px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.12), inset 0 0.5px 0 rgba(255,255,255,0.1)",
-              border: isMobile ? "none" : "1px solid rgba(255,255,255,0.08)",
+              background: isMobile ? "var(--color-bg)" : "rgba(25, 25, 25, 0.88)",
+              backdropFilter: isMobile ? "none" : "blur(24px) saturate(1.2)",
+              WebkitBackdropFilter: isMobile ? "none" : "blur(24px) saturate(1.2)",
+              boxShadow: isMobile ? "none" : "0 8px 32px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.06)",
+              border: isMobile ? "none" : "1px solid rgba(255,255,255,0.06)",
               x: isMobile ? 0 : pos.x,
               y: isMobile ? 0 : pos.y,
             }}

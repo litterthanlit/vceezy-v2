@@ -234,12 +234,12 @@ export default function FinderWindow({
           <motion.div
             className="w-[92vw] max-w-[960px] h-[78vh] max-h-[680px] rounded-2xl overflow-hidden flex flex-col select-none pointer-events-auto"
             style={{
-              background: "rgba(30, 30, 30, 0.65)",
-              backdropFilter: "blur(60px) saturate(1.8)",
-              WebkitBackdropFilter: "blur(60px) saturate(1.8)",
+              background: "rgba(30, 30, 30, 0.88)",
+              backdropFilter: "blur(24px) saturate(1.2)",
+              WebkitBackdropFilter: "blur(24px) saturate(1.2)",
               boxShadow:
-                "0 12px 48px rgba(0,0,0,0.4), 0 0 0 0.5px rgba(255,255,255,0.12), inset 0 0.5px 0 rgba(255,255,255,0.1)",
-              border: "1px solid rgba(255,255,255,0.08)",
+                "0 8px 32px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.06)",
+              border: "1px solid rgba(255,255,255,0.06)",
               x: pos.x,
               y: pos.y,
             }}
