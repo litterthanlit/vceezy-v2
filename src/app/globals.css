@@ -15,6 +15,7 @@
   --color-surface:         #FFFFFF;
   --color-accent:          #1A1A1A;
   --color-accent-soft:     #F0F0ED;
+  --color-accent-contrast: #FFFFFF;
   --color-text-primary:    #1A1A1A;
   --color-text-secondary:  #6B6B6B;
   --color-text-muted:      #ABABAB;
@@ -84,6 +85,7 @@
     --color-surface:        #081208;
     --color-accent:         #85FF89;
     --color-accent-soft:    rgba(133, 255, 137, 0.06);
+    --color-accent-contrast: #050a05;
     --color-text-primary:   #85FF89;
     --color-text-secondary: #85FF89;
     --color-text-muted:     rgba(133, 255, 137, 0.7);

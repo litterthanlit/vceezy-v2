@@ -18,10 +18,10 @@
 - Exception: macOS window chrome (Finder sidebar/toolbar/items, path & status bars) uses the native system font stack (`MAC_FONT` in `src/components/desktop/FinderChrome.tsx`) so it reads as real macOS. Window content stays Geist.
 - Weight: medium at most, semibold for hero. Never bold.
 - Headings: `text-3xl sm:text-4xl font-medium tracking-tight`
-- Body: `text-base text-[--color-text-secondary] leading-relaxed`
+- Body: `text-base text-(--color-text-secondary) leading-relaxed`
 
 ### Shape
-- Cards: `rounded-3xl` with `border border-black/[0.04] shadow-[--shadow-card]`
+- Cards: `rounded-3xl` with `border border-black/[0.04] shadow-(--shadow-card)`
 - Buttons: `rounded-full` (max radius, pill shape)
 - Inputs: `rounded-xl`
 - Panels: `rounded-2xl`
@@ -62,6 +62,9 @@ whileHover: { y: -4, transition: { type: "spring", stiffness: 300, damping: 20 }
 - No `scale` entry animations (use y + blur only)
 - Always include `filter: "blur(4px)"` in initial state
 - viewport margin always `-80px`
+
+## Tailwind v4 syntax
+- CSS-variable values use parentheses: `text-(--color-text-secondary)`, `border-(--color-border)`. The v3 form `text-[--var]` compiles to nothing in v4.
 
 ## Design Principles
 - Monochrome only — no accent colors

@@ -15,8 +15,8 @@ function CrewCard({ name, role, bio, image, darkImage }: CrewCardProps) {
     <div
       className={cn(
         // Light: matches "What is VCEEZY" cards — white, rounded-3xl, subtle border
-        "rounded-3xl bg-[--color-surface] border border-[--color-border] shadow-[--shadow-card] p-8 h-full flex flex-col",
-        "transition-shadow duration-300 hover:shadow-[--shadow-hover]",
+        "rounded-3xl bg-(--color-surface) border border-(--color-border) shadow-(--shadow-card) p-8 h-full flex flex-col",
+        "transition-shadow duration-300 hover:shadow-(--shadow-hover)",
         // Dark: classified dossier — accent line at top, clean terminal feel
         "dark:rounded-none dark:bg-transparent dark:border-border dark:border-t-accent/30 dark:shadow-none dark:p-5",
         "dark:transition-none"
