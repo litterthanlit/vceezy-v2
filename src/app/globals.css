@@ -331,3 +331,44 @@ body {
 .desktop-active {
   scrollbar-gutter: stable;
 }
+
+/* macOS-style range slider (Finder icon-size control) */
+.mac-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: default;
+}
+.mac-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #0a84ff var(--fill, 50%), rgba(255, 255, 255, 0.14) var(--fill, 50%));
+}
+.mac-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #0a84ff var(--fill, 50%), rgba(255, 255, 255, 0.14) var(--fill, 50%));
+}
+.mac-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: #e8e8e8;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.mac-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 999px;
+  background: #e8e8e8;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.mac-slider:focus-visible {
+  outline: 2px solid rgba(10, 132, 255, 0.7);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
