@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // --- Dock app definitions ---
@@ -130,7 +130,33 @@ interface MacOSDockProps {
   activeWindows?: string[];
 }
 
+// Space the dock occupies from the bottom of the viewport, plus a small gap.
+// Published as --dock-clearance so windows can stop above the dock.
+const DOCK_GAP = 12;
+
 export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPortalSwitch, activeWindows = [] }: MacOSDockProps) {
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = dockRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () => {
+      // offsetHeight + computed bottom ignore the entry transform
+      const bottom = parseFloat(getComputedStyle(el).bottom) || 0;
+      root.style.setProperty("--dock-clearance", `${Math.round(bottom + el.offsetHeight + DOCK_GAP)}px`);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+      root.style.removeProperty("--dock-clearance");
+    };
+  }, []);
+
   const handleClick = (app: DockApp) => {
     switch (app.action) {
       case "open-finder":
@@ -150,6 +176,7 @@ export default function MacOSDock({ onOpenFinder, onOpenPhotos, onOpenDAW, onPor
 
   return (
     <motion.div
+      ref={dockRef}
       className="fixed bottom-[8%] sm:bottom-[10%] md:bottom-[12%] left-1/2 -translate-x-1/2 z-[9997] flex items-end gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-3"
       style={{
         borderRadius: "22px",

@@ -6,15 +6,18 @@ import VceezyDAW from "@/components/daw/VceezyDAW";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
+  onFocus?: () => void;
+  zIndex?: number;
 }
 
-export default function DesktopDAW({ isOpen, onClose }: Props) {
+export default function DesktopDAW({ isOpen, onClose, onFocus, zIndex = 9994 }: Props) {
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed z-[9994] select-none"
-          style={{ top: 60, left: "50%", x: "-50%" }}
+          className="fixed select-none"
+          style={{ top: 60, left: "50%", x: "-50%", zIndex }}
+          onPointerDownCapture={onFocus}
           initial={{ opacity: 0, y: 40, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.95 }}

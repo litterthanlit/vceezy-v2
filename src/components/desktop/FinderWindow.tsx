@@ -2,8 +2,9 @@
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Monitor, Images, ShoppingBag, AtSign, LayoutGrid, List, Search, X } from "lucide-react";
+import { Monitor, Images, ShoppingBag, AtSign, LayoutGrid, List, Search, X, ChevronLeft } from "lucide-react";
 import MerchMacOS from "./MerchMacOS";
+import { FOLDER_CONTENT, FOLDER_CONTENT_THEME, FOLDER_TITLES } from "./FinderFolders";
 import {
   BackForward,
   FolderIcon,
@@ -15,6 +16,7 @@ import {
   TrafficLights,
   WINDOW_COLORS,
   WINDOW_SHADOW,
+  WINDOW_SHADOW_INACTIVE,
   WindowHighlight,
 } from "./FinderChrome";
 
@@ -26,14 +28,18 @@ interface FinderWindowProps {
   isOpen: boolean;
   onClose: () => void;
   onMinimize: () => void;
-  onOpenFolder: (folderId: string) => void;
   onMouseDown: () => void;
+  /** Key window (front-most and focused) vs. a background window */
+  isActive?: boolean;
   style?: React.CSSProperties;
   initialTab?: "vceezy" | "gallery" | "merch";
 }
 
 type SidebarTab = "vceezy" | "gallery" | "merch" | "socials";
 type ViewMode = "icons" | "list";
+
+// A place the window can show: a sidebar location, or a folder opened from one
+type Location = { tab: SidebarTab; folder?: string };
 
 interface FinderItem {
   id: string;
@@ -120,13 +126,13 @@ export default function FinderWindow({
   isOpen,
   onClose,
   onMinimize,
-  onOpenFolder,
   onMouseDown,
+  isActive = true,
   style,
   initialTab = "vceezy",
 }: FinderWindowProps) {
-  const [history, setHistory] = useState<{ stack: SidebarTab[]; index: number }>({
-    stack: [initialTab],
+  const [history, setHistory] = useState<{ stack: Location[]; index: number }>({
+    stack: [{ tab: initialTab }],
     index: 0,
   });
   const [search, setSearch] = useState("");
@@ -138,9 +144,13 @@ export default function FinderWindow({
   const dragRef = useRef({ startX: 0, startY: 0, origX: 0, origY: 0 });
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const activeTab = history.stack[history.index];
-  const activeLabel = SIDEBAR_ITEMS.find((s) => s.id === activeTab)?.label ?? "";
-  const items = TAB_ITEMS[activeTab];
+  const location = history.stack[history.index];
+  const activeTab = location.tab;
+  const tabLabel = SIDEBAR_ITEMS.find((s) => s.id === activeTab)?.label ?? "";
+  const openFolder = location.folder;
+  const activeLabel = openFolder ? FOLDER_TITLES[openFolder] ?? "" : tabLabel;
+  const items = openFolder ? undefined : TAB_ITEMS[activeTab];
+  const contentRef = useRef<HTMLDivElement>(null);
   const filteredItems = items?.filter((f) => f.label.toLowerCase().includes(search.toLowerCase())) ?? [];
 
   // Sync when the parent changes initialTab (e.g. dock Photos icon) —
@@ -148,7 +158,7 @@ export default function FinderWindow({
   const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
   if (initialTab !== prevInitialTab) {
     setPrevInitialTab(initialTab);
-    setHistory({ stack: [initialTab], index: 0 });
+    setHistory({ stack: [{ tab: initialTab }], index: 0 });
     setSearch("");
     setSelectedId(null);
   }
@@ -163,24 +173,29 @@ export default function FinderWindow({
     }
   }
 
-  function navigate(tab: SidebarTab) {
+  function go(next: Location) {
     setSearch("");
     setSelectedId(null);
-    if (tab === activeTab) return;
-    setHistory((h) => ({ stack: [...h.stack.slice(0, h.index + 1), tab], index: h.index + 1 }));
+    contentRef.current?.scrollTo({ top: 0 });
+    if (next.tab === location.tab && next.folder === location.folder) return;
+    setHistory((h) => ({ stack: [...h.stack.slice(0, h.index + 1), next], index: h.index + 1 }));
   }
 
   function step(delta: -1 | 1) {
+    const nextIndex = Math.min(Math.max(history.index + delta, 0), history.stack.length - 1);
+    const next = history.stack[nextIndex];
     setSearch("");
-    setSelectedId(null);
-    setHistory((h) => ({ ...h, index: Math.min(Math.max(h.index + delta, 0), h.stack.length - 1) }));
+    // Like Finder: going back out of a folder leaves that folder selected
+    setSelectedId(location.folder && !next.folder && next.tab === location.tab ? location.folder : null);
+    contentRef.current?.scrollTo({ top: 0 });
+    setHistory((h) => ({ ...h, index: nextIndex }));
   }
 
   function openItem(item: FinderItem) {
     if (item.href) {
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else {
-      onOpenFolder(item.id);
+      go({ tab: activeTab, folder: item.id });
     }
   }
 
@@ -223,6 +238,10 @@ export default function FinderWindow({
     setZoomed((z) => !z);
   };
 
+  const windowActive = isActive;
+  // Background windows show selection in gray instead of the accent
+  const selectionColor = isActive ? MAC_ACCENT : "rgba(255,255,255,0.2)";
+
   const statusText = items
     ? selectedId && filteredItems.some((i) => i.id === selectedId)
       ? `1 of ${filteredItems.length} selected, 1.74 TB available`
@@ -230,15 +249,21 @@ export default function FinderWindow({
     : "1.74 TB available";
 
   const lights = (
-    <TrafficLights onClose={onClose} onMinimize={onMinimize} onZoom={toggleZoom} isZoomed={zoomed} />
+    <TrafficLights
+      onClose={onClose}
+      onMinimize={onMinimize}
+      onZoom={toggleZoom}
+      isZoomed={zoomed}
+      inactive={!isActive}
+    />
   );
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className={`fixed inset-0 z-[9995] flex justify-center pointer-events-none ${
-            zoomed ? "items-stretch pt-[72px] pb-3 px-3" : "items-center"
+          className={`fixed inset-x-0 top-[72px] bottom-[var(--dock-clearance,180px)] z-[9995] flex justify-center pointer-events-none ${
+            zoomed ? "items-stretch px-3" : "items-center px-3 sm:px-0"
           }`}
           style={style}
           initial={{ opacity: 0 }}
@@ -251,13 +276,13 @@ export default function FinderWindow({
             className={`relative overflow-hidden flex select-none pointer-events-auto rounded-xl text-white ${
               zoomed
                 ? "w-full h-full"
-                : "w-[92vw] h-[62vh] sm:w-[88vw] sm:max-w-[1180px] sm:h-[78vh] sm:max-h-[820px]"
+                : "w-full h-full sm:w-[88vw] sm:max-w-[1180px] sm:max-h-[820px]"
             }`}
             style={{
               background: "rgba(24,24,26,0.55)",
               backdropFilter: "blur(40px) saturate(1.8)",
               WebkitBackdropFilter: "blur(40px) saturate(1.8)",
-              boxShadow: WINDOW_SHADOW,
+              boxShadow: isActive ? WINDOW_SHADOW : WINDOW_SHADOW_INACTIVE,
               fontFamily: MAC_FONT,
               // Drag offset uses `translate` so it composes with the motion transform
               translate: `${pos.x}px ${pos.y}px`,
@@ -266,7 +291,7 @@ export default function FinderWindow({
             animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
             exit={{ y: 20, opacity: 0, filter: "blur(4px)" }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            onMouseDown={onMouseDown}
+            onPointerDownCapture={onMouseDown}
           >
             <WindowHighlight />
 
@@ -288,18 +313,24 @@ export default function FinderWindow({
                 <h2 className="text-[11px] font-medium text-white/40 px-2 pt-1 pb-1">Favourites</h2>
                 <ul className="space-y-px">
                   {SIDEBAR_ITEMS.map(({ id, label, Icon }) => {
-                    const isActive = activeTab === id;
+                    const isActive = activeTab === id && !openFolder;
                     return (
                       <li key={id}>
                         <button
                           type="button"
-                          onClick={() => navigate(id)}
+                          onClick={() => go({ tab: id })}
                           aria-current={isActive ? "page" : undefined}
                           className={`w-full h-7 flex items-center gap-2 px-2 rounded-md text-[13px] text-left cursor-default transition-colors
                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A84FF]/70
                             ${isActive ? "bg-white/[0.12] text-white" : "text-white/85 hover:bg-white/[0.05]"}`}
                         >
-                          <Icon size={16} strokeWidth={1.75} color={MAC_ACCENT} className="shrink-0" aria-hidden />
+                          <Icon
+                            size={16}
+                            strokeWidth={1.75}
+                            color={windowActive ? MAC_ACCENT : "rgba(255,255,255,0.45)"}
+                            className="shrink-0 transition-colors"
+                            aria-hidden
+                          />
                           <span className="truncate">{label}</span>
                         </button>
                       </li>
@@ -315,9 +346,19 @@ export default function FinderWindow({
             <div className="flex-1 min-w-0 flex flex-col" style={{ background: WINDOW_COLORS.content }}>
               {/* Mobile: traffic lights + segmented tabs */}
               <div className="sm:hidden shrink-0" style={{ borderBottom: `1px solid ${WINDOW_COLORS.separator}` }}>
-                <div className="flex items-center gap-3 px-4 pt-3.5 pb-2.5">
+                <div className="flex items-center gap-3 px-4 pt-3.5 pb-2.5 min-w-0">
                   {lights}
-                  <span className="text-[14px] font-semibold text-white/90">{activeLabel}</span>
+                  {openFolder && (
+                    <button
+                      type="button"
+                      onClick={() => go({ tab: activeTab })}
+                      className="flex items-center gap-0.5 -ml-1 text-[14px] text-[#0A84FF]"
+                    >
+                      <ChevronLeft size={18} strokeWidth={2} aria-hidden />
+                      {tabLabel}
+                    </button>
+                  )}
+                  <span className="text-[14px] font-semibold text-white/90 truncate">{activeLabel}</span>
                 </div>
                 <div role="tablist" className="mx-3 mb-2.5 flex p-0.5 rounded-lg bg-white/[0.07]">
                   {SIDEBAR_ITEMS.map((item) => (
@@ -325,7 +366,7 @@ export default function FinderWindow({
                       key={item.id}
                       role="tab"
                       aria-selected={activeTab === item.id}
-                      onClick={() => navigate(item.id)}
+                      onClick={() => go({ tab: item.id })}
                       className={`flex-1 h-7 text-[12px] font-medium rounded-md transition-colors ${
                         activeTab === item.id ? "bg-white/[0.16] text-white shadow-sm" : "text-white/55"
                       }`}
@@ -351,7 +392,11 @@ export default function FinderWindow({
                   onBack={() => step(-1)}
                   onForward={() => step(1)}
                 />
-                <h1 className="ml-1 text-[15px] font-semibold text-white/90 truncate pointer-events-none">
+                <h1
+                  className={`ml-1 text-[15px] font-semibold truncate pointer-events-none transition-colors ${
+                    isActive ? "text-white/90" : "text-white/45"
+                  }`}
+                >
                   {activeLabel}
                 </h1>
 
@@ -393,7 +438,7 @@ export default function FinderWindow({
                     onKeyDown={(e) => {
                       if (e.key === "Escape") setSearch("");
                     }}
-                    placeholder="Search"
+                    placeholder={openFolder ? `Search “${tabLabel}”` : "Search"}
                     className="h-7 w-[180px] pl-7 pr-6 rounded-md bg-white/[0.07] text-[13px] text-white/90 placeholder:text-white/35 outline-none
                       shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.08)] focus:shadow-[0_0_0_3px_rgba(10,132,255,0.5)]
                       disabled:opacity-40 [&::-webkit-search-cancel-button]:hidden transition-shadow"
@@ -416,6 +461,7 @@ export default function FinderWindow({
 
               {/* Main content */}
               <div
+                ref={contentRef}
                 className="flex-1 min-h-0 overflow-y-auto"
                 onClick={(e) => {
                   if (e.target === e.currentTarget) setSelectedId(null);
@@ -465,7 +511,7 @@ export default function FinderWindow({
                             className={`max-w-full px-1.5 py-px rounded text-[12px] leading-[16px] text-center line-clamp-2 break-words ${
                               selected ? "text-white" : "text-white/90"
                             }`}
-                            style={selected ? { background: MAC_ACCENT } : undefined}
+                            style={selected ? { background: selectionColor } : undefined}
                           >
                             {item.label}
                           </span>
@@ -505,7 +551,7 @@ export default function FinderWindow({
                             className={`w-full grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_70px_minmax(0,1fr)] gap-3 h-6 items-center px-2.5 rounded-[5px] text-left cursor-default focus-visible:outline-none ${
                               selected ? "text-white" : i % 2 === 1 ? "bg-white/[0.035]" : ""
                             }`}
-                            style={selected ? { background: MAC_ACCENT } : undefined}
+                            style={selected ? { background: selectionColor } : undefined}
                           >
                             <span className="flex items-center gap-2 min-w-0">
                               <span className="w-4 h-4 shrink-0 flex items-center justify-center">
@@ -530,7 +576,7 @@ export default function FinderWindow({
                 )}
 
                 {/* ---- Gallery ---- */}
-                {activeTab === "gallery" && (
+                {activeTab === "gallery" && !openFolder && (
                   <div className="flex flex-col items-center justify-center h-full text-center px-6">
                     <Images size={40} strokeWidth={1.25} className="text-white/20 mb-4" aria-hidden />
                     <h3 className="text-[15px] font-medium text-white/70 mb-1.5">Coming Soon</h3>
@@ -540,12 +586,26 @@ export default function FinderWindow({
                   </div>
                 )}
 
+                {/* ---- Opened folder ---- */}
+                {openFolder && (
+                  <motion.div
+                    key={openFolder}
+                    className="px-5 py-6 sm:px-12 sm:py-10 select-text"
+                    style={{ ...FOLDER_CONTENT_THEME, fontFamily: "var(--font-body)" }}
+                    initial={{ opacity: 0, y: 20, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ type: "spring", stiffness: 100, damping: 30 }}
+                  >
+                    {FOLDER_CONTENT[openFolder]}
+                  </motion.div>
+                )}
+
                 {/* ---- Merch ---- */}
-                {activeTab === "merch" && <MerchMacOS />}
+                {activeTab === "merch" && !openFolder && <MerchMacOS />}
               </div>
 
               <div className="shrink-0">
-                <PathBar segments={[activeLabel]} />
+                <PathBar segments={openFolder ? [tabLabel, activeLabel] : [tabLabel]} />
                 <StatusBar
                   text={statusText}
                   slider={

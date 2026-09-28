@@ -4,8 +4,8 @@ import { useId } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // ---------------------------------------------------------------------------
-// Shared macOS (Sonoma, dark appearance) window chrome used by FinderWindow
-// and MacOSWindow so both read as the same system.
+// Shared macOS (Sonoma, dark appearance) window chrome for desktop windows
+// so they all read as the same system.
 // ---------------------------------------------------------------------------
 
 export const MAC_ACCENT = "#0A84FF";
@@ -27,6 +27,10 @@ export const WINDOW_COLORS = {
 export const WINDOW_SHADOW =
   "0 0 0 0.5px rgba(0,0,0,0.85), 0 22px 70px 4px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.3)";
 
+// Background windows sit "lower" — tighter, lighter shadow
+export const WINDOW_SHADOW_INACTIVE =
+  "0 0 0 0.5px rgba(0,0,0,0.7), 0 10px 30px rgba(0,0,0,0.32), 0 3px 10px rgba(0,0,0,0.2)";
+
 /** Inner 0.5px highlight ring — sits above the content so children can't cover it. */
 export function WindowHighlight() {
   return (
@@ -39,7 +43,8 @@ export function WindowHighlight() {
 }
 
 // ---------------------------------------------------------------------------
-// Traffic lights — glyphs appear when hovering the group, like the real thing
+// Traffic lights — glyphs appear when hovering the group, like the real thing.
+// In a background window they turn gray until hovered.
 // ---------------------------------------------------------------------------
 
 const LIGHT_BASE =
@@ -50,17 +55,20 @@ interface TrafficLightsProps {
   onMinimize?: () => void;
   onZoom?: () => void;
   isZoomed?: boolean;
+  inactive?: boolean;
   className?: string;
 }
 
-export function TrafficLights({ onClose, onMinimize, onZoom, isZoomed, className = "" }: TrafficLightsProps) {
+const INACTIVE_LIGHT = "bg-[#48484A] shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.08)]";
+
+export function TrafficLights({ onClose, onMinimize, onZoom, isZoomed, inactive, className = "" }: TrafficLightsProps) {
   return (
     <div className={`group/lights flex items-center gap-2 ${className}`}>
       <button
         type="button"
         onClick={onClose}
         aria-label="Close window"
-        className={`${LIGHT_BASE} bg-[#FF5F57] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)] cursor-default`}
+        className={`${LIGHT_BASE} ${inactive ? `${INACTIVE_LIGHT} group-hover/lights:bg-[#FF5F57]` : "bg-[#FF5F57] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)]"} cursor-default`}
       >
         <svg className="opacity-0 group-hover/lights:opacity-100" width="6" height="6" viewBox="0 0 6 6" aria-hidden>
           <path d="M1 1l4 4M5 1L1 5" stroke="rgba(77,0,0,0.75)" strokeWidth="1.1" strokeLinecap="round" />
@@ -70,7 +78,7 @@ export function TrafficLights({ onClose, onMinimize, onZoom, isZoomed, className
         type="button"
         onClick={onMinimize}
         aria-label="Minimize window"
-        className={`${LIGHT_BASE} bg-[#FEBC2E] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)] cursor-default`}
+        className={`${LIGHT_BASE} ${inactive ? `${INACTIVE_LIGHT} group-hover/lights:bg-[#FEBC2E]` : "bg-[#FEBC2E] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)]"} cursor-default`}
       >
         <svg className="opacity-0 group-hover/lights:opacity-100" width="6" height="6" viewBox="0 0 6 6" aria-hidden>
           <path d="M0.75 3h4.5" stroke="rgba(90,50,0,0.8)" strokeWidth="1.1" strokeLinecap="round" />
@@ -81,7 +89,7 @@ export function TrafficLights({ onClose, onMinimize, onZoom, isZoomed, className
         onClick={onZoom}
         disabled={!onZoom}
         aria-label={isZoomed ? "Restore window size" : "Zoom window"}
-        className={`${LIGHT_BASE} bg-[#28C840] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)] cursor-default disabled:opacity-100`}
+        className={`${LIGHT_BASE} ${inactive ? `${INACTIVE_LIGHT} group-hover/lights:bg-[#28C840]` : "bg-[#28C840] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.25)]"} cursor-default disabled:opacity-100`}
       >
         <svg className="opacity-0 group-hover/lights:opacity-100" width="6" height="6" viewBox="0 0 6 6" aria-hidden>
           <path d="M1 3.6V1h2.6zM5 2.4V5H2.4z" fill="rgba(0,70,0,0.75)" />
