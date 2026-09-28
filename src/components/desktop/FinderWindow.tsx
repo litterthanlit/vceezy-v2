@@ -8,6 +8,7 @@ import {
   BackForward,
   FolderIcon,
   MAC_ACCENT,
+  MAC_FONT,
   PathBar,
   StatusBar,
   ToolbarIconButton,
@@ -257,6 +258,7 @@ export default function FinderWindow({
               backdropFilter: "blur(40px) saturate(1.8)",
               WebkitBackdropFilter: "blur(40px) saturate(1.8)",
               boxShadow: WINDOW_SHADOW,
+              fontFamily: MAC_FONT,
               // Drag offset uses `translate` so it composes with the motion transform
               translate: `${pos.x}px ${pos.y}px`,
             }}

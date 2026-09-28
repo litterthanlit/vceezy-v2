@@ -15,6 +15,7 @@
 ### Typography
 - Font: Geist Sans everywhere (display, heading, body)
 - Mono: Geist Mono
+- Exception: macOS window chrome (Finder sidebar/toolbar/items, path & status bars) uses the native system font stack (`MAC_FONT` in `src/components/desktop/FinderChrome.tsx`) so it reads as real macOS. Window content stays Geist.
 - Weight: medium at most, semibold for hero. Never bold.
 - Headings: `text-3xl sm:text-4xl font-medium tracking-tight`
 - Body: `text-base text-[--color-text-secondary] leading-relaxed`

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BackForward,
+  MAC_FONT,
   PathBar,
   StatusBar,
   TrafficLights,
@@ -133,7 +134,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
             {!isMobile && (
               <div
                 className="flex items-center h-[52px] pl-[18px] pr-4 gap-3 shrink-0 select-none"
-                style={{ borderBottom: `1px solid ${WINDOW_COLORS.separator}` }}
+                style={{ borderBottom: `1px solid ${WINDOW_COLORS.separator}`, fontFamily: MAC_FONT }}
                 onPointerDown={handleTitlePointerDown}
               >
                 <TrafficLights onClose={onClose} onMinimize={onMinimize} className="mr-2" />
@@ -163,7 +164,7 @@ export default function MacOSWindow({ title, children, isOpen, onClose, onBack, 
 
             {/* Path bar + status bar (desktop only) */}
             {!isMobile && (
-              <div className="shrink-0 select-none">
+              <div className="shrink-0 select-none" style={{ fontFamily: MAC_FONT }}>
                 <PathBar segments={["Vceezy", title]} />
                 <StatusBar text="1.74 TB available" />
               </div>

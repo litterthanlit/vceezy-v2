@@ -10,6 +10,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const MAC_ACCENT = "#0A84FF";
 
+// Native system font for window chrome — renders SF Pro on Apple devices,
+// Segoe UI / Roboto elsewhere. Window *content* keeps the site's Geist.
+export const MAC_FONT =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
 // Window surface tokens — sampled from Finder in dark mode
 export const WINDOW_COLORS = {
   content: "#1E1E1E",
