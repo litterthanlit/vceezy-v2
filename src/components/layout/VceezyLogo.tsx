@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "@/components/icons/logo-paths";
-import { LogoMorph, loadMorphData } from "@/components/icons/logo-morph";
+import { GOO_REST, LogoMorph, loadMorphData, type GooFilter } from "@/components/icons/logo-morph";
 import type { MorphName } from "@/components/icons/logo-morph-data";
 
 /**
@@ -11,7 +11,9 @@ import type { MorphName } from "@/components/icons/logo-morph-data";
  *
  * It can morph into music shapes and back: a dancing waveform, a thumping
  * woofer, a cassette with spinning reels. Each change starts at the innermost
- * ring and travels outward. At rest it always renders the original paths.
+ * ring and travels outward, and pieces can melt together mid-flight (a goo
+ * filter the engine attaches only while they move). At rest it always
+ * renders the original paths.
  *
  *   morph="hover"  (default) plays while hovered, settles back on leave
  *   morph="loop"   plays continuously while on screen (heroes, loaders)
@@ -34,16 +36,24 @@ export default function VceezyLogo({
   const reduced = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
   const pathRefs = useRef<(SVGPathElement | null)[]>([]);
+  const groupRef = useRef<SVGGElement>(null);
+  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+  const matrixRef = useRef<SVGFEColorMatrixElement>(null);
   const engineRef = useRef<LogoMorph | null>(null);
   const wantPlay = useRef(false);
   const enabled = !!morph && !reduced;
+  const gooId = `vz-goo-${useId().replace(/[^\w-]/g, "")}`;
 
   const getEngine = useCallback(async () => {
     if (engineRef.current) return engineRef.current;
     const data = await loadMorphData();
-    engineRef.current ??= new LogoMorph(() => pathRefs.current, data);
+    const goo = (): GooFilter | null =>
+      groupRef.current && blurRef.current && matrixRef.current
+        ? { group: groupRef.current, blur: blurRef.current, matrix: matrixRef.current, url: `url(#${gooId})` }
+        : null;
+    engineRef.current ??= new LogoMorph(() => pathRefs.current, data, goo);
     return engineRef.current;
-  }, []);
+  }, [gooId]);
 
   const start = useCallback(async () => {
     wantPlay.current = true;
@@ -80,7 +90,11 @@ export default function VceezyLogo({
     wantPlay.current = false;
     engineRef.current?.destroy();
     engineRef.current = null;
-    pathRefs.current.forEach((el, i) => el?.setAttribute("d", LOGO_PATHS[i]));
+    pathRefs.current.forEach((el, i) => {
+      el?.setAttribute("d", LOGO_PATHS[i]);
+      el?.removeAttribute("opacity");
+    });
+    groupRef.current?.removeAttribute("filter");
   }, [enabled]);
 
   useEffect(
@@ -107,16 +121,29 @@ export default function VceezyLogo({
       aria-label="VCEEZY"
       role="img"
     >
-      {LOGO_PATHS.map((d, i) => (
-        <path
-          key={i}
-          ref={(el) => {
-            pathRefs.current[i] = el;
-          }}
-          d={d}
-          fill="currentColor"
-        />
-      ))}
+      {/* Keyed on the prop, not reduced motion, so server and client markup match. */}
+      {morph && (
+        <defs>
+          {/* Liquid-metal melt: blur, then re-harden the alpha edge. The engine
+              animates both and attaches it to the group only mid-flight. */}
+          <filter id={gooId} x="-10%" y="-20%" width="120%" height="140%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur ref={blurRef} in="SourceGraphic" stdDeviation={GOO_REST.stdDeviation} />
+            <feColorMatrix ref={matrixRef} type="matrix" values={GOO_REST.values} />
+          </filter>
+        </defs>
+      )}
+      <g ref={groupRef}>
+        {LOGO_PATHS.map((d, i) => (
+          <path
+            key={i}
+            ref={(el) => {
+              pathRefs.current[i] = el;
+            }}
+            d={d}
+            fill="currentColor"
+          />
+        ))}
+      </g>
     </svg>
   );
 }

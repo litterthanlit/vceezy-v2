@@ -21,8 +21,52 @@ export interface PieceFrame {
   t: number;
   /** True while morphing back toward the logo. */
   leaving: boolean;
+  /**
+   * `leaving` as a continuous 0..1 that eases over ~0.15s, so in/out
+   * differences don't pop when a hover flips direction mid-flight.
+   */
+  leave: number;
   /** Target data from the build step (aligned outline, origin, meta). */
   piece: MorphPiece;
+  /** Progress velocity in 1/s (signed, smoothed). 0 at rest — handy for squash & stretch. */
+  v: number;
+  /** This piece's logo outline (128 flat x,y points) — exactly what p = 0 draws. */
+  logo: readonly number[];
+}
+
+/**
+ * Transit effects (see ./fx). Every field is optional; omitted fields keep
+ * the engine default (fx.DEFAULT_FX). Amounts are roughly 0..1, 0 = off.
+ */
+export interface FxConfig {
+  /** Multiplier on every effect except `hang`. */
+  intensity?: number;
+  /** Extra orbit around the logo centre mid-flight, in turns, for the innermost ring (outer rings turn less). Clockwise. */
+  swirl?: number;
+  /** How far pieces gather toward the centre mid-flight (0..1). */
+  pull?: number;
+  /** Liquid wobble of the outline mid-flight. */
+  wobble?: number;
+  /** Leading edge arrives first, trailing edge lags: pieces stretch like drops (0..0.9). */
+  drag?: number;
+  /** Squash & stretch along the direction of travel, from velocity. */
+  stretch?: number;
+  /** Liquid-metal melt: pieces merge where they meet mid-flight. Never applied at rest or while holding. */
+  goo?: number;
+  /** Hang time (0..0.9): pieces launch and land fast but linger mid-flight, so in-betweens stay on screen longer. */
+  hang?: number;
+  /** Multiplier on all of the above while morphing back to the logo. */
+  out?: number;
+}
+
+/** Shared, engine-owned view passed to `frame` (the same object every frame — read it, don't keep it). */
+export interface FrameContext {
+  /** True while morphing back toward the logo. */
+  leaving: boolean;
+  /** `leaving` eased to a continuous 0..1 (see PieceFrame.leave). */
+  leave: number;
+  /** Live spring progress of all 8 pieces, in logo order. Can overshoot. */
+  progress: readonly number[];
 }
 
 /**
@@ -34,25 +78,42 @@ export interface PieceFrame {
  * 128 points, so keep `point`/`blend` allocation-free: write into `out`.
  */
 export interface MorphBehavior<S = unknown> {
-  /** Spring for this morph's transitions (in and out). */
+  /** Spring for this morph's transitions (in, and out unless `leaveSpring` is set). */
   spring?: SpringConfig;
-  /** Seconds between rings starting to move (innermost ring first). */
+  /** Spring for morphing back to the logo. Default: `spring` if set, else the engine's snappier return. */
+  leaveSpring?: SpringConfig;
+  /** Seconds between rings starting to move (innermost ring first, in both directions). */
   stagger?: number;
+  /** Stagger for morphing back to the logo (still innermost first). Default: `stagger`. */
+  leaveStagger?: number;
+  /**
+   * Tune the engine's transit effects for this morph (merged over the
+   * defaults), or `false` for a plain straight lerp. Ignored for travel when
+   * the behaviour defines `blend` — then only `fx.goo` applies, and only if set.
+   */
+  fx?: FxConfig | false;
   /** How long the target holds before morphing back. */
   holdMs?: number;
 
-  /** Fresh state each time the morph is entered. */
+  /** Fresh state each time the morph is entered from the logo. */
   init(): S;
-  /** Once per frame before any piece, for shared clocks / physics. */
-  frame?(s: S, t: number, dt: number): void;
-  /** Once per piece per frame, before its points — stash per-piece values in `s`. */
+  /**
+   * Called whenever the target is entered: right after `init` on a fresh
+   * entry, and again (state kept, no `init`) when it is re-entered while
+   * morphing back. Runs before that transition's first frame.
+   */
+  onEnter?(s: S): void;
+  /** Once per frame before any piece, for shared clocks / physics. `ctx` sees every piece's progress. */
+  frame?(s: S, t: number, dt: number, ctx: FrameContext): void;
+  /** Once per piece per frame, in piece order 0…7, before its points — stash per-piece values in `s`. */
   piece?(s: S, f: PieceFrame): void;
   /** Live target position of point k (given its static target x, y). Default: unchanged. */
   point?(s: S, f: PieceFrame, x: number, y: number, k: number, out: Vec): void;
   /**
    * Where point k sits between its logo position (lx, ly) and live target
-   * (tx, ty). Default: straight lerp by f.p. Use it for non-literal travel —
-   * orbits, scatter, liquid wobble.
+   * (tx, ty). Default: the engine's transit effects (./fx, tuned by `fx`).
+   * Use it for fully custom travel — `fx.createBlend()` / `fx.lerp` are
+   * ready-made blends to start from or wrap.
    */
   blend?(s: S, f: PieceFrame, lx: number, ly: number, tx: number, ty: number, k: number, out: Vec): void;
 
