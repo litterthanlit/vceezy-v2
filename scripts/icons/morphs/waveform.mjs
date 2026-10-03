@@ -1,14 +1,19 @@
 import { CY, SPATIAL, brush, swell, line } from "../morph-kit.mjs";
 
-/** Waveform: eight swelled bars; they dance at runtime by scaling in y. */
+/**
+ * Waveform: eight upright brush bars (lens-tapered like the logo's crescents),
+ * mirrored around the centre line like an oscilloscope trace. Each logo
+ * crescent becomes the bar nearest it. They are drawn at full scale; the
+ * runtime behaviour scales each bar like a level meter (down to a flat dash
+ * in silence, up to a soft-capped 1.2× overshoot on hits).
+ */
 export default function waveform() {
-  const heights = [170, 290, 380, 250, 330, 380, 270, 160];
+  const H = 460; // at the meter's 1.2 overshoot cap this still fits the viewBox
   const pieces = new Array(8);
   SPATIAL.forEach((logoIdx, i) => {
     const x = 148 + i * 149;
-    const h = heights[i];
     pieces[logoIdx] = {
-      outline: brush(line([x, CY - h / 2], [x, CY + h / 2]), swell(72, 0, 0.55)),
+      outline: brush(line([x, CY - H / 2], [x, CY + H / 2]), swell(60, 0, 0.6)),
       origin: [x, CY],
     };
   });
