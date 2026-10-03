@@ -85,6 +85,8 @@ function addHit(s: State, t: number, a: number) {
  */
 export const bass = defineMorph<State>({
   spring: { stiffness: 210, damping: 17 },
+  // the spiral point fuses into a seamless droplet before the speaker bursts out
+  fx: { goo: 0.7 },
   stagger: 0.06,
   holdMs: 2300,
 

@@ -132,6 +132,8 @@ function cut(s: State) {
  */
 export const waveform = defineMorph<State>({
   spring: { stiffness: 420, damping: 36 },
+  // the flattening logo melts into beads on a liquid trace, then snaps apart crisp
+  fx: { goo: 0.7 },
   stagger: 0.07,
   // Minimum hold; beforeLeave then plays on to the end of the phrase, so the exit lands on the beat.
   holdMs: 1600,
