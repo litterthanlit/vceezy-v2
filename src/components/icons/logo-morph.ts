@@ -148,6 +148,22 @@ export class LogoMorph {
     } while (loop);
   }
 
+  /**
+   * Go to `name` and hold it — its live motion keeps playing until told
+   * otherwise. `null` settles back onto the exact logo. Switching between
+   * shapes passes through the logo so pieces never jump between two targets.
+   * Cancels any running sequence.
+   */
+  async show(name: MorphName | null) {
+    const id = ++this.runId;
+    if (!name) return this.morphTo(null);
+    if (this.target && this.target !== name && this.moving()) {
+      await this.morphTo(null);
+      if (id !== this.runId) return;
+    }
+    await this.morphTo(name);
+  }
+
   /** Stop the sequence and settle back onto the exact logo. */
   stop() {
     this.runId++;

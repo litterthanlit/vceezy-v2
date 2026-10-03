@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "framer-motion";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "@/components/icons/logo-paths";
 import { GOO_REST, LogoMorph, loadMorphData, type GooFilter } from "@/components/icons/logo-morph";
@@ -17,21 +17,40 @@ import type { MorphName } from "@/components/icons/logo-morph-data";
  *
  *   morph="hover"  (default) plays while hovered, settles back on leave
  *   morph="loop"   plays continuously while on screen (heroes, loaders)
+ *   morph="click"  each click / tap / Enter steps logo → shape → shape … → logo
  *   morph={false}  static
+ *
+ * Or drive it from anywhere with `shape`: the logo morphs to that shape and
+ * holds it (live) until `shape` changes; `null` = the logo. For example
+ * `<VceezyLogo shape={isPlaying ? "waveform" : null} />`. A controlled
+ * `shape` overrides the hover/loop behaviour; with morph="click" it reports
+ * clicks through `onShapeChange` and you decide what to show.
  *
  * Reduced-motion users always get the static logo.
  */
 
 const DEFAULT_SEQUENCE: readonly MorphName[] = ["waveform", "bass", "cassette"];
 
+/** The shape after `current` in click order: logo → each of `sequence` → logo. */
+function nextShape(sequence: readonly MorphName[], current: MorphName | null) {
+  const i = current ? sequence.indexOf(current) : -1;
+  return i + 1 < sequence.length ? sequence[i + 1] : null;
+}
+
 export default function VceezyLogo({
   className,
   morph = "hover",
   sequence = DEFAULT_SEQUENCE,
+  shape,
+  onShapeChange,
 }: {
   className?: string;
-  morph?: "hover" | "loop" | false;
+  morph?: "hover" | "loop" | "click" | false;
   sequence?: readonly MorphName[];
+  /** Controlled shape to morph to and hold; `null` = the logo. Leave undefined for `morph` behaviour. */
+  shape?: MorphName | null;
+  /** Called with the next shape when the logo is clicked in morph="click" mode. */
+  onShapeChange?: (shape: MorphName | null) => void;
 }) {
   const reduced = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -41,7 +60,11 @@ export default function VceezyLogo({
   const matrixRef = useRef<SVGFEColorMatrixElement>(null);
   const engineRef = useRef<LogoMorph | null>(null);
   const wantPlay = useRef(false);
-  const enabled = !!morph && !reduced;
+  const [clicked, setClicked] = useState<MorphName | null>(null);
+  const enabled = (!!morph || shape !== undefined) && !reduced;
+  // What the logo should be showing when it is told rather than left to hover/loop.
+  const current = shape !== undefined ? shape : morph === "click" ? clicked : undefined;
+  const controlled = current !== undefined;
   const gooId = `vz-goo-${useId().replace(/[^\w-]/g, "")}`;
 
   const getEngine = useCallback(async () => {
@@ -66,10 +89,37 @@ export default function VceezyLogo({
     engineRef.current?.stop();
   }, []);
 
-  // Hover mode: fetch the shapes when the browser is idle so the first hover
-  // morphs instantly.
+  // Controlled / click mode: morph to the requested shape and hold it.
+  const requested = useRef<MorphName | null | undefined>(undefined);
   useEffect(() => {
-    if (!enabled || morph !== "hover") return;
+    if (!enabled || current === undefined) return;
+    requested.current = current;
+    // Nothing to do until the first real shape is asked for.
+    if (current === null && !engineRef.current) return;
+    void getEngine().then((engine) => {
+      if (requested.current === current) void engine.show(current);
+    });
+  }, [enabled, current, getEngine]);
+
+  const step = useCallback(() => {
+    const next = nextShape(sequence, current ?? null);
+    if (shape === undefined) setClicked(next);
+    onShapeChange?.(next);
+  }, [sequence, current, shape, onShapeChange]);
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<SVGSVGElement>) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      step();
+    },
+    [step]
+  );
+
+  // Hover / click modes: fetch the shapes when the browser is idle so the
+  // first interaction morphs instantly.
+  useEffect(() => {
+    if (!enabled || morph === "loop") return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
     const handle = idle(() => void loadMorphData());
@@ -78,11 +128,11 @@ export default function VceezyLogo({
 
   // Loop mode: play only while on screen.
   useEffect(() => {
-    if (!enabled || morph !== "loop" || !svgRef.current) return;
+    if (!enabled || morph !== "loop" || controlled || !svgRef.current) return;
     const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : settle()));
     io.observe(svgRef.current);
     return () => io.disconnect();
-  }, [enabled, morph, start, settle]);
+  }, [enabled, morph, controlled, start, settle]);
 
   // Settle and release on unmount or when motion gets disabled.
   useEffect(() => {
@@ -105,7 +155,8 @@ export default function VceezyLogo({
     []
   );
 
-  const hover = enabled && morph === "hover";
+  const hover = enabled && morph === "hover" && !controlled;
+  const clickable = morph === "click";
 
   return (
     <svg
@@ -118,11 +169,15 @@ export default function VceezyLogo({
       className={className ?? ""}
       onPointerEnter={hover ? start : undefined}
       onPointerLeave={hover ? settle : undefined}
-      aria-label="VCEEZY"
-      role="img"
+      onClick={clickable ? step : undefined}
+      onKeyDown={clickable ? onKeyDown : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      role={clickable ? "button" : "img"}
+      aria-label={clickable ? `VCEEZY — ${current ? `playing ${current}` : "logo"}. Activate for the next animation.` : "VCEEZY"}
+      style={clickable ? { cursor: "pointer" } : undefined}
     >
-      {/* Keyed on the prop, not reduced motion, so server and client markup match. */}
-      {morph && (
+      {/* Keyed on the props, not reduced motion, so server and client markup match. */}
+      {(morph || shape !== undefined) && (
         <defs>
           {/* Liquid-metal melt: blur, then re-harden the alpha edge. The engine
               animates both and attaches it to the group only mid-flight. */}

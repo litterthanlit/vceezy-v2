@@ -19,6 +19,8 @@ const WAVE_LIFE_S = 0.5;
 const WAVE_REACH = 250; // extra radius a full-strength wave travels
 
 const FIRE_GAP_S = 0.07; // ba-boom spacing of the final kick
+// Angular half-extent of a shockwave half-ring (90° + 8° overlap, see bass.mjs).
+const WAVE_ARC = (98 * Math.PI) / 180;
 const TWIST = 1.3; // radians of swirl mid-transit
 const BURST = 0.9; // radial pop per unit of spring overshoot
 
@@ -58,6 +60,8 @@ interface State {
   scale: number;
   wob: number;
   alpha: number;
+  /** 0..1: how much a flying shockwave tapers toward its tips, like the logo's crescents. */
+  tap: number;
   q: number;
   vc: number;
   vs: number;
@@ -117,6 +121,7 @@ export const bass = defineMorph<State>({
     scale: 1,
     wob: 0,
     alpha: 1,
+    tap: 0,
     q: 0,
     vc: 1,
     vs: 0,
@@ -183,6 +188,7 @@ export const bass = defineMorph<State>({
     s.ay = punch;
     s.span = 1;
     s.alpha = 1;
+    s.tap = 0;
     s.scale = punch * (1 + 0.36 * x);
     // Surround: inner edge follows the cone, outer edge stays put.
     const surroundR = s.r0 * (1 + 0.1 * x);
@@ -203,6 +209,9 @@ export const bass = defineMorph<State>({
         // Ink, not grey: the wave thins away to nothing as it travels.
         s.thick = surroundThick * (1 - life) ** 1.1;
         s.span = 1 - 0.5 * open;
+        // Squeezing the arc shortens its taper, so give flying waves the
+        // logo's long taper or their tips read as chopped off.
+        s.tap = open;
         // Flatten as they spread, like the logo's own arcs — and stay inside the viewBox.
         s.ax = punch * (1 + 0.45 * e);
         s.ay = punch * (1 - 0.22 * e);
@@ -240,8 +249,11 @@ export const bass = defineMorph<State>({
     // Polar remap in the half's own frame (u points away from the centre line).
     const u = dx * s.sign;
     const r = Math.sqrt(u * u + dy * dy);
-    const a = Math.atan2(dy, u) * s.span;
-    const rr = (s.rc + (r - s.r0) * s.thick) * (1 + s.wob * Math.cos(2 * a));
+    const a0 = Math.atan2(dy, u);
+    const tn = Math.min(1, Math.abs(a0) / WAVE_ARC);
+    const thick = s.thick * (1 - s.tap * tn * tn);
+    const a = a0 * s.span;
+    const rr = (s.rc + (r - s.r0) * thick) * (1 + s.wob * Math.cos(2 * a));
     out[0] = CX + Math.cos(a) * rr * s.ax * s.sign;
     out[1] = CY + Math.sin(a) * rr * s.ay;
   },
