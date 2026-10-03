@@ -1,47 +1,52 @@
 import { CX, CY, brush, swell, arc, roundedPath, mirrorX } from "../morph-kit.mjs";
 
-/** Cassette: body, a tape window, and two reels that spin at runtime. */
+/**
+ * Cassette: a bold brush shell holding two tape reels. Each reel is a nest of
+ * three logo crescents wrapped round its hub, opening toward the middle, so
+ * the waves logo sits inside the tape. The runtime behaviour gathers the
+ * logo's arcs inside the shell, winds them into these reels and spins them.
+ *
+ * Each reel's spin circle (hub + outer crescent) clears the shell and the
+ * other reel, so the crescents can turn freely at any angle.
+ */
 export default function cassette() {
-  const top = 112;
-  const bottom = 452;
-  const left = 362;
-  const reelY = 262;
-  const reelR = 40;
-  const reelL = [CX - 112, reelY];
-  const reelR_ = [CX + 112, reelY];
+  const halfW = 310;
+  const top = 91; // shell spans the logo's own height
+  const bottom = 472;
+  const hubX = 146;
+  const layers = [
+    { r: 112, w: 44, span: 100 }, // L1 / R1 — outer wrap of tape
+    { r: 73, w: 38, span: 106 }, // L2 / R2
+    { r: 37, w: 29, span: 116 }, // L3 / R3 — innermost, round the hub
+  ];
 
-  /** Left half of a rounded rectangle, drawn from top-centre to bottom-centre. */
-  const bracket = (x, y0, y1, r, w) =>
-    brush(
-      roundedPath(
-        [
-          [CX, y0],
-          [x, y0],
-          [x, y1],
-          [CX, y1],
-        ],
-        r
-      ),
-      swell(w, 0, 0.5)
-    );
+  /** Left half of the shell, top-centre round to bottom-centre, tapering to points. */
+  const shell = brush(
+    roundedPath(
+      [
+        [CX, top],
+        [CX - halfW, top],
+        [CX - halfW, bottom],
+        [CX, bottom],
+      ],
+      58
+    ),
+    swell(44, 0, 0.45)
+  );
 
-  const bodyLeft = bracket(left, top, bottom, 52, 42);
-  const windowLeft = bracket(CX - 212, 186, 338, 40, 22);
-  const reel = (c) => ({
-    l: brush(arc(c, reelR, 98, 262), swell(26, 0, 0.4)),
-    r: brush(arc(c, reelR, -82, 82), swell(26, 0, 0.4)),
-  });
-  const rl = reel(reelL);
-  const rr = reel(reelR_);
+  const hubL = [CX - hubX, CY];
+  const hubR = [CX + hubX, CY];
+  /** One tape crescent: convex side out (180° = left), tips reaching round the hub. */
+  const crescent = (hub, { r, w, span }, dir) => brush(arc(hub, r, dir - span, dir + span), swell(w, 0, 0.55));
 
   const pieces = new Array(8);
-  pieces[0] = { outline: bodyLeft, origin: [CX, CY] }; // L0
-  pieces[1] = { outline: mirrorX(bodyLeft, CX), origin: [CX, CY] }; // R0
-  pieces[2] = { outline: rl.l, origin: reelL, meta: { spin: true } }; // L1
-  pieces[4] = { outline: rl.r, origin: reelL, meta: { spin: true } }; // L2
-  pieces[5] = { outline: rr.l, origin: reelR_, meta: { spin: true } }; // R2
-  pieces[3] = { outline: rr.r, origin: reelR_, meta: { spin: true } }; // R1
-  pieces[6] = { outline: windowLeft, origin: [CX, CY] }; // L3
-  pieces[7] = { outline: mirrorX(windowLeft, CX), origin: [CX, CY] }; // R3
+  pieces[0] = { outline: shell, origin: [CX, CY] }; // L0
+  pieces[1] = { outline: mirrorX(shell, CX), origin: [CX, CY] }; // R0
+  // Logo ring n + 1 becomes reel layer n on its own side (the behaviour reads
+  // the layer from the piece index); origin is the hub it spins on.
+  layers.forEach((layer, n) => {
+    pieces[n * 2 + 2] = { outline: crescent(hubL, layer, 180), origin: hubL }; // L1..L3
+    pieces[n * 2 + 3] = { outline: crescent(hubR, layer, 0), origin: hubR }; // R1..R3
+  });
   return pieces;
 }
