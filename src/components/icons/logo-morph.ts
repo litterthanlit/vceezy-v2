@@ -1,6 +1,8 @@
 import { animate, type AnimationPlaybackControls } from "framer-motion";
 import { LOGO_PATHS } from "./logo-paths";
 import type { MorphName } from "./logo-morph-data";
+import { behaviors } from "./morphs";
+import type { MorphBehavior, PieceFrame, Vec } from "./morphs/types";
 
 type MorphData = typeof import("./logo-morph-data");
 
@@ -11,22 +13,15 @@ export function loadMorphData() {
   return dataPromise;
 }
 
-const MORPH_SPRING = { type: "spring", stiffness: 140, damping: 20 } as const;
-const SPIN_SPRING = { type: "spring", stiffness: 60, damping: 18 } as const;
-const STAGGER = 0.08;
-const HOLD_SHAPE_MS = 2600;
+const DEFAULT_SPRING = { stiffness: 140, damping: 20 };
+const DEFAULT_STAGGER = 0.08;
+const DEFAULT_HOLD_MS = 2600;
 const HOLD_LOGO_MS = 1100;
 
 // Pieces are [L0, R0, L1, R1, L2, R2, L3, R3]; 0 is the outer ring.
 // The innermost ring moves first, so every change starts at the source and
 // travels outward like the signal the logo depicts.
-const ring = (i: number) => Math.floor(i / 2);
-const rank = (i: number) => 3 - ring(i);
-
-// Per-bar rhythm for the waveform so the bars never move in lockstep.
-const BAR_SPEED = [5.1, 6.7, 4.3, 7.9, 5.6, 4.8, 7.2, 6.1];
-const BAR_PHASE = [0.0, 1.9, 3.7, 0.8, 2.6, 4.4, 1.3, 3.1];
-const BEAT_S = 0.5; // 120 bpm kick for the woofer
+const rank = (i: number) => 3 - Math.floor(i / 2);
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -35,19 +30,24 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * Writes `d` straight to the DOM each frame — no React renders — and only
  * runs a frame loop while something is moving. At rest every path holds the
  * original logo data byte-for-byte.
+ *
+ * What a target does on screen lives in its behaviour (./morphs/*).
  */
 export class LogoMorph {
   private progress = new Array<number>(8).fill(0);
   private target: MorphName | null = null;
+  private behavior: MorphBehavior | null = null;
+  private state: unknown = null;
+  private leaving = false;
   private anims: { controls: AnimationPlaybackControls; done: () => void }[] = [];
-  private spin = 0;
-  private spinning = false;
-  private spinAnim: AnimationPlaybackControls | null = null;
   private raf = 0;
   private lastFrame = 0;
-  private shapeStart = 0;
+  private enteredAt = 0;
   private runId = 0;
   private exact = new Array<boolean>(8).fill(true);
+  private opacity = new Array<number>(8).fill(1);
+  private live: Vec = [0, 0];
+  private out: Vec = [0, 0];
 
   constructor(
     private paths: () => (SVGPathElement | null)[],
@@ -80,9 +80,9 @@ export class LogoMorph {
         first = false;
         await this.morphTo(name);
         if (!alive()) return;
-        await sleep(HOLD_SHAPE_MS);
+        await sleep(behaviors[name].holdMs ?? DEFAULT_HOLD_MS);
         if (!alive()) return;
-        await this.settleSpin();
+        await this.behavior?.beforeLeave?.(this.state);
         if (!alive()) return;
         await this.morphTo(null);
         if (!alive()) return;
@@ -99,7 +99,6 @@ export class LogoMorph {
   destroy() {
     this.runId++;
     this.stopAnims();
-    this.spinAnim?.stop();
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
@@ -116,44 +115,24 @@ export class LogoMorph {
     this.anims = [];
   }
 
-  /** Let the reels coast to a stop on a whole turn, like a tape stopping. */
-  private settleSpin() {
-    if (!this.spinning) return Promise.resolve();
-    this.spinning = false;
-    const rest = Math.ceil(this.spin / 360) * 360;
-    this.spinAnim?.stop();
-    return new Promise<void>((resolve) => {
-      this.spinAnim = animate(this.spin, rest, {
-        ...SPIN_SPRING,
-        onUpdate: (v) => (this.spin = v),
-        onComplete: resolve,
-        onStop: resolve,
-      });
-      this.startLoop();
-    });
-  }
-
   private morphTo(name: MorphName | null) {
     this.stopAnims();
     if (name) {
       if (this.target !== name) {
-        this.spinAnim?.stop();
         this.target = name;
-        this.shapeStart = performance.now() / 1000;
-        this.spin = 0;
+        this.behavior = behaviors[name];
+        this.state = this.behavior.init();
+        this.enteredAt = performance.now() / 1000;
       }
-      this.spinning = name === "cassette";
-    } else {
-      // Interrupted mid-spin (e.g. hover ended): ease the reels round to a
-      // whole turn so they line back up with the logo arcs.
-      this.spinning = false;
-      const rest = Math.ceil(this.spin / 360) * 360;
-      if (this.spin !== rest) {
-        this.spinAnim?.stop();
-        this.spinAnim = animate(this.spin, rest, { ...SPIN_SPRING, onUpdate: (v) => (this.spin = v) });
-      }
+      this.leaving = false;
+    } else if (this.behavior && !this.leaving) {
+      this.leaving = true;
+      this.behavior.onLeave?.(this.state);
     }
 
+    const b = this.behavior;
+    const spring = b?.spring ?? DEFAULT_SPRING;
+    const stagger = b?.stagger ?? DEFAULT_STAGGER;
     const to = name ? 1 : 0;
     const runs = this.progress.map(
       (from, i) =>
@@ -162,8 +141,9 @@ export class LogoMorph {
           const entry = {
             done: resolve,
             controls: animate(from, to, {
-              ...MORPH_SPRING,
-              delay: rank(i) * STAGGER,
+              type: "spring",
+              ...spring,
+              delay: rank(i) * stagger,
               onUpdate: (v) => (this.progress[i] = v),
               onComplete: () => {
                 this.progress[i] = to;
@@ -177,7 +157,12 @@ export class LogoMorph {
     );
     this.startLoop();
     return Promise.all(runs).then(() => {
-      if (!name && this.progress.every((p) => p === 0)) this.target = null;
+      if (!name && this.progress.every((p) => p === 0)) {
+        this.target = null;
+        this.behavior = null;
+        this.state = null;
+        this.leaving = false;
+      }
     });
   }
 
@@ -188,74 +173,77 @@ export class LogoMorph {
   private frame = (now: number) => {
     const dt = this.lastFrame ? Math.min((now - this.lastFrame) / 1000, 0.05) : 0;
     this.lastFrame = now;
-    if (this.spinning) this.spin += dt * 150;
-    this.render(now / 1000);
+    this.render(now / 1000, dt);
 
-    if (this.moving() || this.spinning || this.spinAnim?.state === "running") {
+    const busy = this.behavior?.busy?.(this.state) ?? false;
+    if (this.moving() || (busy && this.target)) {
       this.raf = requestAnimationFrame(this.frame);
     } else {
       this.raf = 0;
       this.lastFrame = 0;
-      this.render(now / 1000);
+      this.render(now / 1000, 0);
     }
   };
 
-  private render(t: number) {
+  private render(now: number, dt: number) {
     const els = this.paths();
+    const b = this.behavior;
+    const s = this.state;
     const target = this.target ? this.data.morphTargets[this.target] : null;
     const logo = this.data.logoPoints;
-    const time = t - this.shapeStart;
+    const t = now - this.enteredAt;
+    const live = this.live;
+    const out = this.out;
+
+    if (b && target) b.frame?.(s, t, dt);
 
     for (let i = 0; i < 8; i++) {
       const el = els[i];
       if (!el) continue;
       const p = this.progress[i];
 
-      if (!target || p === 0) {
+      if (!b || !target || p === 0) {
         if (!this.exact[i]) {
           el.setAttribute("d", LOGO_PATHS[i]);
           this.exact[i] = true;
         }
+        this.setOpacity(el, i, 1);
         continue;
       }
 
-      const piece = target[i];
-      const [ox, oy] = piece.origin;
-      const amt = clamp01(p);
+      const f: PieceFrame = { i, p, amt: clamp01(p), t, leaving: this.leaving, piece: target[i] };
+      b.piece?.(s, f);
+
       const from = logo[i];
-      const to = piece.pts;
-
-      // Live motion layered on the target, scaled by how far the morph is in.
-      let sx = 1;
-      let sy = 1;
-      let cos = 1;
-      let sin = 0;
-      if (this.target === "waveform") {
-        const wave = 0.6 * Math.sin(time * BAR_SPEED[i] + BAR_PHASE[i]) + 0.4 * Math.sin(time * BAR_SPEED[i] * 1.7 + BAR_PHASE[i] * 2);
-        sy = 1 + (0.72 + 0.28 * wave - 1) * amt;
-      } else if (this.target === "bass") {
-        // inner ring kicks first, the outer rings follow a beat-fraction later
-        const beat = (((time - rank(i) * 0.03) % BEAT_S) + BEAT_S) % BEAT_S;
-        const kick = Math.exp(-beat / 0.08);
-        sx = sy = 1 + 0.085 * kick * amt;
-      } else if (piece.spin) {
-        const a = (this.spin * Math.PI) / 180;
-        cos = Math.cos(a);
-        sin = Math.sin(a);
-      }
-
+      const to = f.piece.pts;
       let d = "M";
       for (let k = 0; k < to.length; k += 2) {
-        const dx = (to[k] - ox) * sx;
-        const dy = (to[k + 1] - oy) * sy;
-        const tx = ox + dx * cos - dy * sin;
-        const ty = oy + dx * sin + dy * cos;
-        const x = from[k] + (tx - from[k]) * p;
-        const y = from[k + 1] + (ty - from[k + 1]) * p;
-        d += (k ? "L" : "") + x.toFixed(1) + " " + y.toFixed(1);
+        const tx0 = to[k];
+        const ty0 = to[k + 1];
+        if (b.point) b.point(s, f, tx0, ty0, k >> 1, live);
+        else {
+          live[0] = tx0;
+          live[1] = ty0;
+        }
+        const lx = from[k];
+        const ly = from[k + 1];
+        if (b.blend) b.blend(s, f, lx, ly, live[0], live[1], k >> 1, out);
+        else {
+          out[0] = lx + (live[0] - lx) * p;
+          out[1] = ly + (live[1] - ly) * p;
+        }
+        d += (k ? "L" : "") + out[0].toFixed(1) + " " + out[1].toFixed(1);
       }
       el.setAttribute("d", d + "Z");
       this.exact[i] = false;
+      this.setOpacity(el, i, b.opacity ? clamp01(b.opacity(s, f)) : 1);
     }
+  }
+
+  private setOpacity(el: SVGPathElement, i: number, v: number) {
+    if (this.opacity[i] === v) return;
+    this.opacity[i] = v;
+    if (v === 1) el.removeAttribute("opacity");
+    else el.setAttribute("opacity", v.toFixed(3));
   }
 }

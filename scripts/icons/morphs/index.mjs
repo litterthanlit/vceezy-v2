@@ -1,0 +1,10 @@
+/**
+ * Registry of logo morph targets. Each module default-exports a function
+ * returning 8 pieces: { outline: [x, y][], origin: [x, y], meta?: {...} }.
+ * The runtime behaviour for each lives in src/components/icons/morphs/.
+ */
+import waveform from "./waveform.mjs";
+import bass from "./bass.mjs";
+import cassette from "./cassette.mjs";
+
+export const morphs = { waveform, bass, cassette };
