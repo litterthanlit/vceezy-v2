@@ -3,6 +3,7 @@
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { usePlayer } from "@/hooks/usePlayer";
 import { StatusText } from "@/components/ui/StatusText";
+import { Icon } from "@/components/icons";
 
 export default function PlayerBar() {
   const {
@@ -77,7 +78,7 @@ export default function PlayerBar() {
               aria-label="Previous track"
               className="p-2 hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M4 4h2v12H4V4zm12 6L8 16V4l8 6z" /></svg>
+              <Icon name="previous" size={16} className="dark:hidden" />
               <span className="hidden dark:inline">⟨⟨</span>
             </button>
             <button
@@ -88,12 +89,12 @@ export default function PlayerBar() {
             >
               {isPlaying ? (
                 <>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><rect x="3" y="2" width="4" height="12" rx="1" /><rect x="9" y="2" width="4" height="12" rx="1" /></svg>
+                  <Icon name="pause" size={16} className="dark:hidden" />
                   <span className="hidden dark:inline">▮▮</span>
                 </>
               ) : (
                 <>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="dark:hidden"><path d="M4 2l10 6-10 6V2z" /></svg>
+                  <Icon name="play" size={16} className="dark:hidden" />
                   <span className="hidden dark:inline">▶</span>
                 </>
               )}
@@ -104,7 +105,7 @@ export default function PlayerBar() {
               aria-label="Next track"
               className="p-2 hover:text-text-secondary transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent/50 focus-visible:outline-offset-2"
             >
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" className="dark:hidden"><path d="M14 4h2v12h-2V4zM4 10l8-6v12l-8-6z" /></svg>
+              <Icon name="next" size={16} className="dark:hidden" />
               <span className="hidden dark:inline">⟩⟩</span>
             </button>
           </div>
