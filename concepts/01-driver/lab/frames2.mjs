@@ -1,0 +1,11 @@
+import { pathToFileURL } from "node:url"; import { resolve } from "node:path";
+import sharp from "/home/user/vceezy-v2/node_modules/sharp/lib/index.js";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , mp, out, ps, ...variants] = process.argv;
+const M = await import(pathToFileURL(resolve(mp)).href + `?t=${Date.now()}`);
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L") + "Z";
+const W = 330, H = Math.round((W * 595) / 1341); const P = ps.split(",").map(Number); let body = "";
+variants.forEach((v, r) => { const spec = M.make(JSON.parse(v)); const tgt = spec.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+  P.forEach((p, j) => { body += `<g transform="translate(${j * (W + 6)},${r * (H + 22)}) scale(${W / 1341})"><rect width="1341" height="595" fill="#fff"/>${tgt.map((t, i) => `<path fill="#1A1A1A" d="${d(spec.transit(p, logo[i], t, i))}"/>`).join("")}</g><text x="${j * (W + 6) + 6}" y="${r * (H + 22) + H + 15}" font-family="monospace" font-size="11" fill="#666">p=${p} ${j ? "" : v}</text>`; }); });
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${P.length * (W + 6)}" height="${variants.length * (H + 22)}"><rect width="100%" height="100%" fill="#EEE"/>${body}</svg>`)).png().toFile(out); console.log(out);

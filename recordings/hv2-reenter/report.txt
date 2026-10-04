@@ -1,0 +1,5 @@
+frames: 192 @30fps
+seq: cassette
+mode: hover events out@1500,in@1750,out@4300
+exactLogoAtEnd: true
+errors: none

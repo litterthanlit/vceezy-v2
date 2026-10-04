@@ -1,0 +1,23 @@
+// node strip.mjs concept.mjs out.png [n=13] — dense transit strip (logo → shape), two rows
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , f, out, nArg] = process.argv;
+const n = +(nArg || 14);
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const mod = (await import(pathToFileURL(resolve(f)).href + `?t=${Date.now()}`)).default;
+const target = mod.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const lerp = (a, b, p) => a.map(([x, y], k) => [x + (b[k][0] - x) * p, y + (b[k][1] - y) * p]);
+const frame = (p) => target.map((t, i) => (mod.transit ? mod.transit(p, logo[i], t, i) : lerp(logo[i], t, p)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const svg = (pieces, w) => `<svg width="${w}" height="${Math.round((w * 595) / 1341)}" viewBox="0 0 1341 595" style="display:block;overflow:visible">${pieces.map((p) => `<path fill="#1A1A1A" d="${d(p)}"/>`).join("")}</svg>`;
+const cells = Array.from({ length: n }, (_, k) => k / (n - 1)).map((p) => `<div style="background:#fff;border-radius:10px;padding:8px;font:10px monospace;color:#888;text-align:center">${svg(frame(p), 200)}p=${p.toFixed(2)}</div>`).join("");
+const html = `<!doctype html><body style="margin:0;padding:14px;background:#F4F4F4"><div style="display:grid;grid-template-columns:repeat(7,216px);gap:8px">${cells}</div></body>`;
+const file = resolve(out.replace(/\.png$/, ".html"));
+writeFileSync(file, html);
+const rows = Math.ceil(n / 7);
+execFileSync(CHROME, ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${resolve(out)}`, `--window-size=${7 * 224 + 28},${rows * 138 + 230}`, `file://${file}`], { stdio: "ignore" });
+console.log(out);

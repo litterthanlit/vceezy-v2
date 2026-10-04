@@ -1,0 +1,3 @@
+frames: 84 (step 16.6667ms)
+seq: bass
+errors: none

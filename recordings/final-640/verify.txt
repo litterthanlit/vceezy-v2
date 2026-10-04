@@ -1,0 +1,6 @@
+loop: 3 exact-rest intervals: 0-576ms 5088-6192ms 10528-11648ms
+loop: frames exact-d but with stray attrs: none
+hover: enter, leave at 400ms (mid-transit): mid-morph moved=8/8 → after settle EXACT, no stray attrs
+hover: enter, leave at 2500ms (holding waveform): mid-morph moved=8/8 → after settle EXACT, no stray attrs
+hover: enter, leave at 9000ms (somewhere in bass/cassette): mid-morph moved=8/8 → after settle EXACT, no stray attrs
+hover: enter, leave at 15500ms (full cycle): mid-morph moved=8/8 → after settle EXACT, no stray attrs

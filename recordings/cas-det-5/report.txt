@@ -1,0 +1,4 @@
+frames: 228 @30fps
+seq: cassette
+mode: loop
+errors: none

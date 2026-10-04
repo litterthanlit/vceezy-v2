@@ -1,0 +1,13 @@
+import { execFileSync } from "node:child_process"; import { writeFileSync } from "node:fs";
+import { logoPaths } from "/home/user/vceezy-v2/scripts/icons/morph-kit.mjs";
+const CH = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const m = await import("../refined.mjs?o=" + Date.now());
+const ps = m.default.pieces();
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const names = ["L0","R0","L1","R1","L2","R2","L3","R3"];
+const bb = (pts) => { const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]); return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)].map(v=>Math.round(v)); };
+ps.forEach((p,i)=>console.log(names[i], p.meta.role.padEnd(6), "bbox", bb(p.outline).join(","), "c", p.origin.map(Math.round).join(",")));
+const lp = logoPaths();
+const html = `<!doctype html><body style="margin:0;background:#fff"><svg width="1341" height="595" viewBox="0 0 1341 595">${ps.map(p=>`<path fill="#1a1a1a" d="${d(p.outline)}"/>`).join("")}${lp.map((q,i)=>`<path fill="none" stroke="${i%2?'#e33':'#33e'}" stroke-width="2" d="${q}"/>`).join("")}${ps.map((p,i)=>`<text x="${p.origin[0]+6}" y="${p.origin[1]}" fill="#f80" font-size="18">${names[i]}:${p.meta.role}</text>`).join("")}<g stroke="#ccc">${Array.from({length:14},(_,k)=>`<line x1="${k*100}" y1="0" x2="${k*100}" y2="595"/>`).join("")}${Array.from({length:6},(_,k)=>`<line x1="0" y1="${k*100}" x2="1341" y2="${k*100}"/>`).join("")}</g></svg>`;
+writeFileSync(process.cwd()+"/ov.html", html);
+execFileSync(CH, ["--headless","--no-sandbox","--disable-gpu","--hide-scrollbars",`--screenshot=${process.cwd()}/ov.png`,"--window-size=1341,595",`file://${process.cwd()}/ov.html`],{stdio:"ignore"});

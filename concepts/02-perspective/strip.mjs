@@ -1,0 +1,20 @@
+// node strip.mjs <concept.mjs> <out.png> — big transit strip (logo → shape → poses) for QA
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , c, out] = process.argv;
+const spec = (await import(pathToFileURL(resolve(c)).href + "?t=" + Date.now())).default;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const build = (ps) => ps.map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const target = build(spec.pieces());
+const lerp = (a, b, p) => a.map(([x, y], k) => [x + (b[k][0] - x) * p, y + (b[k][1] - y) * p]);
+const frameAt = (p) => target.map((t, i) => (spec.transit ? spec.transit(p, logo[i], t, i) : lerp(logo[i], t, p)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const svg = (ps, label) => `<div style="background:#fff;border:1px solid #eee;border-radius:10px;padding:6px"><svg width="300" height="133" viewBox="0 0 1341 595">${ps.map((p) => `<path fill="#1A1A1A" d="${d(p)}"/>`).join("")}</svg><div style="font:11px monospace;color:#888">${label}</div></div>`;
+const P = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const poses = spec.poses ? spec.poses().map((p) => [p.label, build(p.pieces)]) : [];
+const html = resolve(out + ".html");
+writeFileSync(html, `<!doctype html><body style="margin:0;background:#FCFCFC;padding:8px;display:flex;flex-wrap:wrap;gap:8px;width:1290px">${P.map((p) => svg(frameAt(p), "p=" + p)).join("")}${poses.map(([l, ps]) => svg(ps, l)).join("")}</body>`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${resolve(out)}`, "--window-size=1310,720", `file://${html}`], { stdio: "ignore" });

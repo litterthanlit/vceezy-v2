@@ -1,0 +1,24 @@
+// node fstrip.mjs concept.mjs out.png p1,p2,...  -> big transit frames
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+const KIT = "/home/user/vceezy-v2/scripts/icons/morph-kit.mjs";
+const CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const { resampleClosed, align, flattenPath, logoPaths } = await import(KIT);
+const [, , mp, outPng, ps, wArg] = process.argv;
+const spec = (await import(pathToFileURL(resolve(mp)).href + `?t=${Date.now()}`)).default;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const target = spec.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const lerp = (a, b, p) => a.map(([x, y], k) => [x + (b[k][0] - x) * p, y + (b[k][1] - y) * p]);
+const frameAt = (p) => target.map((t, i) => (spec.transit ? spec.transit(p, logo[i], t, i) : lerp(logo[i], t, p)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const W = Number(wArg || 400);
+const P = ps.split(",").map(Number);
+const cols = ["#1A1A1A","#c0392b","#2c7be5","#16a085","#8e44ad","#d35400","#7f8c8d","#27ae60"];
+const html = `<!doctype html><body style="margin:0;background:#FCFCFC;font:11px monospace;display:flex;flex-wrap:wrap;gap:8px;padding:8px">${P.map((p) => `<div style="background:#fff;border:1px solid #eee;border-radius:10px;padding:6px"><svg width="${W}" height="${Math.round(W*595/1341)}" viewBox="0 0 1341 595">${frameAt(p).map((pc, i) => `<path fill="${process.env.MONO ? "#1A1A1A" : cols[i]}" fill-opacity="${process.env.MONO ? 1 : 0.85}" d="${d(pc)}"/>`).join("")}</svg><div>p=${p}</div></div>`).join("")}</body>`;
+const f = resolve(outPng + ".html");
+writeFileSync(f, html);
+const per = Math.floor(1240 / (W + 24));
+execFileSync(CHROME, ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${resolve(outPng)}`, `--window-size=1240,${Math.round(Math.ceil(P.length / per) * (W * 0.444 + 40) + 20)}`, `file://${f}`], { stdio: "ignore" });
+console.log("wrote", outPng);

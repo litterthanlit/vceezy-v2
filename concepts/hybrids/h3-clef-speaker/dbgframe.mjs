@@ -1,0 +1,10 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { intrinsic, logoFrame, outlineFrom } from "./lib.mjs";
+const { resampleClosed, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L") + "Z";
+const fr = logo.map((l) => { const f = intrinsic(logoFrame(l)); return outlineFrom(f, f.M, f.H); });
+const raw = logo.map((l) => logoFrame(l));
+writeFileSync("dbgframe.html", `<!doctype html><body style="margin:0"><svg width="1340" height="595" viewBox="0 0 1341 595" style="background:#fff">${logo.map((p) => `<path fill="#ccc" d="${d(p)}"/>`).join("")}${fr.map((p) => `<path fill="none" stroke="#e00" stroke-width="1.5" d="${d(p)}"/>`).join("")}${raw.map((f) => `<path fill="none" stroke="#00f" stroke-width="1" d="M${f.C.map((q) => q.join(" ")).join("L")}"/>`).join("")}</svg>`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=dbgframe.png`, `--window-size=1340,595`, `file://${process.cwd()}/dbgframe.html`], { stdio: "ignore" });

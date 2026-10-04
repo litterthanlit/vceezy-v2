@@ -1,0 +1,182 @@
+
+// ------------------------------------------------------------------ transit
+/**
+ * Logo → clef. Every in-flight piece is a brush stroke rebuilt in brush space
+ * (length, turning, widths) whose turning and widths are Gaussian-smoothed
+ * while it flies (no dents, notches or beaks), with true pointed tips.
+ *   1. The right nest "))))" collapses into ONE ")" shockwave: the outer pair
+ *      contracts, the inner pair expands, upper and lower halves meet on the
+ *      axis (exactly the hold's fire = 1 state).
+ *   2. The left nest "((((" winds up clockwise about the curl's hollow and
+ *      writes the clef in drawing order: the logo's heart blooms into the
+ *      ball, the next arc turns up into the top, the next sweeps over it into
+ *      the down-stroke, and the outer arc scoops under into the tail.
+ *   3. The shockwave condenses into the colon (the hold's fire run backwards,
+ *      landing on the same fat snap-back), its wave pieces hiding in the dots.
+ * Reverse (shape → logo) is the same path run backwards.
+ */
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const nearA = (a, ref) => {
+  while (a - ref > Math.PI) a -= 2 * Math.PI;
+  while (a - ref < -Math.PI) a += 2 * Math.PI;
+  return a;
+};
+
+/** Outline from a brush form, the concave side clamped to the radius of curvature (no knots). */
+function outlineSafe(f, M, H) {
+  const n = f.wl.length;
+  const ds = f.Lam / (n - 1);
+  const wl = f.wl.slice();
+  const wr = f.wr.slice();
+  for (let j = 1; j < n - 1; j++) {
+    const k = f.tau[j - 1] / ds;
+    if (Math.abs(k) < 1e-9) continue;
+    const rMax = 0.85 / Math.abs(k);
+    if (k > 0) wl[j] = Math.min(wl[j], rMax);
+    else wr[j] = Math.min(wr[j], rMax);
+  }
+  return outlineFrom({ ...f, wl, wr }, M, H);
+}
+
+/** A logo crescent's brush form, its blunt bullet ends eased to true points, its profile smoothed. */
+function logoForm(logo) {
+  const f = logoFrame(logo);
+  const n = f.wl.length;
+  const env = (j) => Math.sin((Math.PI * j) / (n - 1)) ** 0.35;
+  const w = smoothArr(f.wl, 1.5).map((v, j) => v * env(j));
+  return intrinsic({ C: f.C, wl: w, wr: w.slice() });
+}
+
+const fr = ({ C, wl, wr }) => ({ C: C.map(toLogo), wl: wl.map((v) => v * K), wr: wr.map((v) => v * K) });
+const rev = (f) => ({ C: [...f.C].reverse(), wl: [...f.wr].reverse(), wr: [...f.wl].reverse() });
+function lensF(c, r, H, len) {
+  const tau = new Array(NS - 2).fill(rad(80) / (NS - 2));
+  const w = Array.from({ length: NS }, (_, j) => r * 1.02 * Math.sin((Math.PI * j) / (NS - 1)) ** 0.55);
+  return { Lam: len * r, tau, wl: w, wr: w.slice(), M: c, H };
+}
+
+const TR = {
+  fA: 1.0,
+  clock: 0.94,
+  pieces: {
+    // right nest: R1 + R3 → upper half, R0 + R2 → lower half of one ")"
+    dotLo: { win: [0.0, 0.36], condense: [0.5, 0.86], bend: -18 },
+    dotHi: { win: [0.0, 0.36], condense: [0.5, 0.86], bend: 18 },
+    waveLo: { win: [0.02, 0.36], condense: [0.5, 0.86], bend: 30 },
+    waveHi: { win: [0.02, 0.36], condense: [0.5, 0.86], bend: -30 },
+    // left nest: winds up clockwise about the hollow, written in drawing order
+    head: { win: [0.08, 0.5], lens: true },
+    top: { win: [0.1, 0.5], orbit: 1 },
+    descent: { win: [0.13, 0.6], orbit: 1 },
+    tail: { win: [0.12, 0.62], orbit: -1, dip: 0.15 },
+  },
+};
+
+const plans = new Map();
+function plan(i, logo, target) {
+  if (plans.has(i)) return plans.get(i);
+  const role = ROLE[i];
+  const c = TR.pieces[role];
+  const src = logoForm(logo);
+  let dst;
+  if (role in STROKE_K && role !== "head") dst = intrinsic(fr(G.strokePiece(STROKE_K[role], 0, NS, true)));
+  else if (role === "head") dst = lensF(BALL, G.R * K * 1.02, rad(P.phi + 90), 2.3);
+  else if (role === "dotHi" || role === "waveHi") dst = intrinsic(fr(waveDot(-1, TR.fA, 0, true)));
+  else dst = intrinsic(rev(fr(waveDot(1, TR.fA, 0, true))));
+  const srcOut = outlineSafe(src, src.M, src.H);
+  const dstOut = outlineSafe(dst, dst.M, dst.H);
+  // the head lands on its solid outer contour (the cone's mouth is closed at rest)
+  const land = role === "head" ? resampleClosed(G.outer.map(toLogo), dstOut.length) : resampleClosed(target, dstOut.length);
+  const pl = {
+    role, c, src, dst,
+    dot: /^(dot|wave)/.test(role),
+    side: /Hi$/.test(role) ? -1 : 1,
+    logoA: align(srcOut, resampleClosed(logo, srcOut.length)),
+    endT: align(dstOut, land),
+  };
+  if (c.orbit) {
+    const pol = (q) => [Math.atan2(q[1] - HOLLOW[1], q[0] - HOLLOW[0]), Math.hypot(q[0] - HOLLOW[0], q[1] - HOLLOW[1])];
+    const [a0, r0] = pol(src.M);
+    let [a1, r1] = pol(dst.M);
+    if (c.orbit > 0) while (a1 < a0) a1 += 2 * Math.PI;
+    else while (a1 > a0) a1 -= 2 * Math.PI;
+    pl.orb = { a0, r0, a1, r1 };
+    pl.dH = nearA(dst.H - src.H - (a1 - a0), 0);
+  } else {
+    pl.dH = nearA(dst.H, src.H) - src.H;
+  }
+  plans.set(i, pl);
+  return pl;
+}
+
+function transit(pIn, logo, target, i) {
+  const p = clamp(pIn) * TR.clock;
+  const pl = plan(i, logo, target);
+  const c = pl.c;
+  const [f0, f1] = c.win;
+  if (p <= f0) return logo;
+  if (pl.dot && p >= f1) {
+    // condense: the hold's own fire run backwards, landing fat (the snap-back)
+    const [b0, b1] = c.condense;
+    if (p >= b1) return target;
+    const s = smooth(b0, b1, p);
+    const f = TR.fA * (1 - s);
+    const ni = -0.4 * Math.sin(Math.PI * smooth(b0 + (b1 - b0) * 0.45, b1, p));
+    const raw = /^dot/.test(pl.role) ? waveDot(pl.side, f, ni) : wavePiece(pl.side, f, ni);
+    return raw.map(toLogo);
+  }
+  if (!pl.dot && p >= f1) return target;
+  const u = clamp((p - f0) / (f1 - f0));
+  const e = easeIO(u);
+  const beta = smooth(0.06, pl.dot ? 0.9 : 0.8, u);
+  let f = mixF(pl.src, pl.dst, beta, smooth(0, 0.5, u));
+  // in flight: smooth the turning and the widths (the logo's bend is concentrated
+  // and its edges hand-drawn — rebuilt raw they dent and beak); tips forced to points
+  const sm = Math.sin(Math.PI * u) ** 0.6;
+  const gam = 0.6 * (1 - smooth(0.55, 0.92, u)) * smooth(0, 0.12, u);
+  const nW = f.wl.length;
+  const env = (j) => (gam > 0 ? Math.sin((Math.PI * j) / (nW - 1)) ** gam : 1);
+  f = {
+    ...f,
+    tau: smoothArr(f.tau, 4, sm),
+    wl: smoothArr(f.wl, 2.5, sm).map((w, j) => w * env(j)),
+    wr: smoothArr(f.wr, 2.5, sm).map((w, j) => w * env(j)),
+  };
+  let M;
+  let H;
+  if (pl.orb) {
+    const o = pl.orb;
+    const ea = 1 - (1 - u) ** 2.2 * (1 - u * 0.0); // swing first…
+    const er = e; // …close in after
+    const a = mix(o.a0, o.a1, mix(e, ea, 0.4));
+    const r = mix(o.r0, o.r1, er);
+    M = [HOLLOW[0] + r * Math.cos(a), HOLLOW[1] + r * Math.sin(a)];
+    H = pl.src.H + (a - o.a0) + pl.dH * e;
+  } else {
+    const A0 = pl.src.M;
+    const A1 = pl.dst.M;
+    const mid = [(A0[0] + A1[0]) / 2, (A0[1] + A1[1]) / 2];
+    const dl = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]) || 1;
+    const nrm = [-(A1[1] - A0[1]) / dl, (A1[0] - A0[0]) / dl];
+    const Q = [mid[0] + nrm[0] * (c.bend ?? 0), mid[1] + nrm[1] * (c.bend ?? 0)];
+    M = [(1 - e) ** 2 * A0[0] + 2 * (1 - e) * e * Q[0] + e * e * A1[0], (1 - e) ** 2 * A0[1] + 2 * (1 - e) * e * Q[1] + e * e * A1[1]];
+    H = pl.src.H + pl.dH * e;
+  }
+  const dip = 1 - (c.dip ?? 0) * Math.sin(Math.PI * u);
+  if (dip !== 1) f = { ...f, Lam: f.Lam * dip, wl: f.wl.map((w) => w * dip), wr: f.wr.map((w) => w * dip) };
+  let pts = outlineSafe(f, M, H);
+  const a = 1 - smooth(0, 0.14, u);
+  if (a > 0) pts = pts.map((q, j) => [mix(q[0], pl.logoA[j][0], a), mix(q[1], pl.logoA[j][1], a)]);
+  if (!pl.dot) {
+    const b = smooth(c.lens ? 0.6 : 0.8, 1, u);
+    if (b > 0) pts = pts.map((q, j) => [mix(q[0], pl.endT[j][0], b), mix(q[1], pl.endT[j][1], b)]);
+  }
+  return pts;
+}
+
+export default {
+  build,
+  pieces: () => build(),
+  poses: () => Object.entries(POSES).map(([label, q]) => ({ label, pieces: build(q) })),
+  transit,
+};

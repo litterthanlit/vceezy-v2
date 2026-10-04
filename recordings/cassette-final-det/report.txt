@@ -1,0 +1,5 @@
+frames: 180 @30fps
+seq: cassette
+mode: loop
+exactLogoAtEnd: true
+errors: none

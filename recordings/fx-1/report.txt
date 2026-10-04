@@ -1,0 +1,3 @@
+frames: 60
+seq: waveform,bass,cassette
+errors: none

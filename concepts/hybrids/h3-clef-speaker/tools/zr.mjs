@@ -1,0 +1,13 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , modPath, out, x0, y0, x1, y1] = process.argv;
+const mod = await import(pathToFileURL(resolve(modPath)).href + "?t=" + Date.now());
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const ps = mod.default.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const w = x1 - x0, h = y1 - y0, W = 900, H = Math.round((W * h) / w);
+writeFileSync(out + ".html", `<!doctype html><body style="margin:0"><svg width="${W}" height="${H}" viewBox="${x0} ${y0} ${w} ${h}" style="background:#fff">${ps.map((p) => `<path fill="#1A1A1A" d="${d(p)}"/>`).join("")}${ps.map((p) => p.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${w/400}" fill="#f33"/>`).join("")).join("")}</svg>`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${out}`, `--window-size=${W},${H + 100}`, `file://${resolve(out)}.html`], { stdio: "ignore" });

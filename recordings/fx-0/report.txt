@@ -1,0 +1,3 @@
+frames: 27
+seq: cassette
+errors: none

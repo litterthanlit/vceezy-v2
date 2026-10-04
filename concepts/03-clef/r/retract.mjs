@@ -1,0 +1,11 @@
+import { execFileSync } from "node:child_process"; import { writeFileSync } from "node:fs";
+const { resampleClosed, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const m = await import("../refined.mjs?t=" + Date.now());
+const { logoFrame, intrinsic, outlineFrom } = m._debug;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const paths = [];
+for (const kl of [1, 0.62]) logo.forEach((o, i) => { const f = intrinsic(logoFrame(o)); const g = { ...f, Lam: f.Lam * kl, tau: f.tau.map(t => t * kl) };
+  paths.push(`<path fill="${kl === 1 ? '#bbb' : '#e33'}" fill-opacity="0.7" d="${d(outlineFrom(g, f.M, f.H))}"/>`); });
+const out = process.cwd() + "/retract"; writeFileSync(out + ".html", `<!doctype html><body style="margin:0;background:#fff"><svg width="1341" height="595" viewBox="0 0 1341 595">${paths.join("")}</svg>`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless","--no-sandbox","--disable-gpu","--hide-scrollbars",`--screenshot=${out}.png`,"--window-size=1341,595",`file://${out}.html`],{stdio:"ignore"});

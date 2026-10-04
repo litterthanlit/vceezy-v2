@@ -1,0 +1,3 @@
+frames: 63 (step 250ms)
+seq: waveform,bass,cassette
+errors: none

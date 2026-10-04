@@ -1,0 +1,3 @@
+frames: 34
+seq: bass
+errors: none

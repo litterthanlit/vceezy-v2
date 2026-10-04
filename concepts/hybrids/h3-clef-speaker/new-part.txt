@@ -1,0 +1,420 @@
+
+// ---------------------------------------------------------------- more helpers
+const signed = (pts) => pts.reduce((a, p, i) => a + p[0] * pts[(i + 1) % pts.length][1] - pts[(i + 1) % pts.length][0] * p[1], 0) / 2;
+/** Gaussian smoothing of a sampled array (ends clamped), strength 0…1 blends it in. */
+function smoothArr(a, sigma, k = 1) {
+  if (k <= 0 || sigma <= 0) return a;
+  const r = Math.ceil(sigma * 2.5);
+  const out = a.map((_, i) => {
+    let s = 0;
+    let w = 0;
+    for (let j = -r; j <= r; j++) {
+      const q = Math.min(a.length - 1, Math.max(0, i + j));
+      const g = Math.exp(-(j * j) / (2 * sigma * sigma));
+      s += a[q] * g;
+      w += g;
+    }
+    return s / w;
+  });
+  return a.map((v, i) => mix(v, out[i], k));
+}
+/** Closed-curve Gaussian smoothing with per-point strength (for local fairing). */
+function fairClosed(pts, sigma, weight) {
+  const n = pts.length;
+  const r = Math.ceil(sigma * 2.5);
+  return pts.map((p, i) => {
+    const k = weight(p, i);
+    if (k <= 0) return p;
+    let sx = 0;
+    let sy = 0;
+    let w = 0;
+    for (let j = -r; j <= r; j++) {
+      const q = pts[(i + j + n) % n];
+      const g = Math.exp(-(j * j) / (2 * sigma * sigma));
+      sx += q[0] * g;
+      sy += q[1] * g;
+      w += g;
+    }
+    return [mix(p[0], sx / w, k), mix(p[1], sy / w, k)];
+  });
+}
+
+// ------------------------------------------------------------------ parameters
+const P = {
+  headR: 0.56, // the ball (solid at rest: the classic clef read at any size)
+  phi: 195, // where the neck leaves the ball
+  w0: 0.36, // neck start width: its outer edge starts exactly on the ball's rim, tangent
+  curve: [
+    [0.9, 18, 55],
+    [1.5, 55, 48],
+    [1.6, 48, 28],
+    [1.6, 28, 22],
+    [1.75, 20, 21], // no end flick: the tail runs out straight into its needle
+  ],
+  width: [
+    [0, 0.36],
+    [0.9, 0.27],
+    [1.6, 0.18],
+    [2.5, 0.42],
+    [3.45, 0.6],
+    [3.85, 0.62],
+  ],
+  taper: 1.7, // the logo's own taper from the heaviest point
+  needle: 0.3, // the last 30% of the taper runs to a true point (a needle, not a bullet)
+  bias: [
+    [0, 0],
+    [1.75, 0],
+    [3.15, -0.35],
+    [4.55, -0.25],
+    [5.95, 0],
+    [7.35, 0],
+  ],
+  cuts: [1.2, 2.95, 4.75], // head | top | descent | tail
+  seam: 0.33,
+  fillet: 0.3,
+  fair: { at: 200, span: 34, sigma: 9 }, // fairs the ball→neck join on the outer contour (deg, deg, samples)
+  // the speaker: the ball is a cone. Solid at rest; on the inhale the cap sinks
+  // and the cone's mouth shows as one white ")" (the logo's crescent) facing the dots
+  mouth: { e: 0.09, r: 0.35, beta: 74, w: 0.21, pow: 0.75 },
+  swell: 0.09, // the ball swells this much when the cone punches out
+  dot: { x: 3.12, y: 0.5, r: 0.27, len: 1.05, tail: 1.18, peak: 0.53 },
+  fire: { lam: 1.3, w: 0.21, drho: 0.75, seam: 0.14, gap: 0.3, lamFly: 0.45, flyDrho: 0.9, thin: 0.55, hide: 0.82 },
+  Y: [44, 552],
+};
+
+// ------------------------------------------------------------------ geometry
+const NH = { outer: 97, half: 7, inner: 15 }; // head = 97 outer + rim + slit + 7 + 15 + 7 → 128 points
+
+/**
+ * The colon as the speaker's output port. Each dot is a short brush stroke on
+ * a circle about the speaker (the ball). The same stroke, run out to a bigger
+ * circle, longer and thinner, is half of a ")" shockwave whose two halves meet
+ * on the speaker's axis with tapered seams (one seamless wave).
+ *   f  ≥ 0  fire: 0 rest · ~0.75 two crescents tip to tip · 1 one ")" · >1 flying out, thinning
+ *   ni ≤ 0  drawn in & fattened (inhale / absorbing the wave)
+ * Always 64 centre samples → exactly 128 outline points, index-stable for any
+ * (f, ni), so a runtime point(k) hook can evaluate it directly.
+ */
+function waveDot(side, f, ni = 0, asFrame = false) {
+  const n = 63;
+  const d = P.dot;
+  const fw = P.fire;
+  const D = [d.x, side * d.y];
+  const rho0 = Math.hypot(D[0], D[1]);
+  const th0 = Math.atan2(D[1], D[0]);
+  const e = clamp(f);
+  const g = Math.max(0, f - 1);
+  const eP = smooth(0, 1, e);
+  const eW = e ** 0.7;
+  const lam0 = 2 * d.r * d.len * (1 + 0.3 * ni);
+  const W0 = 2 * d.r * 0.98 * (1 - 0.3 * ni);
+  const rho0i = rho0 + 0.4 * ni;
+  const Lam = 2 * fw.lam + g * fw.lamFly;
+  const rho1 = rho0 + fw.drho + g * fw.flyDrho;
+  const o = mix(-fw.gap, 1, smooth(0.72, 1, e));
+  const half = 0.5 + fw.seam * o;
+  const tw = fw.seam * (o > 0 ? 1 : 0.85);
+  const uPk = d.peak;
+  const C = [];
+  const Wd = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n;
+    const ar = th0 + side * (0.5 - u) * (lam0 / rho0i);
+    const t = u * half;
+    const akk = side < 0 ? (t - 0.5) * (Lam / rho1) : (0.5 - t) * (Lam / rho1);
+    const a = mix(ar, akk, eP);
+    const r = mix(rho0i, rho1, eP);
+    C.push([r * Math.cos(a), r * Math.sin(a)]);
+    const v = u < uPk ? (0.5 * u) / uPk : 0.5 + (0.5 * (u - uPk)) / (1 - uPk);
+    const wr = W0 * (4 * clamp(v) * (1 - clamp(v))) ** (0.5 * mix(d.tail, 1, u));
+    let wk = fw.w * Math.sin(Math.PI * Math.min(t, 0.5)) ** 0.75;
+    if (t > half - tw) wk *= Math.cos((Math.PI / 2) * Math.min(1, (t - (half - tw)) / tw)) ** 0.8;
+    Wd.push(mix(wr, wk, eW) * (1 - fw.thin * Math.min(1, g / 0.6)));
+  }
+  if (asFrame) return { C, wl: Wd.map((w) => w / 2), wr: Wd.map((w) => w / 2) };
+  return brushBias(C, (s) => Wd[Math.min(n, Math.round(s * n))], () => 0);
+}
+/** Where a dot's centre is for a given draw-in. */
+const dotCentre = (side, ni = 0) => {
+  const d = P.dot;
+  const rho = Math.hypot(d.x, d.y) + 0.4 * ni;
+  const a = Math.atan2(side * d.y, d.x);
+  return [rho * Math.cos(a), rho * Math.sin(a)];
+};
+/** The wave piece: hidden inside its dot at rest, fired out of it on the kick. */
+function wavePiece(side, f, ni = 0) {
+  const fe = Math.max(0, f);
+  const nn = ni * (1 - smooth(0, 0.3, fe));
+  const pts = waveDot(side, fe, nn);
+  const k = mix(P.fire.hide, 1, smooth(0.02, 0.32, fe));
+  if (k === 1) return pts;
+  const c = dotCentre(side, nn);
+  return pts.map(([x, y]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k]);
+}
+
+function geometry() {
+  const start = [(P.headR - P.w0 / 2) * Math.cos(rad(P.phi)), (P.headR - P.w0 / 2) * Math.sin(rad(P.phi))];
+  const th0 = P.phi + 90 - 360;
+  const main = curvatureCurve(start, th0, P.curve, 0.004);
+  const L = cumLen(main).at(-1);
+  const EXT = 2;
+  const dir = [Math.cos(rad(th0)), Math.sin(rad(th0))];
+  const lead = Array.from({ length: 400 }, (_, i) => [start[0] - dir[0] * EXT * (1 - i / 400), start[1] - dir[1] * EXT * (1 - i / 400)]);
+  const N = 12000;
+  const path = resampleOpen([...lead, ...main], N);
+  const step = (L + EXT) / (N - 1);
+  const idx = (s) => clamp(Math.round((s + EXT) / step), 0, N - 1);
+  const sub = (sa, sb, n) => resampleOpen(path.slice(idx(sa), idx(sb) + 1), n);
+
+  // width: calligraphic knots, then the logo's taper, ending in a true needle
+  const [sMax, wMax] = P.width.at(-1);
+  const Wk = pchip(P.width);
+  const decay = (d) => wMax * Math.exp((-P.taper * d * d) / (d + 0.15));
+  const d0 = 1 - P.needle;
+  const W = (s) => {
+    if (s <= sMax) return Wk(s);
+    const d = clamp((s - sMax) / (L - sMax));
+    if (d <= d0) return decay(d);
+    const x = (d - d0) / P.needle;
+    return decay(d) * (1 - x * x) ** 0.85;
+  };
+  const B = pchip(P.bias.map(([s, b]) => [Math.min(s, L), b]));
+
+  const c = P.cuts;
+  const ranges = [[0, c[0]], [c[0], c[1]], [c[1], c[2]], [c[2], L]];
+  const seam = P.seam;
+  const cosTaper = (x) => Math.cos((Math.PI / 2) * Math.min(1, x)) ** 0.8;
+  function strokePiece(k, D = 0, n = 260, frame = false) {
+    const [a, b] = ranges[k];
+    const first = k === 0;
+    const last = k === ranges.length - 1;
+    const A = first ? a : a - seam;
+    const Bn = last ? b : b + seam;
+    const width = (u) => {
+      const sr = A + (Bn - A) * u;
+      let f = 1;
+      if (!first && sr < a) f = Math.min(f, cosTaper((a - sr) / seam));
+      if (!last && sr > b) f = Math.min(f, cosTaper((sr - b) / seam));
+      return W(clamp(sr - D, 0, L)) * Math.max(0, f);
+    };
+    const bias = (u) => B(clamp(A + (Bn - A) * u - D, 0, L));
+    const C = sub(A - D, Bn - D, n);
+    if (!frame) return brushBias(C, width, bias);
+    const u = (j) => j / (n - 1);
+    return { C, wl: C.map((_, j) => (width(u(j)) / 2) * (1 + bias(u(j)))), wr: C.map((_, j) => (width(u(j)) / 2) * (1 - bias(u(j)))) };
+  }
+
+  // ---- the head: ball + neck as one filleted teardrop, the join faired ----
+  const R = P.headR;
+  const neck = strokePiece(0);
+  let outer = closedUnion([(x, y) => Math.hypot(x, y) - R, (x, y) => sdPoly(x, y, neck)], boxOf([...neck, ...disc([0, 0], R)]), P.fillet, 0.005);
+  outer = resampleClosed(outer, 900);
+  // fair the curvature step where the rim hands over to the neck's outer edge
+  const fa = P.fair;
+  outer = fairClosed(outer, fa.sigma, (p) => {
+    const r = Math.hypot(p[0], p[1]);
+    if (r < R * 0.8 || r > R * 1.6) return 0;
+    const ang = (Math.atan2(p[1], p[0]) * 180) / Math.PI;
+    const da = Math.abs(((ang - fa.at + 540) % 360) - 180);
+    return 1 - smooth(fa.span * 0.4, fa.span, da);
+  });
+  outer = fairClosed(outer, fa.sigma, (p) => {
+    const r = Math.hypot(p[0], p[1]);
+    if (r < R * 0.8 || r > R * 1.6) return 0;
+    const ang = (Math.atan2(p[1], p[0]) * 180) / Math.PI;
+    const da = Math.abs(((ang - fa.at + 540) % 360) - 180);
+    return 1 - smooth(fa.span * 0.4, fa.span, da);
+  });
+  // orient (negative shoelace) and start at the rim point at 3 o'clock
+  if (signed(outer) > 0) outer = outer.reverse();
+  let i0 = 0;
+  outer.forEach((p, i) => {
+    if (Math.hypot(p[0] - R, p[1]) < Math.hypot(outer[i0][0] - R, outer[i0][1])) i0 = i;
+  });
+  outer = [...outer.slice(i0), ...outer.slice(0, i0)];
+  const outerN = resampleClosed(outer, NH.outer);
+  outerN[0] = [R, 0];
+
+  const m = P.mouth;
+  /** The head outline with the cone's mouth open by `open` (0 = solid ball). Exactly 128 points. */
+  function headOutline(open = 0) {
+    const w = m.w * clamp(open);
+    const arc = (phi, inner) => {
+      const ww = inner ? w * Math.cos((Math.PI / 2) * Math.min(1, Math.abs(phi) / m.beta)) ** m.pow : 0;
+      const r = m.r - ww;
+      return [m.e + r * Math.cos(rad(phi)), r * Math.sin(rad(phi))];
+    };
+    const hole = [];
+    // a loop opposite in sense to the outer contour: outer arc 0 → +β, inner arc +β → −β, outer arc −β → 0
+    for (let j = 1; j <= NH.half; j++) hole.push(arc((m.beta * j) / NH.half, false));
+    for (let j = 1; j <= NH.inner; j++) hole.push(arc(m.beta - (2 * m.beta * j) / (NH.inner + 1), true));
+    for (let j = 0; j < NH.half; j++) hole.push(arc(-m.beta + (m.beta * j) / NH.half, false));
+    hole.push(arc(0, false));
+    return [...outerN, [R, 0], arc(0, false), ...hole.slice(0, NH.half * 2 + NH.inner)];
+  }
+
+  // the curl's hollow (its curvature centre over top + descent): the vortex the transit turns about
+  const hp = sub(c[0], c[2], 80);
+  const hollow = (() => {
+    let sxx = 0, sxy = 0, syy = 0, sx = 0, sy = 0, sz = 0, sxz = 0, syz = 0;
+    for (const [x, y] of hp) {
+      const z = x * x + y * y;
+      sxx += x * x; sxy += x * y; syy += y * y; sx += x; sy += y; sz += z; sxz += x * z; syz += y * z;
+    }
+    const M3 = [[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, hp.length]];
+    const v3 = [-sxz, -syz, -sz];
+    const det = (q) => q[0][0] * (q[1][1] * q[2][2] - q[1][2] * q[2][1]) - q[0][1] * (q[1][0] * q[2][2] - q[1][2] * q[2][0]) + q[0][2] * (q[1][0] * q[2][1] - q[1][1] * q[2][0]);
+    const d0 = det(M3);
+    const col = (cc) => M3.map((row, r) => row.map((x, j) => (j === cc ? v3[r] : x)));
+    return [-det(col(0)) / d0 / 2, -det(col(1)) / d0 / 2];
+  })();
+
+  return {
+    outer: outerN, headOutline, strokePiece, ranges, L, R, path, idx, hollow,
+    strokes: [1, 2, 3].map((k) => strokePiece(k)),
+  };
+}
+
+// logo order [L0, R0, L1, R1, L2, R2, L3, R3]: the left nest winds up into the
+// clef (outer → inner: tail, descent, top, head); the right nest collapses into
+// one shockwave that condenses into the colon (dots visible, waves hidden in them)
+const ROLE = ["tail", "dotLo", "descent", "dotHi", "top", "waveLo", "head", "waveHi"];
+const STROKE_K = { head: 0, top: 1, descent: 2, tail: 3 };
+
+const G = geometry();
+const REST_SH = {
+  head: G.headOutline(0),
+  top: G.strokes[0],
+  descent: G.strokes[1],
+  tail: G.strokes[2],
+  dotHi: waveDot(-1, 0),
+  dotLo: waveDot(1, 0),
+  waveHi: wavePiece(-1, 0),
+  waveLo: wavePiece(1, 0),
+};
+// fit into logo space: height P.Y, bbox centred on CX (ignoring the hidden waves)
+const bb = boxOf(["head", "top", "descent", "tail", "dotHi", "dotLo"].flatMap((r) => REST_SH[r]));
+const K = (P.Y[1] - P.Y[0]) / (bb[3] - bb[2]);
+const OFF = [CX - ((bb[0] + bb[1]) / 2) * K, (P.Y[0] + P.Y[1]) / 2 - ((bb[2] + bb[3]) / 2) * K];
+const toLogo = ([x, y]) => [OFF[0] + x * K, OFF[1] + y * K];
+export const STAFF = K;
+const BALL = toLogo([0, 0]);
+const HOLLOW = toLogo(G.hollow);
+
+// ------------------------------------------------------------------ hold motion
+/**
+ * build(q) is the per-frame map (what a runtime point()/frame() pair computes).
+ *   sy, tilt, lift, dx  whole-glyph thump: squash about a low pivot + recoil against the shot
+ *   cone   the ball is the speaker: < 0 the cap sinks and the white ")" opens (up to −1);
+ *          > 0 the cone punches out and the ball swells
+ *   fire   the shockwave: 0 hidden in the dots · 1 one ")" · > 1 flying out and thinning
+ *   dot    the dots' draw-in (≤ 0): drawn in & fattened (inhale, recoil, absorbing the wave)
+ *   tail   the tail rings like a plucked string
+ * The dots are always on screen; the wave is its own pair of pieces.
+ */
+const PIVOT = [CX, CY + 70];
+const tA = toLogo(G.path[G.idx(G.ranges[3][0])]);
+const tE = toLogo(G.path[G.idx(G.L)]);
+const tLen = Math.hypot(tE[0] - tA[0], tE[1] - tA[1]);
+const tDir = [(tE[0] - tA[0]) / tLen, (tE[1] - tA[1]) / tLen];
+const TN = [tDir[1], -tDir[0]];
+const BALL_R = G.R * K;
+
+function A(q, px, py) {
+  const sy = q.sy ?? 1;
+  const sx = sy ** -0.5;
+  const a = rad(q.tilt ?? 0);
+  const u = (px - PIVOT[0]) * sx;
+  const v = (py - PIVOT[1]) * sy;
+  return [PIVOT[0] + u * Math.cos(a) - v * Math.sin(a) + (q.dx ?? 0), PIVOT[1] + u * Math.sin(a) + v * Math.cos(a) + (q.lift ?? 0)];
+}
+/** The ball moves rigidly (stays round) and swells with the cone. */
+function ballMap(q, px, py) {
+  const sy = q.sy ?? 1;
+  const gk = sy ** 0.25 * (1 + Math.max(0, q.cone ?? 0) * P.swell);
+  const a = rad(q.tilt ?? 0);
+  const lx = px - BALL[0];
+  const ly = py - BALL[1];
+  const c0 = A(q, BALL[0], BALL[1]);
+  return [c0[0] + gk * (lx * Math.cos(a) - ly * Math.sin(a)), c0[1] + gk * (lx * Math.sin(a) + ly * Math.cos(a))];
+}
+function strokeMap(role, q, x, y) {
+  const w = smooth(BALL_R * 1.0, BALL_R * 2.4, Math.hypot(x - BALL[0], y - BALL[1]));
+  const r = w < 1 ? ballMap(q, x, y) : null;
+  let px = x;
+  let py = y;
+  if (role === "tail" && q.tail) {
+    const u = ((x - tA[0]) * tDir[0] + (y - tA[1]) * tDir[1]) / tLen;
+    const amp = q.tail * 0.3 * K * smooth(0.05, 1.05, u) ** 1.5;
+    px += TN[0] * amp;
+    py += TN[1] * amp;
+  }
+  const f = A(q, px, py);
+  return r ? [mix(r[0], f[0], w), mix(r[1], f[1], w)] : f;
+}
+const REST_LOGO = Object.fromEntries(Object.entries(REST_SH).map(([k, v]) => [k, v.map(toLogo)]));
+const ORIGIN = { head: BALL, dotHi: toLogo(dotCentre(-1)), dotLo: toLogo(dotCentre(1)), waveHi: toLogo(dotCentre(-1)), waveLo: toLogo(dotCentre(1)) };
+
+export function build(q = {}) {
+  return ROLE.map((role) => {
+    let outline;
+    if (role === "head") {
+      const open = Math.max(0, -(q.cone ?? 0));
+      outline = G.headOutline(open).map(toLogo).map(([x, y], k) => (k < NH.outer ? strokeMap("head", q, x, y) : ballMap(q, x, y)));
+    } else if (role === "dotHi" || role === "dotLo") {
+      outline = waveDot(role === "dotHi" ? -1 : 1, 0, Math.min(0, q.dot ?? 0)).map(toLogo).map(([x, y]) => A(q, x, y));
+    } else if (role === "waveHi" || role === "waveLo") {
+      outline = wavePiece(role === "waveHi" ? -1 : 1, q.fire ?? 0, Math.min(0, q.dot ?? 0)).map(toLogo).map(([x, y]) => A(q, x, y));
+    } else {
+      outline = REST_LOGO[role].map(([x, y]) => strokeMap(role, q, x, y));
+    }
+    return { outline, origin: ORIGIN[role] ?? centroid(REST_LOGO[role]), meta: { role } };
+  });
+}
+
+/** Normalised attack/decay bump (0 for x ≤ 0, peak 1). */
+const bump = (x, a, b) => {
+  if (x <= 0) return 0;
+  const pk = a * Math.log(1 + b / a);
+  const f = (y) => (1 - Math.exp(-y / a)) * Math.exp(-y / b);
+  return f(x) / f(pk);
+};
+/**
+ * Hold parameters at time t (s), one kick per beat at 120 bpm — what a
+ * runtime frame() computes. Every channel is continuous across the beat wrap:
+ * the coil builds into the kick and is released by it.
+ */
+export function stateAt(t, bpm = 120) {
+  const period = 60 / bpm;
+  const tau = ((t % period) + period) % period;
+  const pre = period - tau;
+  const end = 1 - Math.exp(-pre / 0.03); // everything that rings has died by the next kick
+  const coil = Math.max(Math.exp(-pre / 0.07), Math.exp(-tau / 0.014));
+  const hit = (((1 - Math.exp(-tau / 0.012)) * Math.exp(-tau / 0.11) * Math.cos(2 * Math.PI * 3 * tau)) / 0.62) * end;
+  const pos = Math.max(0, hit);
+  const neg = Math.max(0, -hit);
+  // off-beat ghost (a smaller second push at ~0.6 beat)
+  const gh = bump(tau - 0.29, 0.018, 0.06) * end;
+  const fire = (1.62 * (1 - Math.exp(-tau / 0.02)) * Math.exp(-((tau / 0.165) ** 4)) + 0.42 * gh) * end;
+  // the dots recoil as they fire, swell as the wave snaps back into them
+  const dot = -0.5 * coil - 0.42 * Math.exp(-(((tau - 0.215) / 0.045) ** 2)) - 0.2 * bump(tau - 0.36, 0.02, 0.05) * end;
+  const pluck = (1 - Math.exp(-tau / 0.02)) * Math.exp(-tau / 0.3) * Math.cos(2 * Math.PI * 4 * tau) * end;
+  return {
+    sy: 1 - 0.12 * pos + 0.04 * neg + 0.04 * coil - 0.04 * gh,
+    tilt: 3.5 * pos - 1.5 * neg - 2.5 * coil + 1 * gh,
+    lift: 14 * pos - 4 * neg - 5 * coil + 4 * gh,
+    dx: -16 * pos + 4 * neg + 6 * coil - 5 * gh,
+    cone: 1.3 * pos - 0.75 * neg - 1 * coil + 0.6 * gh,
+    fire,
+    dot,
+    tail: pluck - 0.7 * coil + 0.3 * gh,
+  };
+}
+export const POSES = {
+  inhale: stateAt(0.49),
+  KICK: stateAt(0.03),
+  shockwave: stateAt(0.1),
+  "snap back": stateAt(0.2),
+};
+
+export { G, K, toLogo, waveDot, wavePiece, ROLE, P, HOLLOW, BALL };

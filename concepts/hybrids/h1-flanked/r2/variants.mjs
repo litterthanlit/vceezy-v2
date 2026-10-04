@@ -1,0 +1,22 @@
+// node variants.mjs <variants-spec.mjs> <out.png>
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const KIT = "/home/user/vceezy-v2/scripts/icons/morph-kit.mjs";
+const CHROME = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+const { resampleClosed, align, flattenPath, logoPaths } = await import(KIT);
+const [, , specPath, outPng] = process.argv;
+const spec = (await import(pathToFileURL(specPath).href + "?t=" + Date.now())).default;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const eng = (ps) => ps.map((p, i) => (i < 8 ? align(logo[i], resampleClosed(p.outline ?? p)) : resampleClosed(p.outline ?? p)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const svg = (pcs, w, fg = "#1A1A1A", extra = "") => `<svg width="${w}" height="${Math.round((w * 595) / 1341)}" viewBox="0 0 1341 595" style="display:block;overflow:visible;${extra}">${pcs.map((p) => `<path fill="${fg}" d="${d(p)}"/>`).join("")}</svg>`;
+const cass = (await import("/home/user/vceezy-v2/scripts/icons/morphs/cassette.mjs")).default();
+const oldH1 = (await import("/tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/hybrids/h1-flanked/concept.mjs")).default.pieces();
+const rows = [["logo", logo], ["cassette", eng(cass)], ["old h1", eng(oldH1)], ...spec.map(([n, ps]) => [n, eng(ps)])];
+const cell = (n, P) => `<div class=row><div class=n>${n}</div><div class=c>${svg(P, spec.big ?? 400)}</div><div class=c>${svg(P, 90)}</div><div class=c>${svg(P, 90, "#1A1A1A", "filter:blur(1.6px)")}</div><div class=c>${svg(P, 54)}</div><div class="c k">${svg(P, 90, "#85FF89")}</div></div>`;
+const html = `<!doctype html><meta charset=utf-8><style>body{margin:0;background:#FCFCFC;font:11px ui-monospace,monospace;color:#6B6B6B;padding:10px}.row{display:flex;gap:8px;align-items:center;margin-bottom:6px}.n{width:90px}.c{background:#fff;border:1px solid #eee;border-radius:8px;padding:6px 10px;display:flex;align-items:center;justify-content:center;min-height:44px}.k{background:#050a05}</style>${rows.map(([n, P]) => cell(n, P)).join("")}`;
+const f = outPng.replace(/\.png$/, ".html");
+writeFileSync(f, html);
+execFileSync(CHROME, ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${outPng}`, `--window-size=1000,${rows.length * 200 + 40}`, `file://${f}`], { stdio: "ignore" });
+console.log("ok", outPng);

@@ -1,0 +1,20 @@
+// node tools/strip.mjs <module> <out.png> <kind t|b> <x0> <y0> <x1> <y1> v1 v2 ...
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , modPath, out, kind, x0, y0, x1, y1, ...vals] = process.argv;
+const mod = await import(pathToFileURL(resolve(modPath)).href + "?t=" + Date.now());
+const spec = mod.default;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const target = spec.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const fr = (v) => (kind === "t" ? target.map((t, i) => spec.transit(v, logo[i], t, i)) : spec.build(mod.stateAt(v * 0.5)).map((p) => p.outline));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const w = x1 - x0, h = y1 - y0, CW = 300, CH = Math.round((CW * h) / w);
+const cells = vals.map((v) => `<div style="background:#fff;border:1px solid #eee;border-radius:8px;padding:4px;text-align:center;font:11px monospace;color:#666"><svg width="${CW}" height="${CH}" viewBox="${x0} ${y0} ${w} ${h}">${fr(+v).map((p) => `<path fill="#1A1A1A" d="${d(p)}"/>`).join("")}</svg><br>${kind}=${v}</div>`);
+const cols = Math.min(5, vals.length);
+writeFileSync(out + ".html", `<!doctype html><body style="margin:0;background:#FCFCFC"><div style="display:grid;grid-template-columns:repeat(${cols},${CW + 10}px);gap:6px;padding:8px">${cells.join("")}</div>`);
+const rows = Math.ceil(vals.length / cols);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${out}`, `--window-size=${cols * (CW + 16) + 20},${rows * (CH + 30) + 120}`, `file://${resolve(out)}.html`], { stdio: "ignore" });
+console.log("ok");

@@ -1,0 +1,20 @@
+// node dbg-piece.mjs mod.mjs pieceIndex p out.png — one piece mid-transit, samples coloured by index (hue)
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+const { resampleClosed, align, flattenPath, logoPaths } = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const [, , m, pi, pv, out] = process.argv;
+const logo = logoPaths().map((d) => resampleClosed(flattenPath(d)));
+const spec = (await import(pathToFileURL(resolve(m)).href + "?t=" + Date.now())).default;
+const t = spec.pieces().map((p, i) => align(logo[i], resampleClosed(p.outline)));
+const i = +pi;
+const f = spec.transit(+pv, logo[i], t[i], i);
+const xs = f.map((q) => q[0]), ys = f.map((q) => q[1]);
+const x0 = Math.min(...xs) - 10, y0 = Math.min(...ys) - 10, w = Math.max(...xs) - x0 + 10, h = Math.max(...ys) - y0 + 10;
+const sc = Math.min(900 / w, 700 / h);
+const d = "M" + f.map(([x, y]) => `${x} ${y}`).join("L") + "Z";
+const dots = f.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${2 / sc * 2}" fill="hsl(${(k * 360) / 128},90%,45%)"/>${k % 8 === 0 ? `<text x="${x + 3 / sc}" y="${y}" font-size="${10 / sc}">${k}</text>` : ""}`).join("");
+writeFileSync(out + ".html", `<!doctype html><body style="margin:0;background:#fff"><svg width="${w * sc}" height="${h * sc}" viewBox="${x0} ${y0} ${w} ${h}"><path d="${d}" fill="#0002" stroke="#000" stroke-width="${0.6 / sc}"/>${dots}</svg></body>`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=1000", `--screenshot=${resolve(out)}`, `--window-size=${Math.ceil(w * sc)},${Math.ceil(h * sc)}`, `file://${resolve(out)}.html`], { stdio: "ignore" });
+console.log("ok");

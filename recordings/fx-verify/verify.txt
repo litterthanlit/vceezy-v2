@@ -1,0 +1,11 @@
+loop (waveform→bass→cassette), 24s @ 16ms: 243 rest frames, 1258 moving, goo attached on 281 moving frames
+  rest intervals: 0-528, 5264-6368, 11120-12224, 18448-19536
+  rest frames whose full svg markup != pristine: 0; rest frames with filter attached: 0
+hover: leave mid-transit (120ms): EXACT (markup == pristine)
+hover: leave during hold (2000ms): EXACT (markup == pristine)
+hover: leave, re-enter mid-return, leave (300/420/560ms): EXACT (markup == pristine)
+hover: rapid flicker (40/80/120/160/200ms): EXACT (markup == pristine)
+hover: leave in 2nd shape (6500ms): EXACT (markup == pristine)
+hover: leave after a full cycle (21000ms): EXACT (markup == pristine)
+
+RESULT: PASS

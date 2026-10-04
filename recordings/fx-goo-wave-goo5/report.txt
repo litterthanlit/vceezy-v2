@@ -1,0 +1,3 @@
+frames: 313 (step 16ms)
+seq: waveform
+errors: none

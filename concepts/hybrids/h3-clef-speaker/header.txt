@@ -1,0 +1,52 @@
+/**
+ * BASS — "Clef that is a speaker" (round-2 hybrid of the brush clef, the
+ * front-plate driver and the 3/4 subwoofer).
+ *
+ * The idea
+ *   A brush bass clef whose ball IS a speaker and whose colon IS its output.
+ *   - The ball is a surround ring with a dust cap sunk into it. The cap sits a
+ *     touch left of the cone's mouth, so the cone shows as one white ")"
+ *     crescent facing the dots — the logo's own crescent, carved into the ball.
+ *     No concentric rings (no bullseye), no pupil-in-iris (no eye): at 90px
+ *     the crescent closes up and the ball reads as the classic solid clef ball.
+ *   - The colon is the speaker's output. Each dot is a short brush stroke on a
+ *     circle around the cap: on the kick the two dots run out along that circle
+ *     and fuse into ONE ")" shockwave (the logo's wave), fly out thinning, then
+ *     snap back into the colon.
+ *
+ * Pieces (logo order [L0, R0, L1, R1, L2, R2, L3, R3]):
+ *   L0 neck (stroke ∪ a filleted sector of the ring)   R0 lower dot
+ *   L1 tail                                            R1 upper dot
+ *   L2 ring (surround: one brush loop, tapered ends overlapping at 3 o'clock)
+ *   R2 down-stroke                                     L3 dust cap      R3 top arc
+ *
+ * Hold motion — parametric only (never tween pose outlines). build(q) is the
+ * per-frame map a runtime point()/frame() hook runs; stateAt(t) drives it at
+ * 120 bpm:
+ *   cone    dust-cap excursion: − sunk (the white ")" opens), + punched out
+ *           (the cap fills the mouth: the ball goes solid — BOOM)
+ *   fire    the colon: <0 drawn in & fat · 0 dots · ~0.75 two crescents tip to
+ *           tip · 1 one ")" shockwave · >1 flying out, thinning
+ *   sy/tilt/lift/dx   whole-glyph thump: squash about a low pivot, recoil left
+ *           against the shot (the speaker kicks back as the wave leaves)
+ *   tail    the tail rings like a plucked string
+ *   The speaker (ring + cap) moves as one rigid unit so the cap/ring overlap
+ *   that hides the cap's left edge is exact in every frame; stroke points near
+ *   the ball blend from that rigid motion into the squash by distance, so
+ *   seams never shear.
+ *
+ * Transit (logo → clef) — every in-flight piece is a brush stroke rebuilt in
+ * brush space (length, turning, widths; round-1's machinery) with true pointed
+ * tips, so it stays a crisp crescent in every frame:
+ *   1. the right side moves first: the two outer ")" waves restack into ONE
+ *      shockwave ")" (R1 top half, R0 bottom half), R2 swings into the
+ *      down-stroke and R3 turns over into the top arc;
+ *   2. then the left side folds into the speaker: L2's "(" closes round the
+ *      dust cap into the ring (its tips meet at 3 o'clock — no spin), the
+ *      innermost L3 condenses into the cap as a small seed (never a half-moon),
+ *      L0 drifts in as the neck and L1 rolls under into the tail — for a beat
+ *      the frame reads "( ◉ )", a speaker drawn in the logo's own strokes;
+ *   3. last, the shockwave condenses into the colon (the hold's fire parameter
+ *      run backwards), so the morph lands on the same snap-back the hold uses.
+ *   Reverse (shape → logo) is the same path run backwards.
+ */

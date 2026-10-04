@@ -1,0 +1,3 @@
+frames: 30
+seq: waveform
+errors: none

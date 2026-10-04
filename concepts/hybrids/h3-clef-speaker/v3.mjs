@@ -1,0 +1,13 @@
+import { make, hold } from "./core.mjs";
+const M = make({ headR: 0.64, hole: { r: 0.38, e: [0.12, -0.02] }, capGap: 0.055 });
+const build = hold(M);
+export const POSES = {
+  rest: {},
+  inhale: { sy: 1.04, tilt: -3, lift: -4, cone: -1, fire: -0.45, tail: -0.7 },
+  kick: { sy: 0.84, tilt: 3, lift: 14, cone: 1, fire: 1, tail: 1 },
+  snap: { sy: 1.03, tilt: -1.5, lift: -4, cone: -0.4, fire: -0.3, tail: -0.6 },
+};
+export default {
+  pieces: () => build(),
+  poses: () => Object.entries(POSES).map(([label, q]) => ({ label, pieces: build(q) })),
+};

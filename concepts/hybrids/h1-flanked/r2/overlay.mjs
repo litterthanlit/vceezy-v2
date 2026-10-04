@@ -1,0 +1,13 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+const K = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const m = await import("../refined.mjs?t=" + Date.now());
+const logo = K.logoPaths().map((d) => K.resampleClosed(K.flattenPath(d)));
+const t = m.default.pieces().map((p, i) => K.align(logo[i], K.resampleClosed(p.outline)));
+const tr = m.default.transit;
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
+const ps = (process.argv[2] ?? "0.2").split(",").map(Number);
+const cells = ps.map((p) => `<svg width="560" height="250" viewBox="0 0 1341 595"><path d="${d(logo[4])}" fill="none" stroke="#e33" stroke-width="3"/><path d="${d(logo[5])}" fill="none" stroke="#e33" stroke-width="3"/>${[0,1,2,3,4,5,6,7].map((i) => `<path d="${d(tr(p, logo[i], t[i], i))}" fill="${i>=4&&i<=5?'#1A1A1A':'#9ab'}" fill-opacity=".8"/>`).join("")}<text x="20" y="40" font-size="30">p=${p}</text></svg>`).join("");
+writeFileSync("ov.html", `<!doctype html><body style="margin:0;background:#fff;display:flex;flex-wrap:wrap">${cells}`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--screenshot=" + process.cwd() + "/ov.png", "--window-size=1140," + Math.ceil(ps.length / 2) * 255, "file://" + process.cwd() + "/ov.html"], { stdio: "ignore" });
+console.log("ok");

@@ -1,0 +1,3 @@
+frames: 213 (step 33ms)
+seq: cassette
+errors: none

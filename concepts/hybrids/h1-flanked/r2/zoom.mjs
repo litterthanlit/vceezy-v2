@@ -1,0 +1,13 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+const K = await import("/home/user/vceezy-v2/scripts/icons/morph-kit.mjs");
+const m = await import("../refined.mjs?t=" + Date.now());
+const logo = K.logoPaths().map((d) => K.resampleClosed(K.flattenPath(d)));
+const eng = (ps) => ps.map((p, i) => K.align(logo[i], K.resampleClosed(p.outline)));
+const d = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L") + "Z";
+const [, , tag, vb = "300 40 740 500"] = process.argv;
+const sets = [["rest", m.pieces(m.POSES.rest)], ["KICK", m.pieces(m.POSES.kick)], ["inhale", m.pieces(m.POSES.inhale)], ["push2", m.pieces(m.POSES.push2)]];
+const cells = sets.map(([n, P]) => `<div style="position:relative"><svg width="620" height="${Math.round(620 * 500 / 740)}" viewBox="${vb}">${eng(P).map((p) => `<path fill="#1A1A1A" d="${d(p)}"/>`).join("")}</svg><div style="position:absolute;top:6px;left:8px;font:12px monospace;color:#888">${n}</div></div>`).join("");
+writeFileSync(tag + ".html", `<!doctype html><body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;gap:4px">${cells}`);
+execFileSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome", ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", `--screenshot=${process.cwd()}/${tag}.png`, "--window-size=1250,850", `file://${process.cwd()}/${tag}.html`], { stdio: "ignore" });
+console.log("ok");

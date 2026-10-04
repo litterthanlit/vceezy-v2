@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1600">
+<title>Bass concept board</title>
+<style>
+@font-face{font-family:"Geist";src:url("file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/geist-latin.woff2") format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Geist Mono";src:url("file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/geist-mono-latin.woff2") format("woff2");font-weight:100 900;font-display:block}
+:root{--bg:#FCFCFC;--surface:#FFFFFF;--ink:#1A1A1A;--ink2:#6B6B6B;--muted:#ABABAB;--line:rgba(0,0,0,.06);--line2:rgba(0,0,0,.10);--stage:#F7F7F7;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{width:1600px;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;font-weight:400;
+  background-image:linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px);background-size:80px 80px;background-position:-1px -1px}
+.page{padding:88px 80px 72px}
+.head{display:grid;grid-template-columns:1fr 470px;gap:64px;align-items:end;margin-bottom:72px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:22px}
+h1{font-weight:500;font-size:48px;line-height:1.05;letter-spacing:-.03em}
+.sub{margin-top:16px;font-size:17px;line-height:1.55;color:var(--ink2);max-width:720px;text-wrap:pretty}
+.legend{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 22px;display:grid;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.legend div{display:grid;grid-template-columns:118px 1fr;gap:12px;font-size:13px;line-height:1.45}
+.legend dt{font-weight:500}
+.legend dd{color:var(--ink2)}
+.sec{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+.sec-t{font-weight:500;font-size:15px;letter-spacing:-.005em}
+.sec-n{font:12px/1 var(--mono);color:var(--muted)}
+.sec .rule{flex:1;height:1px;background:var(--line2)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.top{display:flex;align-items:center;gap:10px}
+.rank{font:500 13px/1 var(--mono);letter-spacing:.02em}
+.pill{font-size:12px;line-height:1;color:var(--ink2);border:1px solid var(--line2);border-radius:999px;padding:6px 11px}
+.mean{margin-left:auto;display:flex;align-items:baseline;gap:6px}
+.mean b{font-weight:500;font-size:28px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mean span{font:11px/1 var(--mono);color:var(--muted);letter-spacing:.02em}
+.stage{background:var(--stage);border-radius:16px;display:flex;align-items:center;justify-content:center}
+.stage img{display:block}
+.nav{height:56px;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;padding:0 16px;gap:12px;background:var(--surface)}
+.nav img{display:block;flex:none}
+.nav .sp{flex:1}
+.nav .lg{opacity:.85}
+.cap{font:11px/1 var(--mono);color:var(--muted);white-space:nowrap}
+h3{font-weight:500;letter-spacing:-.015em}
+.one{color:var(--ink2);text-wrap:pretty}
+.scores{display:grid;gap:9px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:104px 1fr 30px;align-items:center;gap:14px;font-size:13px;line-height:1.3}
+.row .l{color:var(--ink2);white-space:nowrap}
+.bar{height:4px;border-radius:999px;background:rgba(0,0,0,.06);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:999px}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+
+.fin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:64px}
+.fin{padding:24px;display:flex;flex-direction:column}
+.fin .top{margin-bottom:18px}
+.fin .stage{height:272px}
+.fin .nav{margin-top:10px}
+.fin h3{font-size:21px;line-height:1.25;margin-top:24px}
+.fin .one{font-size:14.5px;line-height:1.6;margin-top:8px;margin-bottom:22px}
+.fin .scores{margin-top:auto;padding-top:18px}
+
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cmp{padding:20px;display:grid;grid-template-columns:284px 1fr;gap:28px}
+.media{display:flex;flex-direction:column;gap:10px}
+.cmp .stage{height:164px}
+.cmp .nav{padding:0 14px;gap:10px}
+.cmp .body{display:flex;flex-direction:column;padding:4px 4px 2px 0}
+.cmp .top{margin-bottom:12px}
+.cmp .mean b{font-size:22px}
+.cmp h3{font-size:18px;line-height:1.3}
+.cmp .one{font-size:13.5px;line-height:1.6;margin-top:6px;margin-bottom:16px}
+.cmp .scores{margin-top:auto;padding-top:14px;gap:8px}
+
+.cur{background:transparent;border:1px dashed rgba(0,0,0,.14);box-shadow:none}
+.cur .stage{background:rgba(0,0,0,.025)}
+.cur .nav{background:transparent}
+.cur .stage img,.cur .nav img:first-child{opacity:.45}
+.cur h3,.cur .mean b,.cur .row .v{color:var(--ink2)}
+.cur .bar i{background:var(--muted)}
+
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:48px;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+.foot p{max-width:980px;text-wrap:pretty}
+.foot .r{font:11px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+</style></head>
+<body><main class="page">
+<header class="head">
+  <div>
+    <div class="eyebrow">VCEEZY · Logo morph · Bass</div>
+    <h1>Bass — concept board</h1>
+    <p class="sub">Eight candidate shapes for the BASS morph, ranked by the mean of three judging lenses. The top three were refined.</p>
+  </div>
+  <dl class="legend">
+    <div><dt>Instant read</dt><dd>Says “bass” frozen, at 640px and 90px, with no label and no bullseye</dd></div>
+    <div><dt>Brand &amp; craft</dt><dd>Fit with the VCEEZY mark and quality of finish</dd></div>
+    <div><dt>Motion &amp; morph</dt><dd>Clean logo → shape transit, and a hold loop only bass could do</dd></div>
+  </dl>
+</header>
+
+<div class="sec"><span class="sec-t">Finalists</span><span class="sec-n">03 · refined</span><span class="rule"></span></div>
+<section class="fin-grid"><article class="card fin">
+  <div class="top"><span class="rank">01</span><span class="pill">Finalist · refined</span><div class="mean"><b>6.7</b><span>mean</span></div></div>
+  <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/02-perspective.svg" width="300.0" height="195.2" alt=""></div>
+  <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/02-perspective.svg" width="51.8" height="33.7" alt=""><span class="cap">90px · navbar</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  <h3>Subwoofer in 3/4 perspective</h3>
+  <p class="one">A subwoofer turned three-quarters to the left, cone sunk to an off-centre dust cap and magnet behind, firing two waves of air: it reads as a speaker even when frozen, and on the beat the cone punches out and blasts the air away.</p>
+  <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:60%"></i></span><span class="v">6.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:70%"></i></span><span class="v">7.0</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:70%"></i></span><span class="v">7.0</span></div></div>
+</article><article class="card fin">
+  <div class="top"><span class="rank">02</span><span class="pill">Finalist · refined</span><div class="mean"><b>6.5</b><span>mean</span></div></div>
+  <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/01-driver.svg" width="196.0" height="196.0" alt=""></div>
+  <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/01-driver.svg" width="34.5" height="34.5" alt=""><span class="cap">90px · navbar</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  <h3>Driver, evolved</h3>
+  <p class="one">A subwoofer front plate: a machined rounded-square frame with four corner screws around a lit speaker cone. Even frozen at 90px it reads as “speaker”, not “target”.</p>
+  <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:80%"></i></span><span class="v">8.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:50%"></i></span><span class="v">5.0</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:65%"></i></span><span class="v">6.5</span></div></div>
+</article><article class="card fin">
+  <div class="top"><span class="rank">03</span><span class="pill">Finalist · refined</span><div class="mean"><b>6.2</b><span>mean</span></div></div>
+  <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/03-clef.svg" width="199.4" height="196.0" alt=""></div>
+  <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/03-clef.svg" width="36.3" height="35.6" alt=""><span class="cap">90px · navbar</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  <h3>Brush bass clef</h3>
+  <p class="one">The logo’s crescents swirl together into a bold brush-stroke bass clef. On every kick it breaks open into crescents for a beat and snaps back together.</p>
+  <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:90%"></i></span><span class="v">9.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:65%"></i></span><span class="v">6.5</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:30%"></i></span><span class="v">3.0</span></div></div>
+</article></section>
+
+<div class="sec"><span class="sec-t">Also explored</span><span class="sec-n">05 + current</span><span class="rule"></span></div>
+<section class="more-grid"><article class="card cmp">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/06-air.svg" width="220.0" height="120.0" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/06-air.svg" width="60.7" height="33.1" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="rank">04</span><div class="mean"><b>6.0</b><span>mean</span></div></div>
+    <h3>Air push</h3>
+    <p class="one">A woofer seen from the side, a big magnet behind a heavy cone, pushing a wall of thick sound waves that are packed tight against the cone and spread out as they travel.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:70%"></i></span><span class="v">7.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:45%"></i></span><span class="v">4.5</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:65%"></i></span><span class="v">6.5</span></div></div>
+  </div>
+</article><article class="card cmp">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/05-808.svg" width="220.0" height="87.6" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/05-808.svg" width="85.9" height="34.2" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="rank">05</span><div class="mean"><b>5.5</b><span>mean</span></div></div>
+    <h3>808 sub-wave</h3>
+    <p class="one">The logo’s crescents turn on their side and become one huge, slow sine wave, the lowest note there is, which pumps, flips and stretches out like an 808 kick.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:30%"></i></span><span class="v">3.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:60%"></i></span><span class="v">6.0</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:75%"></i></span><span class="v">7.5</span></div></div>
+  </div>
+</article><article class="card cmp">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/07-kick.svg" width="209.1" height="120.0" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/07-kick.svg" width="61.9" height="35.5" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="rank">06</span><div class="mean"><b>5.0</b><span>mean</span></div></div>
+    <h3>Kick drum</h3>
+    <p class="one">The logo folds into a kick drum seen at an angle, with a felt beater behind it, spurs underneath and two boom waves leaving the front head. On hold, the beater slams the drum and the drum jumps.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:50%"></i></span><span class="v">5.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:40%"></i></span><span class="v">4.0</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:60%"></i></span><span class="v">6.0</span></div></div>
+  </div>
+</article><article class="card cmp">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/04-strings.svg" width="220.0" height="97.1" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/04-strings.svg" width="77.6" height="34.2" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="rank">07</span><div class="mean"><b>4.5</b><span>mean</span></div></div>
+    <h3>Ringing E: vibrating bass strings</h3>
+    <p class="one">Four bass strings, thickest at the bottom. The fat low E string has just been plucked and rings as a blur of nested arcs, while the three thinner strings above stay still.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:30%"></i></span><span class="v">3.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:35%"></i></span><span class="v">3.5</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:70%"></i></span><span class="v">7.0</span></div></div>
+  </div>
+</article><article class="card cmp">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/08-knob.svg" width="153.9" height="120.0" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/08-knob.svg" width="41.1" height="32.1" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="rank">08</span><div class="mean"><b>4.3</b><span>mean</span></div></div>
+    <h3>Bass boost knob</h3>
+    <p class="one">A solid bass knob cranked past max. The crescent meter around it swells as it climbs and then spills over into the logo’s own ))) waves.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:40%"></i></span><span class="v">4.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:45%"></i></span><span class="v">4.5</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:45%"></i></span><span class="v">4.5</span></div></div>
+  </div>
+</article><article class="card cmp cur">
+  <div class="media">
+    <div class="stage"><img src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/00-current.svg" width="120.0" height="120.0" alt=""></div>
+    <div class="nav"><img class="" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/00-current.svg" width="25.1" height="25.1" alt=""><span class="cap">90px</span><span class="sp"></span><img class="lg" src="file:///tmp/claude-0/-home-user-vceezy-v2/081ca60d-dfbe-5971-8527-b3677caf303c/scratchpad/concepts/board/assets/logo.svg" width="84.6" height="26.1" alt=""><span class="cap">logo</span></div>
+  </div>
+  <div class="body">
+    <div class="top"><span class="pill">Current</span><div class="mean"><b>2.7</b><span>mean</span></div></div>
+    <h3>Ring and dot</h3>
+    <p class="one">The shape in the morph today. Frozen, it reads as a target: the bullseye problem every new concept had to beat.</p>
+    <div class="scores"><div class="row"><span class="l">Instant read</span><span class="bar"><i style="width:20%"></i></span><span class="v">2.0</span></div><div class="row"><span class="l">Brand &amp; craft</span><span class="bar"><i style="width:25%"></i></span><span class="v">2.5</span></div><div class="row"><span class="l">Motion &amp; morph</span><span class="bar"><i style="width:35%"></i></span><span class="v">3.5</span></div></div>
+  </div>
+</article></section>
+
+<footer class="foot">
+  <p>Motion scores assume each hold loop is driven parametrically in the runtime’s point() hook. Naive point-lerp between poses breaks most loops: 01’s surround collapses into spikes, 04’s lens fills solid, 05’s flip goes flat. Navbar strips are at true scale, with the logo 90px wide.</p>
+  <span class="r">Scores out of 10 · mean of three lenses</span>
+</footer>
+</main>
+<script>addEventListener("load",()=>{document.body.setAttribute("data-h",Math.ceil(document.documentElement.scrollHeight))})</script>
+</body></html>
