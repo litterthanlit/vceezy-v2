@@ -4,7 +4,11 @@
  * Each module returns 8 pieces ({ outline, origin, meta? }) in logo piece
  * order. Here every outline is resampled to N points spaced evenly along it
  * and rotated/reversed to line up with its logo crescent, so interpolation
- * never twists. `meta` is passed through untouched to the runtime behaviour.
+ * never twists. A piece whose transit doesn't start by lerping straight from
+ * the logo can line its points up by where they do start instead: its
+ * optional `alignBy(pts)` maps the resampled outline to those stand-in
+ * positions, used for the alignment only. `meta` is passed through untouched
+ * to the runtime behaviour.
  */
 import { N, flattenPath, resampleClosed, align, logoPaths } from "./morph-kit.mjs";
 import { morphs } from "./morphs/index.mjs";
@@ -24,11 +28,17 @@ export function buildLogoMorph() {
     if (pieces.length !== 8 || pieces.some((p) => !p?.outline || !p?.origin)) {
       throw new Error(`morph "${name}" must return 8 pieces with outline and origin`);
     }
-    targets[name] = pieces.map((piece, i) => ({
-      pts: flat(align(logo[i], resampleClosed(piece.outline))),
-      origin: piece.origin.map(round1),
-      ...(piece.meta ? { meta: piece.meta } : {}),
-    }));
+    targets[name] = pieces.map((piece, i) => {
+      const pts = resampleClosed(piece.outline);
+      const ref = piece.alignBy ? piece.alignBy(pts) : pts;
+      // Each point carries its index through the alignment, so the stand-ins' order applies to the real points.
+      const order = align(logo[i], ref.map(([x, y], k) => [x, y, k]));
+      return {
+        pts: flat(order.map((p) => pts[p[2]])),
+        origin: piece.origin.map(round1),
+        ...(piece.meta ? { meta: piece.meta } : {}),
+      };
+    });
   }
   return { exact, logo: logo.map(flat), targets };
 }

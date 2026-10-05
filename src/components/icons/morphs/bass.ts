@@ -3,27 +3,29 @@ import { CENTER } from "./fx";
 import { defineMorph, type Vec } from "./types";
 
 /**
- * Bass: a small woofer set inside the logo's waves — (( ◉ )).
+ * Bass: the logo itself, with a woofer in its middle — ((( ◉ ))).
  *
- * In: the logo's inner "( )" sinks into the centre and vanishes; the middle
- * pair rounds out and swings shut like a disc turning to face you, tips
- * reaching past their mark, into one brush ensō (the roll); the dust cap
- * blooms out of the centre through it; the outer crescents part and glide onto
- * the flanks. The driver forms drawn in and takes its first breath, sucking
- * the arrived waves in with it, and its first KICK lands on arrival and blasts
- * them back out — the speaker kicks itself into existence.
+ * The three outer pairs of crescents stay the logo's own waves; only the
+ * innermost "( )" becomes the speaker: "(" curls round into the roll (a brush
+ * ensō) and ")" rounds into the dust cap at its centre.
+ *
+ * In: ")" sinks into a dot at the cap centre; "(" rounds out into a circle,
+ * its needles reaching round the right past their mark until they meet, and
+ * the closing ensō turns until its gap sits at the light; the cap blooms out
+ * of the centre through it. The driver forms drawn in, the waves part a touch
+ * to make room, and its first breath and KICK land on arrival — the speaker
+ * kicks itself into existence.
  *
  * Hold: the cone breathes in, KICKS (cap punches out, roll thins, the whole
- * driver jolts, its light swings) and the two waves on each side blast
- * outward and fatten — the inner one first, the outer a beat behind, so the
- * hit ripples out from the cone — then it rebounds, pushes again, settles.
- * Every beat ends exactly on the rest pose.
+ * driver jolts, its light swings) and the three waves on each side pulse
+ * outward, swell and ripple — the innermost first, each next one a little
+ * behind, so the hit travels out from the cone — then it rebounds, pushes
+ * again, settles. Every beat ends exactly on the rest pose.
  *
  * Out: the beat lands, the cone draws one last breath, and on the snap of its
- * kick the waves are flung out onto the logo's arcs while the roll opens
- * back into "( )" and the cap collapses into the inner pair. Interrupted, the
- * cone relaxes to rest while everything flies home, each wave from where it is
- * onto its own arc.
+ * kick the waves are flung home onto the logo's arcs while the roll unwinds
+ * back into "(" and the cap swells back into ")". Interrupted, the cone
+ * relaxes to rest while everything flies home.
  *
  * The rest geometry and every number describing it come from
  * scripts/icons/morphs/bass.mjs via each piece's `meta`; this file only owns
@@ -45,7 +47,7 @@ type Keys = readonly (readonly number[])[];
 /**
  * Beat keyframes: [u (0..1 of the beat), push, scale, airW, swing, ease].
  *   push   cone excursion: + punches the cap out and thins the roll; − sucks the cap in and fattens it
- *   scale  whole-driver jolt; the waves ride it, amplified (see WAVE_PULSE)
+ *   scale  whole-driver jolt; the waves ride it (see WAVE_PULSE)
  *   airW   wave weight multiplier (fat blast on the hit)
  *   swing  light direction offset (deg): the roll's shadow belly swings on the hit
  *   ease   how the cone moves INTO this key: 0 smooth, 1 snap (fastest at the start)
@@ -68,8 +70,7 @@ const DIMS = REST.length;
 /**
  * The held shot — the arrival's first kick and the final shot of a natural
  * exit: the beat's own breath, KICK and rebound, then rest. On arrival it
- * sucks in and blasts out the waves that just glided in; on the way out its
- * snap flings them home.
+ * sucks in and blasts out the waves; on the way out its snap flings them home.
  */
 const HELD_END = 0.66;
 const HELD: Keys = [...KEYS.slice(0, 4), [HELD_END, ...REST, 0]];
@@ -78,16 +79,20 @@ const SNAP = KEYS[1][0];
 /** A natural exit hands over this much of a beat early, so the engine's first frame home lands on the snap. */
 const RELEASE_LEAD = 0.02;
 
-/** The waves move this many times as far as the driver's jolt (inner, outer) — the outer ones have less room before the edge. */
-const WAVE_PULSE = [1, 0.85];
+/**
+ * How far each wave rides the driver's jolt, innermost (L2/R2) to outermost
+ * (L0/R0). Radial, so the outer rings travel further in logo units and the
+ * gaps between rings open on the kick instead of closing.
+ */
+const WAVE_PULSE = [1.15, 1.05, 0.95];
 /** Share of the beat's air weight the waves' bands take on: they swell a little, never into each other. */
 const WAVE_SWELL = 0.35;
 /** Ripple along each arc: logo units per unit of cone excursion, waves per radian, and speed (Hz). */
 const RIPPLE = 9;
 const RIPPLE_K = 5;
 const RIPPLE_HZ = 2.2;
-/** The outer waves follow the hold through a lag of this time constant (s): the hit ripples outward. */
-const RIPPLE_S = 0.05;
+/** Each wave follows the one inside it through a lag of this time constant (s): the hit ripples outward. */
+const RIPPLE_S = 0.045;
 
 /** Cone response: roll weight at full push / full suck, cap size at full push / full suck. */
 const ROLL_THIN = 0.3;
@@ -119,20 +124,21 @@ const HOME_LEAD = 6;
  * The last ones run right up to the end, so turning round never dwells.
  */
 const T = {
-  waves: [0.05, 0.8], // just after the inner ring moves, the outer crescents glide (polar sweep) onto the flanks...
-  part: [0.03, 0.72], // ...parting outward on the way
-  form: [0.05, 0.25], // the middle pair eases into the logo-like proto crescents of the roll...
-  close: [0.12, 0.88], // ...which round out and swing shut into the ensō
-  sink: [0, 0.31], // the inner "( )" sinks into a dot at the cap centre...
-  bloom: [0.29, 0.98], // ...and the cap blooms out of it, through the closing roll
+  waves: [0.05, 0.8], // the waves pick up the live hold...
+  part: [0.03, 0.72], // ...parting outward a touch as the driver forms
+  form: [0.03, 0.22], // "(" eases into its half-ellipse proto...
+  close: [0.1, 0.7], // ...which rounds out, its needles reaching round the right till they meet...
+  turn: [0.3, 0.95], // ...and the closing ensō turns till its gap sits at the light
+  sink: [0, 0.3], // ")" sinks into a dot at the cap centre...
+  bloom: [0.3, 0.98], // ...and the cap blooms out of it, through the closing roll
   draw: [0.15, 1], // the driver forms drawn in, then opens to full size
 } as const;
-const PART = 0.03;
+const PART = 0.025;
 const DRAW = 0.12;
 const BLOOM_OVER = 0.3;
 /**
- * Out, as fractions of the way home (x = 1 − u). The shockwaves are flung onto
- * the logo's arcs first — fastest at launch, landing softly in ~1/3 s — and
+ * Out, as fractions of the way home (x = 1 − u). The waves are flung onto the
+ * logo's arcs first — fastest at launch, landing softly in ~1/3 s — and
  * overshoot them a touch before settling; the roll and the cap replay their
  * entry backwards, starting once the kick has landed.
  */
@@ -142,7 +148,7 @@ const OUT = {
   roll: [0.06, 1],
   cap: [0.1, 0.95],
 } as const;
-const OUT_PART = 0.03;
+const OUT_PART = 0.025;
 /** Transit clock at which the woofer has arrived: the first KICK lands here, as the cap finishes blooming. */
 const ARRIVE = 0.97;
 /** The held shot starts at this transit clock, so its KICK lands on arrival. */
@@ -195,44 +201,22 @@ function keyed(keys: Keys, u: number, out: Float64Array) {
 
 // ---- geometry (mirrors scripts/icons/morphs/bass.mjs; numbers come from meta) ------------------
 
-interface Ring {
-  R: number;
-  w0: number;
-  w1: number;
-  light: number;
-  ov: number;
-  tipLen: number;
-  tipPow: number;
-  pass: number;
-  passLead: number;
-  hov: number;
-  htaper: number;
-}
+/** Roll weight at angle deg (cosine blend, hairline toward the light). */
+const rollW = (deg: number, light: number, w0: number, w1: number) => w0 + ((w1 - w0) * (1 - Math.cos((deg - light) * D))) / 2;
 
-const ringW = (deg: number, light: number, w0: number, w1: number) => w0 + ((w1 - w0) * (1 - Math.cos((deg - light) * D))) / 2;
-
-/** Envelope and outer radius of the ensō stroke at angle a (deg) — writes [env, ro]. */
-function strokeAt(a: number, head: boolean, rg: Ring, out: Vec) {
-  const S = rg.light - rg.ov / 2;
-  const E = rg.light + 360 + rg.ov / 2;
-  const M = rg.light + 180;
-  const needle = (d: number) => Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, d) / rg.tipLen)) ** rg.tipPow;
-  let env = Math.min(needle(a - S), needle(E - a));
-  const hidden = head ? M + rg.hov - a : a - (M - rg.hov);
-  env = Math.min(env, Math.min(1, Math.max(0, hidden) / rg.htaper) ** 0.5);
-  const passStart = E - rg.ov - rg.passLead;
-  out[0] = env;
-  out[1] = rg.R - rg.pass * smooth((a - passStart) / (rg.ov + rg.passLead * 0.6));
+/** Stroke envelope (0..1) at angle a of the stroke S → E: needles at both ends. */
+function envAt(a: number, S: number, E: number, tipLen: number, tipPow: number) {
+  const needle = (d: number) => Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, d) / tipLen)) ** tipPow;
+  return Math.min(needle(a - S), needle(E - a));
 }
 
 // ---- per-piece static data (built once per piece, lazily) ------------------------------------
 
 interface WaveData {
   role: "wave";
-  /** 0 = inner wave (L1/R1), 1 = outer (L0/R0). */
+  /** 0 = innermost wave (L2/R2) … 2 = outermost (L0/R0). */
   slot: number;
-  /** Each rest point about the centre: angle (rad), radius, the middle of the band along its ray, angle from the apex (rad). */
-  th: Float64Array;
+  /** Each rest point about the centre: radius, the middle of the band along its ray, angle from the apex (rad), ray direction. */
   r: Float64Array;
   mid: Float64Array;
   off: Float64Array;
@@ -240,7 +224,7 @@ interface WaveData {
   sn: Float64Array;
 }
 
-/** The logo's L2/R2 crescent as a half ellipse (see bass.mjs): apex distance, semi-axes, half-span, belly, profile, tip reach. */
+/** The logo's L3 crescent as a half ellipse (see bass.mjs): apex distance, semi-axes, half-span, belly, profile, tip reach. */
 interface Proto {
   X: number;
   rx: number;
@@ -253,25 +237,28 @@ interface Proto {
 
 interface RollData {
   role: "roll";
-  ring: Ring;
+  R: number;
+  w0: number;
+  w1: number;
+  light: number;
+  /** The stroke's span S → E (deg) and the side the logo crescent it grows from sits on. */
+  S: number;
+  E: number;
+  side: number;
   proto: Proto;
-  /** Angle (deg, inside the piece's span), its cos/sin, stroke envelope, outer radius, across (0..1), along (0..1), rest weight. */
+  /** Per rest point: angle (deg, inside the span), its cos/sin, stroke envelope, across (0..1 from the outer edge), along (0..1), proto belly profile. */
   ang: Float64Array;
   cs: Float64Array;
   sn: Float64Array;
   env: Float64Array;
-  ro: Float64Array;
   fa: Float64Array;
   sa: Float64Array;
-  w: Float64Array;
-  /** The proto crescent's belly profile per point. */
   protoW: Float64Array;
+  /** Rest weight per point. */
+  w: Float64Array;
   /** The transit's closed shape (= the rest outline, rebuilt from the coordinates above). */
   restX: Float64Array;
   restY: Float64Array;
-  span0: number;
-  span1: number;
-  side: number;
 }
 
 interface CapData {
@@ -280,7 +267,7 @@ interface CapData {
   w0: number;
   w1: number;
   light: number;
-  /** Rest cap centre (the piece's origin), and the logo piece's centroid (where the inner crescent sinks from). */
+  /** Rest cap centre (the piece's origin), and the logo piece's centroid (where ")" sinks from). */
   cx: number;
   cy: number;
   lx: number;
@@ -312,7 +299,6 @@ function waveData(m: MorphMeta | undefined, pts: readonly number[]): WaveData {
   const d: WaveData = {
     role: "wave",
     slot: need(m, "slot"),
-    th: new Float64Array(N),
     r: new Float64Array(N),
     mid: new Float64Array(N),
     off: new Float64Array(N),
@@ -336,11 +322,9 @@ function waveData(m: MorphMeta | undefined, pts: readonly number[]): WaveData {
       const j2 = (j + 1) % N;
       const ax = pts[2 * j] - CX;
       const ay = pts[2 * j + 1] - CY;
-      const bx = pts[2 * j2] - CX;
-      const by = pts[2 * j2 + 1] - CY;
-      // ray (c, sn)·t meets segment a + (b − a)·u
-      const ex = bx - ax;
-      const ey = by - ay;
+      const ex = pts[2 * j2] - CX - ax;
+      const ey = pts[2 * j2 + 1] - CY - ay;
+      // ray (c, sn)·t meets segment a + e·u
       const den = ex * sn - ey * c;
       if (Math.abs(den) < 1e-9) continue;
       const u = (ay * c - ax * sn) / den;
@@ -351,7 +335,6 @@ function waveData(m: MorphMeta | undefined, pts: readonly number[]): WaveData {
       hi = Math.max(hi, t);
     }
     const r = Math.hypot(x, y);
-    d.th[k] = th;
     d.r[k] = r;
     d.mid[k] = hi > lo ? (lo + hi) / 2 : r;
     d.off[k] = Math.abs(wrapPi(th - apex));
@@ -363,65 +346,55 @@ function waveData(m: MorphMeta | undefined, pts: readonly number[]): WaveData {
 
 function rollData(m: MorphMeta | undefined, pts: readonly number[]): RollData {
   const w = needList(m, "w");
-  const ring: Ring = {
-    R: need(m, "R"),
-    w0: w[0],
-    w1: w[1],
-    light: need(m, "light"),
-    ov: need(m, "ov"),
-    tipLen: need(m, "tipLen"),
-    tipPow: need(m, "tipPow"),
-    pass: need(m, "pass"),
-    passLead: need(m, "passLead"),
-    hov: need(m, "hov"),
-    htaper: need(m, "htaper"),
-  };
   const span = needList(m, "span");
   const pm = needList(m, "proto");
-  const proto: Proto = { X: pm[0], rx: pm[1], ry: pm[2], h: pm[3], W: pm[4], pow: pm[5], reach: pm[6] };
-  const head = m?.part === "head";
+  const R = need(m, "R");
+  const tipLen = need(m, "tipLen");
+  const tipPow = need(m, "tipPow");
+  const [S, E] = span;
   const N = pts.length >> 1;
   const d: RollData = {
     role: "roll",
-    ring,
-    proto,
+    R,
+    w0: w[0],
+    w1: w[1],
+    light: need(m, "light"),
+    S,
+    E,
+    side: need(m, "side"),
+    proto: { X: pm[0], rx: pm[1], ry: pm[2], h: pm[3], W: pm[4], pow: pm[5], reach: pm[6] },
     ang: new Float64Array(N),
     cs: new Float64Array(N),
     sn: new Float64Array(N),
     env: new Float64Array(N),
-    ro: new Float64Array(N),
     fa: new Float64Array(N),
     sa: new Float64Array(N),
-    w: new Float64Array(N),
     protoW: new Float64Array(N),
+    w: new Float64Array(N),
     restX: new Float64Array(N),
     restY: new Float64Array(N),
-    span0: span[0],
-    span1: span[1],
-    side: need(m, "side"),
   };
   for (let k = 0; k < N; k++) {
     const x = pts[2 * k] - CX;
     const y = pts[2 * k + 1] - CY;
-    let a = Math.atan2(y, x) / D;
-    while (a < span[0] - 1e-6) a += 360;
-    while (a > span[1] + 1e-6) a -= 360;
-    strokeAt(a, head, ring, scratch);
-    const wk = ringW(a, ring.light, ring.w0, ring.w1) * scratch[0];
-    const r = Math.hypot(x, y);
-    const sa = clamp01((a - span[0]) / (span[1] - span[0]));
+    // The stroke leaves a gap, so every point's angle is unambiguous once wrapped into [S, S + 360);
+    // a needle tip that rounds into the gap belongs to the nearer end.
+    let a = S + (((Math.atan2(y, x) / D - S) % 360) + 360) % 360;
+    if (a > E) a = a - E < S + 360 - a ? E : S;
+    const env = envAt(a, S, E, tipLen, tipPow);
+    const wk = rollW(a, d.light, d.w0, d.w1) * env;
+    const sa = (a - S) / (E - S);
     d.ang[k] = a;
     d.cs[k] = Math.cos(a * D);
     d.sn[k] = Math.sin(a * D);
-    d.env[k] = scratch[0];
-    d.ro[k] = scratch[1];
+    d.env[k] = env;
     d.w[k] = wk;
-    d.fa[k] = wk > 1e-6 ? clamp01((scratch[1] - r) / wk) : 0;
+    d.fa[k] = wk > 1e-6 ? clamp01((R - Math.hypot(x, y)) / wk) : 0;
     d.sa[k] = sa;
-    d.protoW[k] = Math.sin(Math.PI * sa) ** proto.pow;
+    d.protoW[k] = Math.sin(Math.PI * sa) ** d.proto.pow;
   }
   // The closed transit shape, so the hold displacement is measured from exactly what the transit draws.
-  rollFrame(d, 1, rollScratch);
+  rollFrame(d, 1, 1, rollScratch);
   for (let k = 0; k < N; k++) {
     rollPoint(d, rollScratch, k, scratch);
     d.restX[k] = scratch[0];
@@ -455,15 +428,15 @@ function capData(m: MorphMeta | undefined, origin: readonly number[], logo: read
 // ---- the roll while it forms --------------------------------------------------------------------
 
 /**
- * The roll at closure g. At g = 0 each piece is the logo's own L2/R2 crescent
- * (a half ellipse, tips curling toward the centre); as g grows the ellipse
- * rounds out into the ring's circle, its centre slides onto the logo centre
- * and the piece turns to its place, so the "( )" pair's tips reach round past
- * their mark and overlap: the ensō closes. Per-point coordinates are the rest
- * outline's own, so g = 1 rebuilds it.
+ * The roll at closure g and turn tn. At g = 0 it is the logo's own L3
+ * crescent (a half ellipse, tips curling toward the centre); as g grows the
+ * ellipse rounds out into the ring's circle, its centre slides onto the logo
+ * centre and its needles reach round the right, past their mark, until they
+ * meet: the ensō closes. As tn grows the closed stroke turns, the near way
+ * round, until its gap sits at the light. Per-point coordinates are the rest
+ * outline's own, so g = tn = 1 rebuilds it.
  */
 interface RollFrame {
-  g: number;
   gw: number;
   h: number;
   rx: number;
@@ -473,19 +446,21 @@ interface RollFrame {
   cs: number;
   sn: number;
 }
-const rollScratch: RollFrame = { g: 0, gw: 0, h: 0, rx: 0, ry: 0, kx: 0, ky: 0, cs: 1, sn: 0 };
+const newRollFrame = (): RollFrame => ({ gw: 0, h: 0, rx: 0, ry: 0, kx: 0, ky: 0, cs: 1, sn: 0 });
+const rollScratch = newRollFrame();
 
-function rollFrame(d: RollData, g: number, out: RollFrame) {
+function rollFrame(d: RollData, g: number, tn: number, out: RollFrame) {
   const pr = d.proto;
-  const c1 = (d.span0 + d.span1) / 2;
-  const c = c1 + wrap180(d.side - c1) * (1 - g); // the near way round
-  const dist = (pr.X - pr.rx) * (1 - g);
-  out.g = g;
+  const c1 = (d.S + d.E) / 2;
+  const c = c1 + wrap180(d.side - c1) * (1 - tn);
+  // it rounds out early, so the closing stroke reads as a circle, not an egg
+  const round = 1 - (1 - g) * (1 - g);
+  const dist = (pr.X - pr.rx) * (1 - round);
   out.gw = smooth(g);
-  // tips reach past their mark, then settle
-  out.h = pr.h + ((d.span1 - d.span0) / 2 - pr.h) * g + pr.reach * Math.sin(Math.PI * g);
-  out.rx = pr.rx + (d.ring.R - pr.rx) * g;
-  out.ry = pr.ry + (d.ring.R - pr.ry) * g;
+  // needles reach past their mark, then settle
+  out.h = pr.h + ((d.E - d.S) / 2 - pr.h) * g + pr.reach * Math.sin(Math.PI * g);
+  out.rx = pr.rx + (d.R - pr.rx) * round;
+  out.ry = pr.ry + (d.R - pr.ry) * round;
   out.cs = Math.cos(c * D);
   out.sn = Math.sin(c * D);
   out.kx = CX + dist * out.cs;
@@ -494,11 +469,9 @@ function rollFrame(d: RollData, g: number, out: RollFrame) {
 
 function rollPoint(d: RollData, rf: RollFrame, k: number, out: Vec) {
   const W0 = d.proto.W * d.protoW[k];
-  const W = W0 + (d.w[k] - W0) * rf.gw;
-  const inset = rf.g * (d.ring.R - d.ro[k]);
-  const fw = d.fa[k] * W;
-  const ex = rf.rx - inset - fw;
-  const ey = rf.ry - inset - fw * (rf.ry / rf.rx);
+  const fw = d.fa[k] * (W0 + (d.w[k] - W0) * rf.gw);
+  const ex = rf.rx - fw;
+  const ey = rf.ry - fw * (rf.ry / rf.rx);
   const ph = (d.sa[k] - 0.5) * 2 * rf.h * D;
   const u = ex * Math.cos(ph);
   const v = ey * Math.sin(ph);
@@ -524,8 +497,8 @@ interface State {
   /** Live hold [push, scale, airW, swing], and the snapshot a (re)start cross-fades from. */
   hold: Float64Array;
   from: Float64Array;
-  /** The hold as the outer waves feel it: lagging behind (see RIPPLE_S). */
-  lag: Float64Array;
+  /** The hold as each wave feels it, innermost first: each lags the one inside it (see RIPPLE_S). */
+  felt: Float64Array[];
   arm: number;
   /** A natural exit is waiting for the groove clock to reach this beat boundary. */
   exitAt: number;
@@ -553,7 +526,7 @@ interface State {
   ccx: number;
   ccy: number;
   ck: number;
-  /** Transit: polar weight (waves), proto blend (roll), closure (roll), cap stage, scale about the centre. */
+  /** Transit: live-hold weight (waves, roll) / cap stage, proto blend (roll), scale about the centre. */
   g: number;
   e: number;
   m: number;
@@ -566,7 +539,7 @@ const initState = (): State => ({
   clock: 0,
   hold: Float64Array.from(REST),
   from: Float64Array.from(REST),
-  lag: Float64Array.from(REST),
+  felt: [Float64Array.from(REST), Float64Array.from(REST), Float64Array.from(REST)],
   arm: 1,
   exitAt: Infinity,
   release: null,
@@ -591,13 +564,13 @@ const initState = (): State => ({
   e: 0,
   m: 1,
   sink: false,
-  rf: { g: 0, gw: 0, h: 0, rx: 0, ry: 0, kx: 0, ky: 0, cs: 1, sn: 0 },
+  rf: newRollFrame(),
 });
 
 /** The piece's live parameters for hold h (stashed in s for point()). */
 function live(s: State, d: PieceData, h: Float64Array) {
   if (d.role === "wave") {
-    // The jolt carries the air with it, amplified: drawn in on the breath, blasted out on the kick.
+    // The jolt carries the air with it: drawn in on the breath, blasted out on the kick.
     s.wsc = 1 + WAVE_PULSE[d.slot] * (h[SCALE] - 1);
     s.wth = 1 + WAVE_SWELL * (h[AIR] - 1);
     // The cone's excursion shivers along each arc, running from the apex out to the tips.
@@ -610,15 +583,13 @@ function live(s: State, d: PieceData, h: Float64Array) {
   const deep = 1 - ROLL_THIN * kick + ROLL_FAT * suck;
   s.scale = h[SCALE];
   if (d.role === "roll") {
-    s.light = d.ring.light + h[SWING];
-    s.w0 = d.ring.w0 * Math.sqrt(deep);
-    s.w1 = d.ring.w1 * deep;
+    s.light = d.light + h[SWING];
+    s.w0 = d.w0 * Math.sqrt(deep);
+    s.w1 = d.w1 * deep;
     return;
   }
   // Cap: centred toward the (swung) light by the live roll's weight range; punched out or sucked in.
-  const w0 = d.w0 * Math.sqrt(deep);
-  const w1 = d.w1 * deep;
-  const off = ((w1 - w0) / 2) * d.shift * h[SCALE];
+  const off = ((d.w1 * deep - d.w0 * Math.sqrt(deep)) / 2) * d.shift * h[SCALE];
   const light = (d.light + h[SWING]) * D;
   s.ccx = CX + off * Math.cos(light);
   s.ccy = CY + off * Math.sin(light);
@@ -635,8 +606,7 @@ function livePoint(s: State, d: PieceData, x: number, y: number, k: number, out:
     out[1] = CY + r * d.sn[k];
   } else if (d.role === "roll") {
     // Same place across the stroke, live weight (light swung, cone pushed), whole driver jolted.
-    const w = ringW(d.ang[k], s.light, s.w0, s.w1) * d.env[k];
-    const r = (d.ro[k] - d.fa[k] * w) * s.scale;
+    const r = (d.R - d.fa[k] * rollW(d.ang[k], s.light, s.w0, s.w1) * d.env[k]) * s.scale;
     out[0] = CX + r * d.cs[k];
     out[1] = CY + r * d.sn[k];
   } else {
@@ -672,18 +642,9 @@ function settle(s: State) {
   r?.();
 }
 
-/** Start a held shot from wherever the hold is. */
-function heldShot(s: State, phase: "intro" | "exit") {
+/** Start a held shot, or (re)start the groove, cross-fading the cone in from wherever the hold is. */
+function start(s: State, phase: "intro" | "exit" | "run") {
   s.phase = phase;
-  s.clock = 0;
-  s.exitAt = Infinity;
-  s.from.set(s.hold);
-  s.arm = 0;
-}
-
-/** (Re)start the groove, cross-fading the cone into it. */
-function groove(s: State) {
-  s.phase = "run";
   s.clock = 0;
   s.exitAt = Infinity;
   s.from.set(s.hold);
@@ -733,12 +694,12 @@ export const bass = defineMorph<State>({
 
     // ---- hold ----
     const h = s.hold;
-    if (s.phase === "wait" && !s.leaving && s.u >= BEAT_AT) heldShot(s, "intro");
+    if (s.phase === "wait" && !s.leaving && s.u >= BEAT_AT) start(s, "intro");
     if (s.phase === "intro" || s.phase === "run" || s.phase === "exit") s.clock += dt / BEAT_S;
     if (s.phase === "run" && s.clock >= s.exitAt) {
       // The beat has landed on the rest pose: one last breath, then fire.
       const over = s.clock - s.exitAt;
-      heldShot(s, "exit");
+      start(s, "exit");
       s.clock = over;
     }
 
@@ -748,7 +709,7 @@ export const bass = defineMorph<State>({
       keyed(HELD, Math.min(s.clock, HELD_END), h);
       if (s.phase === "exit" && s.clock >= SNAP - RELEASE_LEAD) settle(s);
       // Done and still wanted (the arrival, or a final shot nobody took home): groove, once fully arrived.
-      if (s.clock >= HELD_END && !s.leaving && s.u >= 1) groove(s);
+      if (s.clock >= HELD_END && !s.leaving && s.u >= 1) start(s, "run");
     } else {
       const k = dt ? 1 - Math.exp(-dt / RELAX_S) : 0;
       for (let j = 0; j < DIMS; j++) h[j] += (REST[j] - h[j]) * k;
@@ -759,14 +720,19 @@ export const bass = defineMorph<State>({
       const e = smooth(s.arm);
       for (let j = 0; j < DIMS; j++) h[j] = s.from[j] + (h[j] - s.from[j]) * e;
     }
+    // The hit travels outward: each wave follows the one inside it, the innermost the cone itself.
     const lk = dt ? 1 - Math.exp(-dt / RIPPLE_S) : 0;
-    for (let j = 0; j < DIMS; j++) s.lag[j] += (h[j] - s.lag[j]) * lk;
+    let src = h;
+    for (const felt of s.felt) {
+      for (let j = 0; j < DIMS; j++) felt[j] += (src[j] - felt[j]) * lk;
+      src = felt;
+    }
   },
 
   piece(s, f) {
     const d = pieceData(f.piece, f.logo);
     s.d = d;
-    live(s, d, d.role === "wave" && d.slot === 1 ? s.lag : s.hold);
+    live(s, d, d.role === "wave" ? s.felt[d.slot] : s.hold);
     const u = s.u;
 
     if (d.role === "wave") {
@@ -787,8 +753,9 @@ export const bass = defineMorph<State>({
       const q = s.out ? outClock(u, OUT.roll) : u;
       s.m = 1 - DRAW * hump(q, T.draw);
       s.e = win(q, T.form);
-      s.g = win(q, T.close);
-      rollFrame(d, s.g, s.rf);
+      // the live hold comes in as the stroke turns into place
+      s.g = win(q, T.turn);
+      rollFrame(d, win(q, T.close), s.g, s.rf);
       return;
     }
 
@@ -825,7 +792,7 @@ export const bass = defineMorph<State>({
     }
     if (d.role === "roll") {
       rollPoint(d, s.rf, k, scratch);
-      // logo → proto crescent, then the live hold on top as the ensō closes
+      // logo → proto crescent, closing and turning, then the live hold on top
       const x = lx + (scratch[0] - lx) * s.e + (tx - d.restX[k]) * s.g;
       const y = ly + (scratch[1] - ly) * s.e + (ty - d.restY[k]) * s.g;
       out[0] = CX + (x - CX) * s.m;
@@ -833,7 +800,7 @@ export const bass = defineMorph<State>({
       return;
     }
     if (s.sink) {
-      // the inner crescent shrinks into a dot, sliding to the cap centre
+      // ")" shrinks into a dot, sliding to the cap centre
       const sc = Math.max(0.012, 1 - s.g);
       out[0] = d.lx + (lx - d.lx) * sc + (d.cx - d.lx) * s.g;
       out[1] = d.ly + (ly - d.ly) * sc + (d.cy - d.ly) * s.g;
