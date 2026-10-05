@@ -1,51 +1,68 @@
 import { animate, type AnimationPlaybackControls } from "framer-motion";
+import type { MorphPiece } from "../logo-morph-data";
 import { defineMorph } from "./types";
 
 /**
- * Cassette: the logo's outer arcs close into a roomy brush tape shell and its
- * head bridge, the inner arcs gather inside, the case clacks shut, and they
- * wind into two small reels that play — an easy, unhurried roll with a little
- * wow, leaning into the beat. Then a tape stop lines every crescent back up,
- * they unwind into the logo's arcs inside the shell, and the case pops open
- * home.
+ * Cassette: the logo's outer arcs close into a tape shell and its head bridge
+ * (clean line-icon strokes, see scripts/icons/morphs/cassette.mjs), the inner
+ * arcs gather inside, the case shuts, and they wind round into two reels that
+ * play: a calm, steady roll that leans gently into the beat. A natural end
+ * slows the tape to a stop on a whole turn, so every reel is back where it
+ * wound up; they unwind into the logo's arcs inside the shell, and the case
+ * opens home.
  *
- * Every reel crescent turns on its hub. One tape position `x` drives them all,
- * each layer at an integer multiple of it (outer 2×, inner 3×), so the layers
- * swirl apart and keep clicking back into the logo "C" — and when `x` lands on
- * a whole turn they all line up at once.
+ * Each reel turns rigidly on its hub — tape and hub together, like a real
+ * reel — and one tape position `x` (degrees) drives both reels.
+ *
+ * Travel: every piece starts as its crescent (`meta.from`, the crescent's
+ * outline in the stroke's own point layout), thins into its PROTO — the
+ * stroke laid along the crescent's midline (`meta.proto`) — and that stroke
+ * bends into place, so each in-between is a clean stroke. The two match the
+ * live shape point for point; the engine draws the exact logo at rest.
  */
 
-/** Turns of each reel layer per turn of the tape (layer 0 = outer, L1/R1). */
-const RATIO = [2, 3];
 /**
- * Where each layer rests while unwound, as a fraction of the way from its logo
- * arc to its reel: the logo's arcs nested inside the shell.
+ * Where each reel layer (0 = tape, L2/R2; 1 = hub, L3/R3) rests while
+ * unwound, as a fraction of the way from its logo arc to its reel: the logo's
+ * arcs nested inside the shell.
  */
 const BLOOM = [0.6, 0.45];
 /** While unwound, the arcs also tuck this much toward the middle to clear the shell. */
 const TUCK = 0.12;
-/** Tape speed while playing, degrees of `x` per second. */
-const PLAY = 150;
-/** The motor slams in this much faster, then settles to PLAY. */
-const KICK = 1.5;
-/** How quickly the motor settles to speed (1/s). */
-const MOTOR = 1.6;
-/** Wow (slow drift) and flutter (fast shimmer) on the tape speed. */
-const WOW = { amp: 0.12, hz: 0.45 };
-const FLUTTER = { amp: 0.03, hz: 6.5 };
-/** Beat: reels surge and the shell thumps on every kick. */
-const BEAT = { period: 0.75, decay: 0.16, surge: 0.35, thump: 0.018 };
-/** Tape stop: a planned slow-down that lands every layer on a whole turn. */
+/** Tape speed while playing, degrees per second: about half a turn a second. */
+const PLAY = 200;
+/** Wow: a slow, slight drift in the tape speed. */
+const WOW = { amp: 0.05, hz: 0.4 };
+/**
+ * Beat (80 bpm): the reels surge and the case swells a touch on every kick,
+ * along a smooth pulse that peaks `attack` seconds after the kick and dies
+ * away, so nothing ever jumps.
+ */
+const BEAT = { period: 0.75, attack: 0.08, surge: 0.2, thump: 0.01 };
+/** Share of the way a crescent has thinned into its proto stroke by the time it is this far along. */
+const THIN = 0.3;
+/** Coming in, the bridge drops toward the bottom edge ahead of sliding into place (0 = a straight path). */
+const DROP = 0.8;
+/** Tape stop: a planned slow-down that lands every reel on a whole turn. */
 const STOP_S = 0.85;
 /** How far into a natural stop the reels start unwinding into arcs. */
 const UNWIND_AT = 0.68;
-/** Winding into reels / unwinding back into arcs. */
-const WIND = { type: "spring", stiffness: 210, damping: 21 } as const;
-const UNWIND = { type: "spring", stiffness: 260, damping: 24 } as const;
+/**
+ * Winding into reels / unwinding back into arcs. The wind overshoots a touch,
+ * so each ring's ends meet and overlap at once instead of creeping shut.
+ */
+const WIND = { type: "spring", stiffness: 240, damping: 19 } as const;
+const UNWIND = { type: "spring", stiffness: 260, damping: 26 } as const;
 /** Shell progress at which the case counts as shut and play starts. */
 const SHUT = 0.9;
 
 type Phase = "load" | "play" | "stop" | "stopped";
+
+/** Where a piece's points start (its crescent) and the stroke they thin into, matching `pts` by index. */
+interface Travel {
+  from: Float64Array;
+  proto: Float64Array;
+}
 
 interface Stop {
   x0: number;
@@ -60,8 +77,6 @@ interface State {
   /** Tape position (degrees) and its current speed. */
   x: number;
   v: number;
-  /** Motor speed before wow/flutter/beat. */
-  motor: number;
   stop: Stop | null;
   /** Resolves a natural (awaited) stop. */
   stopped: (() => void) | null;
@@ -73,11 +88,11 @@ interface State {
   leaving: boolean;
   /** Shell progress this frame (pieces 0/1 render first). */
   shell: number;
-  /** Beat envelope 0..1. */
+  /** Beat pulse 0..1. */
   beat: number;
   /**
    * Per piece: whole-turn anchor for its rotation, and how much of the spin
-   * it showed last frame. Rotation is (turn − base) × that share, so a piece
+   * it showed last frame. Rotation is (x − base) × that share, so a piece
    * can be re-anchored invisibly whenever its share is exactly 1.
    */
   base: number[];
@@ -85,6 +100,12 @@ interface State {
   /** Logo centre (the shell's origin). */
   cx: number;
   // per-piece scratch for blend()
+  path: Travel;
+  /** Shell/bridge travel (0 = logo, 1 = live shape) and the bridge's drop; how far the crescent has thinned into its proto. */
+  e: number;
+  drop: number;
+  thin: number;
+  /** Reel travel, held inside the shell while it is shut. */
   eff: number;
   tuck: number;
   cos: number;
@@ -96,8 +117,68 @@ interface State {
 }
 
 const TAU = Math.PI * 2;
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (v: number) => {
+  const x = clamp01(v);
+  return x * x * (3 - 2 * x);
+};
+
+/**
+ * Development guard: the build orders each piece's points so `from` point k
+ * lines up with the logo's point k, running the same way round, at the
+ * cyclic shift of least travel. The builder aligns by `from` (`alignBy`), so
+ * on that input it keeps the order and `meta.from` / `meta.proto` match `pts`
+ * by index. If `from` runs the other way round or another shift fits better,
+ * the builder will have reordered the points.
+ */
+function checkOrder(p: Float64Array, logo: readonly number[]) {
+  const n = p.length >> 1;
+  const area = (a: ArrayLike<number>) => {
+    let sum = 0;
+    for (let k = 0; k < n; k++) {
+      const j = (k + 1) % n;
+      sum += a[2 * k] * a[2 * j + 1] - a[2 * j] * a[2 * k + 1];
+    }
+    return sum;
+  };
+  const fail = () =>
+    console.error("cassette: a piece's points no longer line up with its meta.from / meta.proto — check fromLogo in scripts/icons/morphs/strokes.mjs against the builder's alignment");
+  if (Math.sign(area(p)) !== Math.sign(area(logo))) return fail();
+  const cost = (shift: number) => {
+    let sum = 0;
+    for (let k = 0; k < n; k++) {
+      const j = (k + shift) % n;
+      sum += (p[2 * j] - logo[2 * k]) ** 2 + (p[2 * j + 1] - logo[2 * k + 1]) ** 2;
+    }
+    return sum;
+  };
+  const own = cost(0);
+  for (let shift = 1; shift < n; shift++) if (cost(shift) < own) return fail();
+}
+
+const travels = new WeakMap<MorphPiece, Travel>();
+/** The piece's travel (see scripts/icons/morphs/strokes.mjs), checked once in development. */
+function travelOf(piece: MorphPiece, logo: readonly number[]) {
+  let tr = travels.get(piece);
+  if (tr) return tr;
+  const list = (key: string) => {
+    const v = piece.meta?.[key];
+    if (typeof v !== "object" || v.length !== piece.pts.length) throw new Error(`cassette: piece meta is missing "${key}" — run npm run icons`);
+    return Float64Array.from(v);
+  };
+  tr = { from: list("from"), proto: list("proto") };
+  travels.set(piece, tr);
+  if (process.env.NODE_ENV !== "production") checkOrder(tr.from, logo);
+  return tr;
+}
 /** Reel layer of a piece index (pieces 4..7), or -1 for the shell (0, 1) and the head bridge (2, 3). */
 const layerOf = (i: number) => (i < 4 ? -1 : (i >> 1) - 2);
+
+/** Beat pulse at t seconds: rises from 0, peaks at 1 `attack` seconds after each kick, then dies away. */
+function pulse(t: number) {
+  const a = (t % BEAT.period) / BEAT.attack;
+  return a * Math.exp(1 - a);
+}
 
 /**
  * Plan a stop from (x0, v0) that lands on a whole turn: cubic Hermite with
@@ -144,9 +225,9 @@ function stopTape(s: State, nominal: number) {
   if (s.phase === "play") {
     s.stop = planStop(s.x, s.v, nominal);
     s.phase = "stop";
-    // Anchor every fully shown crescent to its own landing turn, so what is
-    // left to turn only ever shrinks to zero — unwinding can't spin it back.
-    for (let i = 4; i < 8; i++) if (s.share[i] === 1) s.base[i] = RATIO[layerOf(i)] * s.stop.land;
+    // Anchor every fully shown reel to the landing turn, so what is left to
+    // turn only ever shrinks to zero — unwinding can't spin it back.
+    for (let i = 4; i < 8; i++) if (s.share[i] === 1) s.base[i] = s.stop.land;
   } else if (s.phase === "load") {
     s.phase = "stopped";
   }
@@ -159,7 +240,8 @@ function releaseStop(s: State) {
 }
 
 export const cassette = defineMorph<State>({
-  spring: { stiffness: 230, damping: 19 },
+  // A touch underdamped: the shell halves meet and overlap on arrival instead of creeping shut.
+  spring: { stiffness: 240, damping: 20 },
   stagger: 0.065,
   holdMs: 2100,
 
@@ -167,7 +249,6 @@ export const cassette = defineMorph<State>({
     phase: "load",
     x: 0,
     v: 0,
-    motor: 0,
     stop: null,
     stopped: null,
     curl: 0,
@@ -179,6 +260,10 @@ export const cassette = defineMorph<State>({
     base: new Array<number>(8).fill(0),
     share: new Array<number>(8).fill(0),
     cx: 0,
+    path: { from: new Float64Array(0), proto: new Float64Array(0) },
+    e: 0,
+    drop: 0,
+    thin: 0,
     eff: 0,
     tuck: 1,
     cos: 1,
@@ -190,12 +275,10 @@ export const cassette = defineMorph<State>({
   }),
 
   frame(s, t, dt) {
-    s.beat = Math.exp(-(t % BEAT.period) / BEAT.decay);
+    s.beat = pulse(t);
 
     if (s.phase === "play") {
-      s.motor += (PLAY - s.motor) * (1 - Math.exp(-MOTOR * dt));
-      const wobble = WOW.amp * Math.sin(TAU * WOW.hz * t) + FLUTTER.amp * Math.sin(TAU * FLUTTER.hz * t + 1.3);
-      s.v = s.motor * (1 + wobble + BEAT.surge * s.beat);
+      s.v = PLAY * (1 + WOW.amp * Math.sin(TAU * WOW.hz * t) + BEAT.surge * s.beat);
       s.x += s.v * dt;
     } else if (s.phase === "stop" && s.stop) {
       const st = s.stop;
@@ -218,6 +301,7 @@ export const cassette = defineMorph<State>({
   },
 
   piece(s, f) {
+    s.path = travelOf(f.piece, f.logo);
     // Re-entered while folding home (same target picked up again): play on.
     if (s.leaving && !f.leaving) {
       releaseStop(s);
@@ -231,6 +315,10 @@ export const cassette = defineMorph<State>({
     const layer = layerOf(f.i);
     if (layer < 0) {
       s.reel = false;
+      s.e = f.p;
+      s.thin = smooth(f.p / THIN);
+      // only on the way in: going home the bridge rises straight back
+      s.drop = f.i > 1 ? DROP * (1 - f.leave) : 0;
       // The head bridge rides the shell's thump.
       if (f.i > 1) return;
       // Shell (rendered first): record progress, shut → press play, thump.
@@ -238,7 +326,6 @@ export const cassette = defineMorph<State>({
       s.shell = Math.min(Math.max(f.p, 0), 1.15);
       if (s.phase === "load" && !f.leaving && f.p >= SHUT) {
         s.phase = "play";
-        s.motor = s.v = PLAY * KICK;
         void curlTo(s, 1, WIND);
       }
       s.thump = 1 + BEAT.thump * s.beat * f.amt * (s.phase === "play" ? s.curl : 0);
@@ -252,45 +339,48 @@ export const cassette = defineMorph<State>({
     // Never wider than the shell allows: while the case is shut the arcs wait
     // inside it, and they ride it open on the way home.
     s.eff = Math.max(own, floor * s.shell);
+    s.thin = smooth(s.eff / THIN);
     // Tuck toward the middle as the arcs gather; it lets go as they wind.
     s.tuck = 1 - TUCK * (1 - s.curl) * Math.min(s.eff / floor, 1);
 
-    const turn = RATIO[layer] * s.x;
     const share = s.curl * f.amt;
     // While playing fully wound, re-anchor to the nearest whole turn: it is
     // invisible there, and keeps any later unwinding under half a turn.
-    if (s.phase === "play" && !f.leaving && share === 1) s.base[f.i] = Math.round(turn / 360) * 360;
+    if (s.phase === "play" && !f.leaving && share === 1) s.base[f.i] = Math.round(s.x / 360) * 360;
     s.share[f.i] = share;
-    const rad = (share * (turn - s.base[f.i]) * Math.PI) / 180;
+    const rad = (share * (s.x - s.base[f.i]) * Math.PI) / 180;
     s.cos = Math.cos(rad);
     s.sin = Math.sin(rad);
     s.hx = f.piece.origin[0];
     s.hy = f.piece.origin[1];
   },
 
-  blend(s, f, lx, ly, tx, ty, _k, out) {
+  blend(s, f, _lx, _ly, tx, ty, k, out) {
+    // Thin the crescent into its proto stroke where it stands...
+    const { from, proto } = s.path;
+    const px = from[2 * k] + (proto[2 * k] - from[2 * k]) * s.thin;
+    const py = from[2 * k + 1] + (proto[2 * k + 1] - from[2 * k + 1]) * s.thin;
     if (!s.reel) {
-      // Shell: thump around the logo centre.
-      const p = f.p;
+      // ...and bend that into the shell or bridge, swelling about the logo centre on the beat.
+      const e = s.e;
+      const q = e + s.drop * e * (1 - e);
       const [ox, oy] = f.piece.origin;
-      const x = ox + (tx - ox) * s.thump;
-      const y = oy + (ty - oy) * s.thump;
-      out[0] = lx + (x - lx) * p;
-      out[1] = ly + (y - ly) * p;
+      out[0] = px + (ox + (tx - ox) * s.thump - px) * e;
+      out[1] = py + (oy + (ty - oy) * s.thump - py) * q;
       return;
     }
     // Reel: travel in a straight lerp (never twists), then turn the whole
     // in-between shape on the hub — the arcs wind up and spin.
     const e = s.eff;
-    const qx = s.cx + (lx + (tx - lx) * e - s.cx) * s.tuck - s.hx;
-    const qy = ly + (ty - ly) * e - s.hy;
+    const qx = s.cx + (px + (tx - px) * e - s.cx) * s.tuck - s.hx;
+    const qy = py + (ty - py) * e - s.hy;
     out[0] = s.hx + qx * s.cos - qy * s.sin;
     out[1] = s.hy + qx * s.sin + qy * s.cos;
   },
 
   // Natural end: tape-stop onto a whole turn while unwinding into the logo's
   // arcs inside the shell. The engine opens the shell last, so the arcs hold
-  // a beat in there before the case pops — no need to wait out springs' tails.
+  // a beat in there before the case opens — no need to wait out springs' tails.
   async beforeLeave(s) {
     if (s.phase === "play" || s.phase === "stop") {
       await new Promise<void>((resolve) => {
