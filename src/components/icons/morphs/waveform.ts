@@ -1,8 +1,9 @@
-import type { MorphMeta, MorphPiece } from "../logo-morph-data";
-import { CENTER, transit } from "./fx";
+import type { MorphPiece } from "../logo-morph-data";
+import { bead, dotPose, dotRow, meltOf, need, needList, placeDot, type DotPose, type DotRow } from "./dots";
+import { CENTER } from "./fx";
 import { defineMorph } from "./types";
 
-const [CX, CY] = CENTER;
+const [CX] = CENTER;
 
 // ---- groove -----------------------------------------------------------------
 // A small drum pattern feeds the bars, and each bar reads it like a spectrum
@@ -38,12 +39,6 @@ const RELEASE = 0.28;
 /** Voice: bars per second the words drift (right → left), and their mean length in bars. */
 const DRIFT = 4;
 const WORD = 3;
-/**
- * While the melt is on, dots swell by up to this much (× their size) into beads so it can't erase
- * them; a bar sheds the swell as it rises, over about BEAD_H of cap travel, so standing bars stay thin.
- */
-const BEAD = 1;
-const BEAD_H = 20;
 
 const hash = (a: number, b: number) => {
   let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x7f4a, 0xc2b2ae35);
@@ -72,44 +67,16 @@ function voice(slot: number, c: number) {
 }
 
 // ---- bars --------------------------------------------------------------------
-// Each piece holds four capsule bars, drawn at rest as round dots joined by
-// zero-width seams on the centre line. A bar grows by moving the rest points
-// of its top half up and of its bottom half down by the same amount: the caps
-// keep their exact round shape and the sides become the straight edges between
-// them. Points on CY (the seams, and any dot point right at its equator) stay
-// on CY, so the seams keep zero area at every frame.
-//
-// The build step resamples and rotates the outline, so which bar and which
-// half a rest point belongs to is worked out once here. Even resampling cuts
-// the corner where a seam meets a dot, leaving the seam's last point a little
-// way off the dot; once the bar stands, the edge from that point up to the cap
-// would lean out into a hairline. So the seam point next to a dot is moved
-// onto the dot's edge, where the bar's straight side passes through it.
+// Each piece holds four capsule bars, drawn at rest as a row of round dots
+// (see ./dots). A bar grows by stretching its dot upright: the caps keep their
+// exact round shape and the sides become the straight edges between them.
 
 interface Bars {
-  /** Bar centres (x), left → right. */
-  x: readonly number[];
-  /** Their slots in the cluster, 0 … 31 left → right. */
+  row: DotRow;
+  /** The bars' slots in the cluster, 0 … 31 left → right. */
   slot: readonly number[];
-  /** Which bar (0 … 3) each rest point belongs to. */
-  of: Uint8Array;
-  /** Which way each rest point moves as its bar grows: −1 top half, 1 bottom half, 0 stays on CY. */
-  dir: Int8Array;
-  /** Rest x of each point (seam points next to a dot moved onto its edge). */
-  rx: Float64Array;
   /** How far a cap travels from rest to full scale. */
   reach: number;
-}
-
-function need(m: MorphMeta | undefined, key: string): number {
-  const v = m?.[key];
-  if (typeof v !== "number") throw new Error(`waveform: piece meta is missing "${key}" — run npm run icons`);
-  return v;
-}
-function needList(m: MorphMeta | undefined, key: string): readonly number[] {
-  const v = m?.[key];
-  if (typeof v !== "object") throw new Error(`waveform: piece meta is missing "${key}" — run npm run icons`);
-  return v;
 }
 
 const cache = new WeakMap<MorphPiece, Bars>();
@@ -117,27 +84,8 @@ const cache = new WeakMap<MorphPiece, Bars>();
 function barsOf(piece: MorphPiece): Bars {
   let d = cache.get(piece);
   if (d) return d;
-  const m = piece.meta;
-  const x = needList(m, "bars");
-  const r = need(m, "r");
-  const pts = piece.pts;
-  const n = pts.length >> 1;
-  d = { x, slot: needList(m, "slots"), of: new Uint8Array(n), dir: new Int8Array(n), rx: new Float64Array(n), reach: need(m, "h") / 2 - r };
-  for (let k = 0; k < n; k++) {
-    const px = pts[2 * k];
-    const dy = pts[2 * k + 1] - CY;
-    let j = 0;
-    for (let b = 1; b < x.length; b++) if (Math.abs(px - x[b]) < Math.abs(px - x[j])) j = b;
-    d.of[k] = j;
-    // the build rounds to 0.1, so anything closer than that to CY is on it
-    d.dir[k] = dy < -0.05 ? -1 : dy > 0.05 ? 1 : 0;
-    d.rx[k] = px;
-  }
-  for (let k = 0; k < n; k++) {
-    if (d.dir[k] || (!d.dir[(k + 1) % n] && !d.dir[(k + n - 1) % n])) continue;
-    const c = x[d.of[k]];
-    d.rx[k] = c + Math.sign(d.rx[k] - c) * r;
-  }
+  const row = dotRow(piece, "waveform");
+  d = { row, slot: needList(piece.meta, "slots", "waveform"), reach: need(piece.meta, "h", "waveform") / 2 - row.r };
   cache.set(piece, d);
   return d;
 }
@@ -160,11 +108,9 @@ interface State {
   releaseAt: number;
   /** How strong the goo melt is this frame (0..1), set in frame(). */
   melt: number;
-  // per-piece scratch, set in piece(): its bars, then each bar's bead swell, cap travel and shove
-  bars: Bars;
-  bead: Float64Array;
-  ey: Float64Array;
-  dx: Float64Array;
+  // per-piece scratch, set in piece(): its bars and their live pose
+  bars: Bars | null;
+  pose: DotPose;
   /** How far the seams may open toward the logo (0 while the bars stand). */
   open: number;
   sq: number;
@@ -252,11 +198,9 @@ export const waveform = defineMorph<State>({
     quietAt: Infinity,
     release: null,
     releaseAt: 0,
-    bars: { x: [], slot: [], of: new Uint8Array(0), dir: new Int8Array(0), rx: new Float64Array(0), reach: 0 },
+    bars: null,
     melt: 0,
-    bead: new Float64Array(4),
-    ey: new Float64Array(4),
-    dx: new Float64Array(4),
+    pose: dotPose(4),
     open: 1,
     sq: 0,
     mx: 0,
@@ -264,9 +208,7 @@ export const waveform = defineMorph<State>({
   }),
   frame(s, t, dt, ctx) {
     const c = (s.c = t - s.t0);
-    // the engine's goo strength: while anything is in flight it melts every piece, landed or not
-    s.melt = 0;
-    for (const p of ctx.progress) s.melt = Math.max(s.melt, transit(p));
+    s.melt = meltOf(ctx.progress);
     s.dir += ((s.leaving ? 1 : 0) - s.dir) * (1 - Math.exp(-dt / 0.06));
     for (let i = 0; i < BARS; i++) {
       const e = level(s, i, c);
@@ -295,12 +237,14 @@ export const waveform = defineMorph<State>({
     const gate = smooth(f.amt, 0.6, 1);
     s.open = (1 - gate) ** 2;
     const bars = (s.bars = barsOf(f.piece));
+    const pose = s.pose;
     for (let j = 0; j < bars.slot.length; j++) {
       const slot = bars.slot[j];
-      s.ey[j] = bars.reach * s.h[slot] * gate;
-      s.bead[j] = 1 + BEAD * s.melt * Math.exp(-s.ey[j] / BEAD_H);
+      const x = bars.row.x[j];
+      pose.h[j] = bars.reach * s.h[slot] * gate;
+      pose.s[j] = bead(s.melt, pose.h[j]);
       // kicks shove the bars outward from the centre a touch
-      s.dx[j] = (bars.x[j] - CX) * 0.035 * Math.min(s.kick[slot], 1) * gate;
+      pose.x[j] = x + (x - CX) * 0.035 * Math.min(s.kick[slot], 1) * gate;
     }
     // Arriving, the logo flattens onto the centre line first, then the line breaks into dots.
     // Leaving, the bars drop to dots on the line, then each crescent grows out of it as it
@@ -312,11 +256,7 @@ export const waveform = defineMorph<State>({
     s.my = smooth(q, 0.5, 1) * (1 - d) + smooth(q, 0.55, 1) * d;
   },
   point(s, _f, _x, y, k, out) {
-    const b = s.bars;
-    const j = b.of[k];
-    const c = b.x[j];
-    out[0] = c + s.dx[j] + (b.rx[k] - c) * s.bead[j];
-    out[1] = CY + (y - CY) * s.bead[j] + b.dir[k] * s.ey[j];
+    if (s.bars) placeDot(s.bars.row, s.pose, k, y, out);
   },
   blend(s, f, lx, ly, tx, ty, k, out) {
     const cy = f.piece.origin[1];
@@ -324,7 +264,7 @@ export const waveform = defineMorph<State>({
     out[0] = lx + (tx - lx) * s.mx;
     out[1] = fy + (ty - fy) * s.my;
     // the seams stay shut while their bars stand, and open into the crescent once they are dots
-    if (!s.bars.dir[k]) out[1] = cy + (out[1] - cy) * s.open;
+    if (!s.bars?.row.dir[k]) out[1] = cy + (out[1] - cy) * s.open;
   },
   // Natural end: play to the end of the phrase, land a crash, let it ring out, then fold.
   beforeLeave(s) {
