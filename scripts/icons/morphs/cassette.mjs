@@ -15,7 +15,7 @@ export default function cassette() {
   const halfW = 300;
   const top = 86;
   const bottom = 478;
-  const hubX = 166;
+  const hubX = 136;
   const hubY = 258; // the reels ride a touch above centre, leaving room for the bridge
   const layers = [
     { r: 70, w: 34, span: 104 }, // L2 / R2 — outer wrap of tape
