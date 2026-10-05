@@ -1,141 +1,123 @@
-import { CX, CY, logoOutlines } from "../morph-kit.mjs";
+import { CX, CY, N } from "../morph-kit.mjs";
 
 /**
- * Bass: the logo itself, with a woofer in its middle — ((( ◉ ))).
+ * Bass: the logo redrawn as a clean speaker icon — ((( ◉ ))).
  *
- *   L0 R0, L1 R1, L2 R2  stay exactly the logo's own crescents: three waves per
- *                        side, curved like the mark. The runtime pulses them
- *                        outward and ripples them on every kick.
- *   L3                   curls round into the ROLL: one brush stroke (an
- *                        ensō) round the cone, its needle ends either side
- *                        of a small gap on the lit upper-left, hairline
- *                        there and swelling to a shadow belly lower-right.
- *   R3                   rounds into the DUST CAP: a solid dot in the middle
- *                        of the cone, nudged toward the light.
+ * Every stroke is ONE uniform width with fully round caps, like the waveform's
+ * bars:
+ *   L0 R0, L1 R1, L2 R2  three waves per side: arcs of similar ellipses that
+ *                        share one centre per side, which is how the logo's
+ *                        own crescents are drawn (their midlines fit ellipses
+ *                        with b/a ≈ 0.30 about a point ~197 past the logo
+ *                        centre). The apexes are evenly spaced at the logo's
+ *                        own radii and every arc spans the same angle, so the
+ *                        tips line up on a ray, the rhythm is even and the
+ *                        silhouette is the logo's.
+ *   L3                   the SURROUND: a full ring (a stroke that runs all
+ *                        the way round, its round caps meeting inside the
+ *                        band), centred, with the same breathing room to the
+ *                        L2/R2 tips as to the cap.
+ *   R3                   the DUST CAP: a solid round dot in the middle.
  *
- * The roll is sized to sit inside the L2/R2 opening with the logo's own
- * breathing room: its outer edge stays about as far from the L2/R2 tips as
- * L3/R3 sit from them in the logo.
- *
- * Everything here is the REST pose. The runtime behaviour
- * (src/components/icons/morphs/bass.ts) regenerates the live pose every frame
- * by mapping these rest points through the hold state (cone push, jolt, wave
- * pulse, light swing) and owns the transit. Every number it needs rides along
- * in each piece's `meta`, so the look is tuned here only. The runtime mirrors
- * the formulas marked below (stroke envelope, roll weight) and checks in
- * development that its mapping reproduces these outlines at rest.
+ * Strokes are laid out point by point here (`sampled`), so each round cap gets
+ * CAP_PTS points and stays round at any size; the runtime regenerates the same
+ * layout from `meta` and maps every point through the live pose (cone
+ * excursion, pressure wave, width, span). It checks in development that its
+ * layout reproduces these outlines at rest.
  */
 
-const C = [CX, CY];
 const D = Math.PI / 180;
-const polar = (r, deg, c = C) => [c[0] + r * Math.cos(deg * D), c[1] + r * Math.sin(deg * D)];
 
 // ---- look ----------------------------------------------------------------
 
-const ROLL = {
-  R: 114, // outer edge radius: the L2/R2 tips are ~145 from the centre, so ~35 of air (the logo's own L3–L2 gap)
-  w: [10, 44], // brush weight: lit side → shadow side (cosine blend)
-  light: 225, // light direction (deg, screen space): upper-left
-  gapAt: 232, // where the stroke's two needles face each other (deg): at the light
-  gap: 14, // ...this far apart (deg)
-  tipLen: 62, // needle taper length (deg)
-  tipPow: 0.85,
-};
+/** Stroke width of every arc and the ring (logo units): ~2px in the 90px navbar. */
+const W = 30;
+/** Waves: ellipse centre past the logo centre, b/a, apex distances from the centre (inner → outer), half-span (deg of the ellipse's angle). */
+const WAVE = { F: 197, K: 0.3, apex: [282, 430, 578], half: 47 };
+/** Surround radius (stroke centreline) and dust cap radius. */
+const RING = { R: 95 };
+const CAP = { r: 34 };
+/**
+ * The logo's L3 crescent's midline as an ellipse arc (measured): the transit
+ * starts the surround as a uniform stroke along it and closes it into the ring.
+ */
+const PROTO = { F: 199.5, a: 354, b: 104.5, half: 47 };
+/** Points on each round cap (excluding the corners, which belong to the edges). */
+const CAP_PTS = 14;
 
-/** Dust cap radius, and how far it sits toward the light (× half the roll's weight range). */
-const CAP = { r: 30, shift: 0.55 };
+// ---- strokes -------------------------------------------------------------
 
 /**
- * The logo's own L3 crescent as a half ellipse (measured): apex 191 from the
- * centre, semi-axes 171 × 80, half-span 90°, belly 73 (profile pow 0.7). The
- * transit starts the roll from this shape and rounds it out into the ring;
- * `reach` is how far (deg) the closing needles overshoot their mark.
+ * Layout of a sampled stroke: per point, [s (0..1 along), ct, sn] — the point
+ * sits at centreline(s) + w/2·(ct·tangent + sn·normal), the tangent pointing
+ * out of the stroke at a cap. Outer edge s 0 → 1, end cap, inner edge 1 → 0,
+ * start cap. Mirrored by the runtime.
  */
-const PROTO = { X: 191, rx: 171, ry: 80, h: 90, W: 73, pow: 0.7, reach: 12 };
-
-// ---- geometry -----------------------------------------------------------------
-
-/** Roll weight at angle deg (mirrored by the runtime). */
-const rollW = (deg, light, [w0, w1]) => w0 + ((w1 - w0) * (1 - Math.cos((deg - light) * D))) / 2;
-
-/** The stroke runs S → E, clockwise on screen, leaving `gap` degrees open at gapAt. */
-const span = (rg) => [rg.gapAt + rg.gap / 2, rg.gapAt + 360 - rg.gap / 2];
-
-/** Stroke envelope (0..1) at angle a: needles at both ends (mirrored by the runtime). */
-function envAt(a, rg) {
-  const [S, E] = span(rg);
-  const needle = (d) => Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, d) / rg.tipLen)) ** rg.tipPow;
-  return Math.min(needle(a - S), needle(E - a));
-}
-
-function roll(rg, steps = 600) {
-  const [S, E] = span(rg);
+function layout() {
+  const edge = (N - 2 * CAP_PTS) / 2;
   const out = [];
-  const inn = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = S + ((E - S) * i) / steps;
-    out.push(polar(rg.R, a));
-    inn.push(polar(rg.R - rollW(a, rg.light, rg.w) * envAt(a, rg), a));
+  for (let i = 0; i < edge; i++) out.push([i / (edge - 1), 0, 1]);
+  for (let j = 1; j <= CAP_PTS; j++) {
+    const th = (90 - (180 * j) / (CAP_PTS + 1)) * D;
+    out.push([1, Math.cos(th), Math.sin(th)]);
   }
-  return [...out, ...inn.reverse()];
+  for (let i = edge - 1; i >= 0; i--) out.push([i / (edge - 1), 0, -1]);
+  for (let j = 1; j <= CAP_PTS; j++) {
+    const th = (-90 + (180 * j) / (CAP_PTS + 1)) * D;
+    out.push([0, Math.cos(th), Math.sin(th)]);
+  }
+  return out;
 }
 
-/**
- * Where a roll point starts its transit: the same spot along and across the
- * stroke, on the proto crescent. The build lines the roll's points up with
- * the logo's L3 by these, so its needles start on L3's tips.
- */
-function onProto([x, y]) {
-  const [S, E] = span(ROLL);
-  let a = S + ((((Math.atan2(y - CY, x - CX) / D - S) % 360) + 360) % 360);
-  if (a > E) a = a - E < S + 360 - a ? E : S;
-  const sa = (a - S) / (E - S);
-  const w = rollW(a, ROLL.light, ROLL.w) * envAt(a, ROLL);
-  const fa = w > 1e-6 ? Math.min(1, Math.max(0, (ROLL.R - Math.hypot(x - CX, y - CY)) / w)) : 0;
-  const fw = fa * PROTO.W * Math.sin(Math.PI * sa) ** PROTO.pow;
-  const ph = (sa - 0.5) * 2 * PROTO.h * D;
-  // the proto sits on the left (side 180°): its axis points away from the centre
-  return [CX - (PROTO.X - PROTO.rx) - (PROTO.rx - fw) * Math.cos(ph), CY - (PROTO.ry - (fw * PROTO.ry) / PROTO.rx) * Math.sin(ph)];
+/** A stroke along the ellipse arc (cx, cy, a, b) from mid − half to mid + half (deg). Mirrored by the runtime. */
+function strokePoint({ cx, cy, a, b, mid, half, w }, [s, ct, sn]) {
+  const f = (mid + (2 * s - 1) * half) * D;
+  const c = Math.cos(f);
+  const si = Math.sin(f);
+  const nl = Math.hypot(b * c, a * si);
+  const nx = (b * c) / nl;
+  const ny = (a * si) / nl;
+  // tangent in the direction of travel, flipped at the start cap so it points out of the stroke
+  const dir = s === 0 && ct !== 0 ? -1 : 1;
+  const tx = -ny * dir;
+  const ty = nx * dir;
+  return [cx + a * c + (w / 2) * (ct * tx + sn * nx), cy + b * si + (w / 2) * (ct * ty + sn * ny)];
 }
 
-/** Cap centre: nudged toward the light by a share of the roll's weight range. */
-const capCentre = () => polar(((ROLL.w[1] - ROLL.w[0]) / 2) * CAP.shift, ROLL.light);
-
-const disc = (c, r, n = 240) => Array.from({ length: n }, (_, i) => polar(r, (360 * i) / n, c));
+const disc = (r) => Array.from({ length: 360 }, (_, i) => [CX + r * Math.cos(i * D), CY + r * Math.sin(i * D)]);
 
 // ---- pieces ------------------------------------------------------------------------
 
 export default function bass() {
-  const logo = logoOutlines();
-  // slot 0 = innermost wave (L2/R2) … 2 = outermost (L0/R0): the kick ripples out through them in that order.
-  const wave = (i) => ({ outline: logo[i], origin: C, meta: { role: "wave", slot: 2 - (i >> 1) } });
-
-  const cc = capCentre();
+  const lay = layout();
+  const wave = (i, side) => {
+    const slot = 2 - (i >> 1); // 0 = innermost (L2/R2) … 2 = outermost (L0/R0)
+    const a = WAVE.apex[slot] + WAVE.F;
+    const st = { cx: CX - side * WAVE.F, cy: CY, a, b: WAVE.K * a, mid: side < 0 ? 180 : 0, half: WAVE.half, w: W };
+    return { outline: lay.map((p) => strokePoint(st, p)), sampled: true, origin: [CX, CY], meta: { role: "wave", slot, ...st } };
+  };
+  const ring = { cx: CX, cy: CY, a: RING.R, b: RING.R, mid: 180, half: 180, w: W };
+  const proto = { cx: CX + PROTO.F, cy: CY, a: PROTO.a, b: PROTO.b, mid: 180, half: PROTO.half, w: W };
   return [
-    wave(0), // L0
-    wave(1), // R0
-    wave(2), // L1
-    wave(3), // R1
-    wave(4), // L2
-    wave(5), // R2
+    wave(0, -1), // L0
+    wave(1, 1), // R0
+    wave(2, -1), // L1
+    wave(3, 1), // R1
+    wave(4, -1), // L2
+    wave(5, 1), // R2
     {
-      // L3 → the roll
-      outline: roll(ROLL),
-      alignBy: (pts) => pts.map(onProto),
-      origin: C,
-      meta: {
-        role: "roll",
-        ...ROLL,
-        span: span(ROLL),
-        side: 180, // where the logo crescent it grows from sits
-        proto: [PROTO.X, PROTO.rx, PROTO.ry, PROTO.h, PROTO.W, PROTO.pow, PROTO.reach],
-      },
+      // L3 → the surround; lined up with the logo by where its points start (on the proto arc), so the caps start on L3's tips
+      outline: lay.map((p) => strokePoint(ring, p)),
+      sampled: true,
+      alignBy: () => lay.map((p) => strokePoint(proto, p)),
+      origin: [CX, CY],
+      meta: { role: "ring", ...ring, proto: [proto.cx, proto.a, proto.b, proto.half] },
     },
     {
       // R3 → the dust cap
-      outline: disc(cc, CAP.r),
-      origin: cc,
-      meta: { role: "cap", shift: CAP.shift, w: ROLL.w, light: ROLL.light },
+      outline: disc(CAP.r),
+      origin: [CX, CY],
+      meta: { role: "cap", r: CAP.r },
     },
   ];
 }

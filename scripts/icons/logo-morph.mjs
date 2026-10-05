@@ -7,8 +7,10 @@
  * never twists. A piece whose transit doesn't start by lerping straight from
  * the logo can line its points up by where they do start instead: its
  * optional `alignBy(pts)` maps the resampled outline to those stand-in
- * positions, used for the alignment only. `meta` is passed through untouched
- * to the runtime behaviour.
+ * positions, used for the alignment only. A piece flagged `sampled` already
+ * has exactly N points, placed where its runtime wants them (say, extra
+ * points round a small cap), and skips the resampling — it is only aligned.
+ * `meta` is passed through untouched to the runtime behaviour.
  */
 import { N, flattenPath, resampleClosed, align, logoPaths } from "./morph-kit.mjs";
 import { morphs } from "./morphs/index.mjs";
@@ -29,7 +31,8 @@ export function buildLogoMorph() {
       throw new Error(`morph "${name}" must return 8 pieces with outline and origin`);
     }
     targets[name] = pieces.map((piece, i) => {
-      const pts = resampleClosed(piece.outline);
+      if (piece.sampled && piece.outline.length !== N) throw new Error(`morph "${name}" piece ${i} is sampled but has ${piece.outline.length} points, not ${N}`);
+      const pts = piece.sampled ? piece.outline : resampleClosed(piece.outline);
       const ref = piece.alignBy ? piece.alignBy(pts) : pts;
       // Each point carries its index through the alignment, so the stand-ins' order applies to the real points.
       const order = align(logo[i], ref.map(([x, y], k) => [x, y, k]));
