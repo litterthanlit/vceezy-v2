@@ -9,11 +9,12 @@ import { cn } from "@/lib/cn";
 const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: null, label: "Logo", note: "Eight brush strokes at rest — always the exact vector logo." },
   { id: "waveform", label: "Waveform", note: "Flattens to a line, then drops the beat like a live level meter." },
-  { id: "bass", label: "Bass", note: "A woofer that punches on every kick and fires the logo's waves as shockwaves." },
+  { id: "bass", label: "Bass", note: "A small woofer inside the logo's waves, blasting them outward on every kick." },
+  { id: "808", label: "808", note: "The logo turns on its side into one huge sine that kicks, flips and glides down." },
   { id: "cassette", label: "Tape", note: "The crescents gather inside the shell, wind into reels and play." },
 ];
 
-const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "cassette"];
+const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
 
 const fadeUp = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
@@ -132,7 +133,7 @@ export default function LogoLab() {
         {reduced ? (
           "Animation is off because Reduce Motion is on in your system settings."
         ) : autoplay ? (
-          "Autoplay: waveform → bass → tape, looping while the logo is on screen."
+          "Autoplay: waveform → bass → 808 → tape, looping while the logo is on screen."
         ) : (
           <>
             <span className="text-text-primary font-medium">{active.label}.</span> {active.note} Tap the logo for the

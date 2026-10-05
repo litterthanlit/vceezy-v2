@@ -3,7 +3,7 @@ import { CENTER } from "./fx";
 import { defineMorph, type Vec } from "./types";
 
 /**
- * Bass: a woofer flanked by the logo's waves — (( ◉ )).
+ * Bass: a small woofer set inside the logo's waves — (( ◉ )).
  *
  * In: the logo's inner "( )" sinks into the centre and vanishes; the middle
  * pair rounds out and swings shut like a disc turning to face you, tips
@@ -14,20 +14,16 @@ import { defineMorph, type Vec } from "./types";
  * them back out — the speaker kicks itself into existence.
  *
  * Hold: the cone breathes in, KICKS (cap punches out, roll thins, the whole
- * driver jolts and the air with it, its light swings) and fires a fat
- * shockwave off the roll, rebounds, pushes a second wave, settles. The waves
- * ride a conveyor: born at the roll, they swell into the inner slot, fly to the
- * outer one, are flung far out and thin away — their wrap has zero width, so
- * it never shows. Every beat ends exactly on the rest pose.
+ * driver jolts, its light swings) and the two waves on each side blast
+ * outward and fatten — the inner one first, the outer a beat behind, so the
+ * hit ripples out from the cone — then it rebounds, pushes again, settles.
+ * Every beat ends exactly on the rest pose.
  *
  * Out: the beat lands, the cone draws one last breath, and on the snap of its
- * kick the shockwaves are flung out onto the logo's arcs while the roll opens
+ * kick the waves are flung out onto the logo's arcs while the roll opens
  * back into "( )" and the cap collapses into the inner pair. Interrupted, the
  * cone relaxes to rest while everything flies home, each wave from where it is
- * onto its own arc. The conveyor holds still (moving it mid-morph would show
- * its wrap) — unless the fresh wave is still inside the older one: then it
- * first flows on until the older wave has flown off and been reborn at the
- * roll, so the two never cross.
+ * onto its own arc.
  *
  * The rest geometry and every number describing it come from
  * scripts/icons/morphs/bass.mjs via each piece's `meta`; this file only owns
@@ -47,43 +43,45 @@ const BEAT_S = 0.7;
 
 type Keys = readonly (readonly number[])[];
 /**
- * Beat keyframes: [u (0..1 of the beat), push, scale, phi, airW, swing, ease].
+ * Beat keyframes: [u (0..1 of the beat), push, scale, airW, swing, ease].
  *   push   cone excursion: + punches the cap out and thins the roll; − sucks the cap in and fattens it
- *   scale  whole-driver jolt; the waves ride it too (the air moves with the cone)
- *   phi    wave conveyor phase within the beat; +1 per beat (one wave launched per push)
+ *   scale  whole-driver jolt; the waves ride it, amplified (see WAVE_PULSE)
  *   airW   wave weight multiplier (fat blast on the hit)
  *   swing  light direction offset (deg): the roll's shadow belly swings on the hit
  *   ease   how the cone moves INTO this key: 0 smooth, 1 snap (fastest at the start)
- * The conveyor runs a monotone cubic through its keys instead, so the air keeps
- * flowing between hits and only rests at the beat boundary.
  */
 const KEYS: Keys = [
-  [0, 0, 1, 0, 1, 0, 0], // rest
-  [0.2, -0.8, 0.955, 0.24, 1, 0, 0], // inhale: cone sucked deep, the old outer wave flung far out
-  [0.3, 1, 1.07, 0.4, 1.3, -14, 1], // KICK: cap punches out, roll thins, a fat wave blasts off the roll
-  [0.46, -0.25, 0.985, 0.58, 1, 6, 0], // rebound: rings back past rest while the air flows on, the old wave starting to leave
-  [0.64, 0.45, 1.03, 0.88, 1.12, -6, 1], // push 2: smaller, fires the next wave
-  [0.82, -0.08, 0.997, 0.97, 1, 2, 0], // settle
-  [1, 0, 1, 1, 1, 0, 0], // rest again, one wave further on
+  [0, 0, 1, 1, 0, 0], // rest
+  [0.2, -0.8, 0.955, 0.85, 0, 0], // inhale: cone sucked deep, the waves drawn in
+  [0.3, 1, 1.07, 1.4, -14, 1], // KICK: cap punches out, roll thins, the waves blast out fat
+  [0.46, -0.25, 0.985, 1, 6, 0], // rebound: rings back past rest
+  [0.64, 0.45, 1.03, 1.15, -6, 1], // push 2: smaller
+  [0.82, -0.08, 0.997, 1, 2, 0], // settle
+  [1, 0, 1, 1, 0, 0], // rest again
 ];
-const REST = [0, 1, 0, 1, 0] as const;
+const REST = [0, 1, 1, 0] as const;
 const PUSH = 0;
 const SCALE = 1;
-const PHI = 2;
-const AIR = 3;
-const SWING = 4;
+const AIR = 2;
+const SWING = 3;
+const DIMS = REST.length;
 /**
  * The held shot — the arrival's first kick and the final shot of a natural
- * exit: the beat's own breath, KICK and rebound with the conveyor held, then
- * rest. On arrival it sucks in and blasts out the waves that just glided in;
- * on the way out its snap flings them home.
+ * exit: the beat's own breath, KICK and rebound, then rest. On arrival it
+ * sucks in and blasts out the waves that just glided in; on the way out its
+ * snap flings them home.
  */
 const HELD_END = 0.66;
-const HELD: Keys = [...KEYS.slice(0, 4).map((k) => k.map((v, j) => (j === 1 + PHI ? 0 : v))), [HELD_END, ...REST, 0]];
+const HELD: Keys = [...KEYS.slice(0, 4), [HELD_END, ...REST, 0]];
 /** The KICK snaps in from here (its fastest instant). */
 const SNAP = KEYS[1][0];
 /** A natural exit hands over this much of a beat early, so the engine's first frame home lands on the snap. */
 const RELEASE_LEAD = 0.02;
+
+/** The waves move this many times as far as the driver's jolt, so the air visibly blasts off the cone. */
+const WAVE_PULSE = 2.4;
+/** The outer waves follow the hold through a lag of this time constant (s): the hit ripples outward. */
+const RIPPLE_S = 0.05;
 
 /** Cone response: roll weight at full push / full suck, cap size at full push / full suck. */
 const ROLL_THIN = 0.3;
@@ -92,27 +90,16 @@ const CAP_PUNCH = 0.3;
 const CAP_SUCK = 0.24;
 
 /**
- * Below this belly (logo units, ≈1.4px at 640px) a wave fades out, so the
- * conveyor's zero-width wrap leaves no hairline. Only ever a hairline: the
- * fade follows the width actually drawn, so a crescent with real body is
- * always solid.
+ * Below this belly (logo units, ≈1.4px at 640px) a wave fades out, so a
+ * crescent squeezed to nothing mid-transit leaves no hairline. Only ever a
+ * hairline: the fade follows the width actually drawn, so a crescent with real
+ * body is always solid.
  */
 const WAVE_SEEN = 3;
 /** Seconds to cross-fade into a beat (or the held shot) from wherever the hold was. */
 const ARM_S = 0.12;
 /** Interrupted exit: the cone relaxes to rest with this time constant (s). */
 const RELAX_S = 0.09;
-/**
- * Interrupted while the fresh wave is still inside the older one, the conveyor
- * flows on at this pace (phase per second) until the older wave has flown off,
- * thinned away and been reborn at the roll — only then does it fly home, so
- * each wave reaches its own arc without crossing the other.
- */
-const CATCH_RATE = 5.5;
-/** ...stopping this far past the older wave's rebirth, while it still has no width. */
-const CATCH_PAST = 0.01;
-/** The fresh wave rides the conveyor too, launching once the older one is this close (phase) to gone, so they never touch. */
-const CATCH_LEAD = 0.08;
 
 // ---- transit -------------------------------------------------------------------------
 // One clock u (0 = logo, 1 = woofer) advances in real time and drives every
@@ -195,64 +182,16 @@ function needList(m: MorphMeta | undefined, key: string): readonly number[] {
 
 // ---- beat keyframes ------------------------------------------------------------------------
 
-interface KeyList {
-  keys: Keys;
-  /** Conveyor tangents per key (monotone cubic; 0 at both ends, where the beat rests). */
-  m: Float64Array;
-}
-
-function keyList(keys: Keys): KeyList {
-  const n = keys.length;
-  const m = new Float64Array(n);
-  for (let i = 1; i < n - 1; i++) {
-    const h0 = keys[i][0] - keys[i - 1][0];
-    const h1 = keys[i + 1][0] - keys[i][0];
-    const d0 = (keys[i][1 + PHI] - keys[i - 1][1 + PHI]) / h0;
-    const d1 = (keys[i + 1][1 + PHI] - keys[i][1 + PHI]) / h1;
-    if (d0 * d1 <= 0) continue;
-    // Fritsch–Butland: a weighted harmonic mean keeps the conveyor monotone (it never runs backwards).
-    const w0 = 2 * h1 + h0;
-    const w1 = h1 + 2 * h0;
-    m[i] = (w0 + w1) / (w0 / d0 + w1 / d1);
-  }
-  return { keys, m };
-}
-const GROOVE = keyList(KEYS);
-const HELD_KEYS = keyList(HELD);
-
 /** Beat pose at u (0..1) from a key list, into out. */
-function keyed(kl: KeyList, u: number, out: Float64Array) {
-  const keys = kl.keys;
+function keyed(keys: Keys, u: number, out: Float64Array) {
   let i = 0;
   while (i < keys.length - 2 && u >= keys[i + 1][0]) i++;
   const a = keys[i];
   const b = keys[i + 1];
-  const h = b[0] - a[0];
-  const x = clamp01((u - a[0]) / h);
-  const x2 = x * x;
-  const x3 = x2 * x;
-  const sm = 3 * x2 - 2 * x3;
-  // The cone snaps; the air it moves (the conveyor) flows.
-  const e = b[6] === 1 ? 1 - (1 - x) * (1 - x) * (1 - x) : sm;
-  for (let j = 0; j < 5; j++) out[j] = a[j + 1] + (b[j + 1] - a[j + 1]) * e;
-  out[PHI] = a[1 + PHI] + (b[1 + PHI] - a[1 + PHI]) * sm + h * (kl.m[i] * (x3 - 2 * x2 + x) + kl.m[i + 1] * (x3 - x2));
-}
-
-const pose = new Float64Array(5);
-/** Groove clock (beats) at which the conveyor stands at phi, so a beat can pick up exactly where it was held. */
-function grooveClock(phi: number) {
-  const n = Math.floor(phi + 1e-9);
-  const f = phi - n;
-  if (f < 1e-6) return n;
-  let lo = 0;
-  let hi = 1;
-  for (let it = 0; it < 30; it++) {
-    const mid = (lo + hi) / 2;
-    keyed(GROOVE, mid, pose);
-    if (pose[PHI] < f) lo = mid;
-    else hi = mid;
-  }
-  return n + (lo + hi) / 2;
+  const x = clamp01((u - a[0]) / (b[0] - a[0]));
+  // The cone snaps into a hit and eases everywhere else.
+  const e = b[1 + DIMS] === 1 ? 1 - (1 - x) * (1 - x) * (1 - x) : x * x * (3 - 2 * x);
+  for (let j = 0; j < DIMS; j++) out[j] = a[j + 1] + (b[j + 1] - a[j + 1]) * e;
 }
 
 // ---- geometry (mirrors scripts/icons/morphs/bass.mjs; numbers come from meta) ------------------
@@ -287,53 +226,19 @@ function strokeAt(a: number, head: boolean, rg: Ring, out: Vec) {
   out[1] = rg.R - rg.pass * smooth((a - passStart) / (rg.ov + rg.passLead * 0.6));
 }
 
-interface Track {
-  age: readonly number[];
-  X: readonly number[];
-  rho: readonly number[];
-  a: readonly number[];
-  T: readonly number[];
-  pow: number;
-  fade: readonly number[];
-  born: number;
-}
-
-/** Catmull-Rom style tangent of the conveyor table at knot j. */
-function slope(A: readonly number[], V: readonly number[], j: number) {
-  const n = A.length - 1;
-  return (V[Math.min(n, j + 1)] - V[Math.max(0, j - 1)]) / (A[Math.min(n, j + 1)] - A[Math.max(0, j - 1)]);
-}
-
-function hermite(A: readonly number[], V: readonly number[], i: number, u: number) {
-  const h = A[i + 1] - A[i];
-  const u2 = u * u;
-  const u3 = u2 * u;
-  return (2 * u3 - 3 * u2 + 1) * V[i] + (u3 - 2 * u2 + u) * h * slope(A, V, i) + (-2 * u3 + 3 * u2) * V[i + 1] + (u3 - u2) * h * slope(A, V, i + 1);
-}
-
-/** A wave's crescent at conveyor age `age` → out [X, rho, a, T]. */
-function waveAt(tr: Track, age: number, out: Float64Array) {
-  const A = tr.age;
-  const x = clamp01(age);
-  let i = 0;
-  while (i < A.length - 2 && x > A[i + 1]) i++;
-  const u = (x - A[i]) / (A[i + 1] - A[i]);
-  const f = tr.fade;
-  const pr = smooth((x - f[0]) / f[1]) * smooth((f[2] - x) / f[3]);
-  const e = i === A.length - 2 ? u * u : smooth(u);
-  out[0] = hermite(A, tr.X, i, u);
-  out[1] = hermite(A, tr.rho, i, u);
-  out[2] = hermite(A, tr.a, i, u) * (tr.born + (1 - tr.born) * pr);
-  out[3] = (tr.T[i] + (tr.T[i + 1] - tr.T[i]) * e) * pr;
-}
-
 // ---- per-piece static data (built once per piece, lazily) ------------------------------------
 
 interface WaveData {
   role: "wave";
-  track: Track;
+  /** Rest crescent: apex distance, own radius, half-span (deg), belly, profile exponent. */
+  X: number;
+  rho: number;
+  a: number;
+  T: number;
+  pow: number;
   side: number;
-  restAge: number;
+  /** 0 = inner wave (L1/R1), 1 = outer (L0/R0). */
+  slot: number;
   /** Rest-crescent coordinates per point: along (0..1), across (0 outer edge … 1 inner), belly profile. */
   s: Float64Array;
   f: Float64Array;
@@ -396,7 +301,6 @@ type PieceData = WaveData | RollData | CapData;
 
 const cache = new WeakMap<MorphPiece, PieceData>();
 const scratch: Vec = [0, 0];
-const params = new Float64Array(4);
 
 function pieceData(piece: MorphPiece, logo: readonly number[]): PieceData {
   let d = cache.get(piece);
@@ -414,28 +318,24 @@ function pieceData(piece: MorphPiece, logo: readonly number[]): PieceData {
 }
 
 function waveData(m: MorphMeta | undefined, pts: readonly number[], logo: readonly number[]): WaveData {
-  const track: Track = {
-    age: needList(m, "age"),
-    X: needList(m, "X"),
-    rho: needList(m, "rho"),
-    a: needList(m, "a"),
-    T: needList(m, "T"),
-    pow: need(m, "pow"),
-    fade: needList(m, "fade"),
-    born: need(m, "born"),
-  };
+  const X = need(m, "X");
+  const rho = need(m, "rho");
+  const a = need(m, "a");
+  const Tw = need(m, "T");
+  const pow = need(m, "pow");
   const side = need(m, "side");
-  const restAge = need(m, "restAge");
   const N = pts.length >> 1;
-  waveAt(track, restAge, params);
-  const [X, rho, a, Tw] = params;
   const kx = CX + (X - rho) * Math.cos(side * D);
   const ky = CY + (X - rho) * Math.sin(side * D);
   const d: WaveData = {
     role: "wave",
-    track,
+    X,
+    rho,
+    a,
+    T: Tw,
+    pow,
     side,
-    restAge,
+    slot: need(m, "slot"),
     s: new Float64Array(N),
     f: new Float64Array(N),
     prof: new Float64Array(N),
@@ -451,7 +351,7 @@ function waveData(m: MorphMeta | undefined, pts: readonly number[], logo: readon
     const th = wrap180(Math.atan2(y - ky, x - kx) / D - side);
     const r = Math.hypot(x - kx, y - ky);
     const s = clamp01((th + a) / (2 * a));
-    const pr = Math.sin(Math.PI * s) ** track.pow;
+    const pr = Math.sin(Math.PI * s) ** pow;
     const belly = Tw * pr;
     d.s[k] = s;
     d.prof[k] = pr;
@@ -619,7 +519,7 @@ function rollPoint(d: RollData, rf: RollFrame, k: number, out: Vec) {
  * intro  the held shot on arrival
  * run    the groove
  * exit   the held shot of a natural exit (its snap starts the morph home)
- * relax  interrupted on the way home: the cone relaxes to rest, the conveyor holds (or first lines the waves up)
+ * relax  interrupted on the way home: the cone relaxes to rest
  */
 type Phase = "wait" | "intro" | "run" | "exit" | "relax";
 
@@ -627,14 +527,12 @@ interface State {
   phase: Phase;
   /** Beat clock in beats: the groove (run) or the held shot (intro / exit). */
   clock: number;
-  /** Live hold [push, scale, phi, airW, swing], and the snapshot a (re)start cross-fades from. */
+  /** Live hold [push, scale, airW, swing], and the snapshot a (re)start cross-fades from. */
   hold: Float64Array;
   from: Float64Array;
+  /** The hold as the outer waves feel it: lagging behind (see RIPPLE_S). */
+  lag: Float64Array;
   arm: number;
-  /** The conveyor phase a held shot or a relax holds. */
-  phi0: number;
-  /** Relax: the conveyor flows on to this phase first (see CATCH_RATE). */
-  catchTo: number;
   /** A natural exit is waiting for the groove clock to reach this beat boundary. */
   exitAt: number;
   release: (() => void) | null;
@@ -643,15 +541,6 @@ interface State {
   u: number;
   uv: number;
   out: boolean;
-  /**
-   * Way home: the share of it (1 − u) gone by before the outer (L0/R0) and inner (L1/R1) pairs launch —
-   * while the conveyor lines the waves up, they ride it (see CATCH_RATE).
-   */
-  launch0: number;
-  launch1: number;
-  /** Conveyor rest ages of the outer (L0/R0) and inner (L1/R1) waves, read from their meta. */
-  age0: number;
-  age1: number;
   // per piece, set in piece() for point() / blend()
   d: PieceData | null;
   /** Wave: live crescent centre, radius, half-span (rad), belly, side (rad). */
@@ -685,19 +574,14 @@ const initState = (): State => ({
   clock: 0,
   hold: Float64Array.from(REST),
   from: Float64Array.from(REST),
+  lag: Float64Array.from(REST),
   arm: 1,
-  phi0: 0,
-  catchTo: -Infinity,
   exitAt: Infinity,
   release: null,
   leaving: false,
   u: 0,
   uv: 0,
   out: false,
-  launch0: 0,
-  launch1: 0,
-  age0: NaN,
-  age1: NaN,
   d: null,
   wkx: CX,
   wky: CY,
@@ -723,16 +607,14 @@ const initState = (): State => ({
 /** The piece's live parameters for hold h (stashed in s for point()). */
 function live(s: State, d: PieceData, h: Float64Array) {
   if (d.role === "wave") {
-    waveAt(d.track, frac(d.restAge + h[PHI] + 1e-9), params);
-    const rho = params[1];
-    // The jolt carries the air with it: sucked in on the breath, blasted out on the kick.
-    const reach = params[0] * h[SCALE] - rho;
+    // The jolt carries the air with it, amplified: drawn in on the breath, blasted out on the kick.
+    const reach = d.X * (1 + WAVE_PULSE * (h[SCALE] - 1)) - d.rho;
     s.wside = d.side * D;
     s.wkx = CX + reach * Math.cos(s.wside);
     s.wky = CY + reach * Math.sin(s.wside);
-    s.wrho = rho;
-    s.wa = params[2] * D;
-    s.wT = params[3] * h[AIR];
+    s.wrho = d.rho;
+    s.wa = d.a * D;
+    s.wT = d.T * h[AIR];
     return;
   }
   const kick = Math.max(h[PUSH], 0);
@@ -802,22 +684,19 @@ function settle(s: State) {
   r?.();
 }
 
-/** Start a held shot from wherever the hold is, the conveyor held at phi. */
-function heldShot(s: State, phase: "intro" | "exit", phi: number) {
+/** Start a held shot from wherever the hold is. */
+function heldShot(s: State, phase: "intro" | "exit") {
   s.phase = phase;
   s.clock = 0;
-  s.phi0 = phi;
-  s.catchTo = -Infinity;
   s.exitAt = Infinity;
   s.from.set(s.hold);
   s.arm = 0;
 }
 
-/** (Re)start the groove with the conveyor exactly where it was held, cross-fading the cone into it. */
+/** (Re)start the groove, cross-fading the cone into it. */
 function groove(s: State) {
   s.phase = "run";
-  s.clock = grooveClock(s.phi0);
-  s.catchTo = -Infinity;
+  s.clock = 0;
   s.exitAt = Infinity;
   s.from.set(s.hold);
   s.arm = 0;
@@ -857,69 +736,54 @@ export const bass = defineMorph<State>({
       s.u = 1;
       s.uv = 0;
       s.out = true;
-      s.launch0 = s.launch1 = 0;
     } else if (s.u <= 0) {
       s.u = 0;
       s.uv = 0;
       s.out = false;
-      s.launch0 = s.launch1 = 0;
     }
 
     // ---- hold ----
     const h = s.hold;
-    if (s.phase === "wait" && !s.leaving && s.u >= BEAT_AT) heldShot(s, "intro", h[PHI]);
+    if (s.phase === "wait" && !s.leaving && s.u >= BEAT_AT) heldShot(s, "intro");
     if (s.phase === "intro" || s.phase === "run" || s.phase === "exit") s.clock += dt / BEAT_S;
     if (s.phase === "run" && s.clock >= s.exitAt) {
       // The beat has landed on the rest pose: one last breath, then fire.
       const over = s.clock - s.exitAt;
-      heldShot(s, "exit", s.exitAt);
+      heldShot(s, "exit");
       s.clock = over;
     }
 
     if (s.phase === "run") {
-      keyed(GROOVE, frac(s.clock), h);
-      h[PHI] += Math.floor(s.clock);
+      keyed(KEYS, frac(s.clock), h);
     } else if (s.phase === "intro" || s.phase === "exit") {
-      keyed(HELD_KEYS, Math.min(s.clock, HELD_END), h);
-      h[PHI] = s.phi0;
+      keyed(HELD, Math.min(s.clock, HELD_END), h);
       if (s.phase === "exit" && s.clock >= SNAP - RELEASE_LEAD) settle(s);
-      // Done and still wanted (the arrival, or a final shot nobody took home): groove —
-      // only once fully arrived, so the conveyor's wrap can never show mid-morph.
+      // Done and still wanted (the arrival, or a final shot nobody took home): groove, once fully arrived.
       if (s.clock >= HELD_END && !s.leaving && s.u >= 1) groove(s);
     } else {
       const k = dt ? 1 - Math.exp(-dt / RELAX_S) : 0;
-      for (let j = 0; j < 5; j++) if (j !== PHI) h[j] += (REST[j] - h[j]) * k;
-      if (h[PHI] < s.catchTo) {
-        // Lining the waves up: the conveyor flows on (forward only) while the older wave rides it out.
-        h[PHI] = Math.min(s.catchTo, h[PHI] + CATCH_RATE * dt);
-        s.phi0 = h[PHI];
-        if (s.out) {
-          s.launch1 = 1 - s.u;
-          if (s.catchTo - h[PHI] > CATCH_LEAD) s.launch0 = s.launch1;
-        }
-      }
+      for (let j = 0; j < DIMS; j++) h[j] += (REST[j] - h[j]) * k;
     }
 
     if (s.phase !== "wait" && s.phase !== "relax" && s.arm < 1) {
       s.arm = Math.min(1, s.arm + dt / ARM_S);
       const e = smooth(s.arm);
-      for (let j = 0; j < 5; j++) if (j !== PHI) h[j] = s.from[j] + (h[j] - s.from[j]) * e;
+      for (let j = 0; j < DIMS; j++) h[j] = s.from[j] + (h[j] - s.from[j]) * e;
     }
+    const lk = dt ? 1 - Math.exp(-dt / RIPPLE_S) : 0;
+    for (let j = 0; j < DIMS; j++) s.lag[j] += (h[j] - s.lag[j]) * lk;
   },
 
   piece(s, f) {
     const d = pieceData(f.piece, f.logo);
     s.d = d;
-    live(s, d, s.hold);
+    live(s, d, d.role === "wave" && d.slot === 1 ? s.lag : s.hold);
     const u = s.u;
 
     if (d.role === "wave") {
-      if (f.i < 2) s.age0 = d.restAge;
-      else s.age1 = d.restAge;
       if (s.out) {
-        // Flung home (after any lining up): fastest at launch, landing softly on the arc with a touch of overshoot.
-        const wait = f.i < 2 ? s.launch0 : s.launch1;
-        const x = clamp01((1 - u - wait) / (1 - wait));
+        // Flung home: fastest at launch, landing softly on the arc with a touch of overshoot.
+        const x = 1 - u;
         const w = 1 - clamp01(x / OUT.waves);
         s.g = w * w * w;
         s.m = 1 + OUT_PART * hump(x, OUT.land);
@@ -1028,16 +892,8 @@ export const bass = defineMorph<State>({
     s.exitAt = Infinity;
     if (s.phase !== "exit") {
       // Interrupted (or never beat): relax to rest while morphing home, each wave
-      // flying from where it is onto its own arc. The conveyor holds — moving it
-      // mid-morph would show its wrap — unless the fresh wave is still inside the
-      // older one and they would cross on the way: then, while the waves are still
-      // whole crescents, it first flows on until the older one has been reborn.
+      // flying from where it is onto its own arc.
       s.phase = "relax";
-      const phi = s.hold[PHI];
-      const outer = frac(s.age0 + phi);
-      const inner = frac(s.age1 + phi);
-      s.phi0 = phi;
-      s.catchTo = s.u >= 1 && outer < inner ? phi + (1 - inner) + CATCH_PAST : -Infinity;
     }
     // Nobody waits on an interrupted natural exit any more.
     settle(s);

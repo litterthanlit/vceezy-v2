@@ -4,7 +4,10 @@
  * Each module returns 8 pieces ({ outline, origin, meta? }) in logo piece
  * order. Here every outline is resampled to N points spaced evenly along it
  * and rotated/reversed to line up with its logo crescent, so interpolation
- * never twists. `meta` is passed through untouched to the runtime behaviour.
+ * never twists — unless the piece says `aligned: true`: then its outline is
+ * already N points paired with the logo its own way (e.g. for a transit that
+ * turns pieces), and is kept as is. `meta` is passed through untouched to the
+ * runtime behaviour.
  */
 import { N, flattenPath, resampleClosed, align, logoPaths } from "./morph-kit.mjs";
 import { morphs } from "./morphs/index.mjs";
@@ -25,7 +28,7 @@ export function buildLogoMorph() {
       throw new Error(`morph "${name}" must return 8 pieces with outline and origin`);
     }
     targets[name] = pieces.map((piece, i) => ({
-      pts: flat(align(logo[i], resampleClosed(piece.outline))),
+      pts: flat(piece.aligned ? piece.outline : align(logo[i], resampleClosed(piece.outline))),
       origin: piece.origin.map(round1),
       ...(piece.meta ? { meta: piece.meta } : {}),
     }));

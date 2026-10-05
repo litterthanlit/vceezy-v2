@@ -1,13 +1,13 @@
 import { CX, CY } from "../morph-kit.mjs";
 
 /**
- * Bass: a woofer flanked by the logo's waves — (( ◉ )).
+ * Bass: a small woofer set inside the logo's waves — (( ◉ )).
  *
  * The logo's four pairs of crescents each close in turn:
- *   L0 R0, L1 R1  stay crescents: the shockwaves the woofer fires. Deep brush
- *                 crescents with their own curvature, fattest when fired and
- *                 thinning as they fly (unlike the logo's arcs), so they read
- *                 as air leaving a driver rather than an echo of the mark.
+ *   L0 R0, L1 R1  stay crescents: two waves per side. Deep brush crescents
+ *                 with their own curvature, so they read as air pushed by a
+ *                 driver rather than an echo of the mark. They hold their
+ *                 slots and pulse outward on every kick.
  *   L2 R2         curl shut into the ROLL: one brush stroke round the cone (an
  *                 ensō), a needle on the lit upper-left swelling to a fat
  *                 shadow belly lower-right, its end needle slipping inside the
@@ -19,10 +19,10 @@ import { CX, CY } from "../morph-kit.mjs";
  * Everything here is the REST pose. The runtime behaviour
  * (src/components/icons/morphs/bass.ts) regenerates the live pose every frame
  * by mapping these rest points through the hold state (cone push, jolt, wave
- * conveyor phase, wave weight, light swing), and owns the transit. Every
+ * pulse, wave weight, light swing), and owns the transit. Every
  * number it needs rides along in each piece's `meta`, so the look is tuned
  * here only. The runtime mirrors the few formulas marked below (stroke
- * envelope, ring weight, conveyor lookup) to map points, and checks in
+ * envelope, ring weight, wave crescent) to map points, and checks in
  * development that its mapping reproduces these outlines at rest.
  */
 
@@ -34,45 +34,35 @@ const smooth = (t) => {
   const x = clamp01(t);
   return x * x * (3 - 2 * x);
 };
-const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---- look ----------------------------------------------------------------
 
 const RING = {
-  R: 214, // outer edge radius (a true circle, except where the end needle slips inside)
-  w: [14, 66], // brush weight: lit side → shadow side (cosine blend)
+  R: 150, // outer edge radius (a true circle, except where the end needle slips inside)
+  w: [10, 46], // brush weight: lit side → shadow side (cosine blend)
   light: 225, // light direction (deg, screen space): upper-left
   ov: 44, // the two needles overlap this many degrees at the lit side
   tipLen: 74, // needle taper length (deg)
   tipPow: 0.9,
-  pass: 22, // the end needle runs this far inside the start needle...
+  pass: 15, // the end needle runs this far inside the start needle...
   passLead: 40, // ...starting to slip inward this many degrees before the overlap
   hov: 14, // hidden overlap of the two pieces at the shadow side (deg)
   htaper: 8, // ...over which each piece fades out under the other
 };
 
 /** Dust cap radius, how far it sits toward the light (× half the roll's weight range), chord overlap (deg). */
-const CAP = { r: 58, shift: 0.55, ov: 10 };
+const CAP = { r: 40, shift: 0.55, ov: 10 };
 
 /**
- * The shockwave conveyor: a wave's look by age. Born at the roll (age 0, zero
- * width), it swells into the inner slot (0.25), flies to the outer slot (0.75),
- * is flung far out and thins away (1). The rest pose holds one wave in each
- * slot. The flung tail runs well past the outer slot (the viewBox has room),
- * so a departing wave is seen flying off rather than blinking out.
+ * The two waves per side. Each is a brush crescent on its own circle: apex X
+ * from the driver centre, radius of curvature rho, half-span a (deg) and belly
+ * T. They hold their slots; the runtime pulses them outward on every kick,
+ * the inner one first, so the blast ripples out from the cone.
  */
 const WAVE = {
-  age: [0, 0.25, 0.75, 0.9, 1],
-  X: [262, 304, 380, 470, 560], // apex distance from the driver centre
-  rho: [236, 178, 214, 250, 280], // own radius of curvature: deep crescents, flattening as they fly
-  a: [34, 58, 54, 46, 38], // half-span on its own circle (deg)
-  T: [0, 58, 42, 30, 0], // belly weight: fat when fired, thin as it flies
+  inner: { X: 300, rho: 260, a: 44, T: 46 },
+  outer: { X: 430, rho: 330, a: 40, T: 40 },
   pow: 0.75, // belly profile exponent (needle tips)
-  // presence window: a wave only has width between ages fade[0] (+fade[1]) and fade[2] (−fade[3]),
-  // so the conveyor's wrap from age 1 back to 0 has zero area and is invisible
-  fade: [0.02, 0.1, 0.97, 0.12],
-  born: 0.4, // span fraction while being born / dissipating
-  rest: [0.25, 0.75], // inner (L1/R1), outer (L0/R0)
 };
 
 /**
@@ -145,49 +135,17 @@ function capHalf(side, c, n = 200) {
   return Array.from({ length: n + 1 }, (_, i) => polar(CAP.r, a0 + ((a1 - a0) * i) / n, c));
 }
 
-/** Catmull-Rom style tangent of the conveyor table at knot j. */
-function slope(A, V, j) {
-  const n = A.length - 1;
-  return (V[Math.min(n, j + 1)] - V[Math.max(0, j - 1)]) / (A[Math.min(n, j + 1)] - A[Math.max(0, j - 1)]);
-}
-
-/** Cubic Hermite through the conveyor table (the runtime mirrors it). */
-function hermite(A, V, i, u) {
-  const h = A[i + 1] - A[i];
-  const u2 = u * u;
-  const u3 = u2 * u;
-  return (2 * u3 - 3 * u2 + 1) * V[i] + (u3 - 2 * u2 + u) * h * slope(A, V, i) + (-2 * u3 + 3 * u2) * V[i + 1] + (u3 - u2) * h * slope(A, V, i + 1);
-}
-const presence = (x) => smooth((x - WAVE.fade[0]) / WAVE.fade[1]) * smooth((WAVE.fade[2] - x) / WAVE.fade[3]);
-
-/** A wave's crescent at conveyor age `age`. */
-function waveAt(age) {
-  const A = WAVE.age;
-  const x = clamp01(age);
-  let i = 0;
-  while (i < A.length - 2 && x > A[i + 1]) i++;
-  const u = (x - A[i]) / (A[i + 1] - A[i]);
-  const pr = presence(x);
-  // belly: swells after birth, thins (accelerating) on the last stretch
-  const e = i === A.length - 2 ? u * u : smooth(u);
-  return {
-    X: hermite(A, WAVE.X, i, u),
-    rho: hermite(A, WAVE.rho, i, u),
-    a: hermite(A, WAVE.a, i, u) * (WAVE.born + (1 - WAVE.born) * pr),
-    T: lerp(WAVE.T[i], WAVE.T[i + 1], e) * pr,
-  };
-}
-
 // ---- pieces ------------------------------------------------------------------------
 
 export default function bass() {
-  const { age, X, rho, a, T, pow, fade, born } = WAVE;
-  const waveMeta = { age, X, rho, a, T, pow, fade, born };
-  const wave = (slot, side) => ({
-    outline: crescent(waveAt(WAVE.rest[slot]), side, pow),
-    origin: C,
-    meta: { role: "wave", side, restAge: WAVE.rest[slot], ...waveMeta },
-  });
+  const wave = (slot, side) => {
+    const { X, rho, a, T } = WAVE[slot];
+    return {
+      outline: crescent(WAVE[slot], side, WAVE.pow),
+      origin: C,
+      meta: { role: "wave", side, slot: slot === "outer" ? 1 : 0, X, rho, a, T, pow: WAVE.pow },
+    };
+  };
 
   const { R, w, light, ov, tipLen, tipPow, pass, passLead, hov, htaper } = RING;
   const ringMeta = { R, w, light, ov, tipLen, tipPow, pass, passLead, hov, htaper };
@@ -207,10 +165,10 @@ export default function bass() {
   });
 
   return [
-    wave(1, 180), // L0 — the outer wave
-    wave(1, 0), // R0
-    wave(0, 180), // L1 — the inner wave
-    wave(0, 0), // R1
+    wave("outer", 180), // L0
+    wave("outer", 0), // R0
+    wave("inner", 180), // L1
+    wave("inner", 0), // R1
     roll("tail", 180), // L2 → lower-left (ends in the inner needle)
     roll("head", 0), // R2 → upper-right (starts with the outer needle)
     cap(-1), // L3

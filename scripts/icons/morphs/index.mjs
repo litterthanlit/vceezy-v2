@@ -5,6 +5,7 @@
  */
 import waveform from "./waveform.mjs";
 import bass from "./bass.mjs";
+import sub808 from "./sub808.mjs";
 import cassette from "./cassette.mjs";
 
-export const morphs = { waveform, bass, cassette };
+export const morphs = { waveform, bass, 808: sub808, cassette };

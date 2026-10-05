@@ -10,7 +10,7 @@ import type { MorphName } from "@/components/icons/logo-morph-data";
  * VCEEZY logo — the exact vector crescents.
  *
  * It can morph into music shapes and back: a dancing waveform, a thumping
- * woofer, a cassette with spinning reels. Each change starts at the innermost
+ * woofer, an 808 sub wave, a cassette with spinning reels. Each change starts at the innermost
  * ring and travels outward, and pieces can melt together mid-flight (a goo
  * filter the engine attaches only while they move). At rest it always
  * renders the original paths.
@@ -29,7 +29,7 @@ import type { MorphName } from "@/components/icons/logo-morph-data";
  * Reduced-motion users always get the static logo.
  */
 
-const DEFAULT_SEQUENCE: readonly MorphName[] = ["waveform", "bass", "cassette"];
+const DEFAULT_SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
 
 /** The shape after `current` in click order: logo → each of `sequence` → logo. */
 function nextShape(sequence: readonly MorphName[], current: MorphName | null) {

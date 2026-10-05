@@ -113,7 +113,7 @@ writeFileSync(
     Object.entries(morph.targets)
       .map(
         ([name, pieces]) =>
-          `  ${name}: [\n` +
+          `  ${JSON.stringify(name)}: [\n` +
           pieces
             .map((p) => `    { origin: [${p.origin.join(", ")}], ${p.meta ? `meta: ${JSON.stringify(p.meta)}, ` : ""}pts: ${pts(p.pts)} },`)
             .join("\n") +
