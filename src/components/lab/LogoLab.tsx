@@ -8,10 +8,10 @@ import { cn } from "@/lib/cn";
 
 const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: null, label: "Logo", note: "Eight brush strokes at rest — always the exact vector logo." },
-  { id: "waveform", label: "Waveform", note: "Flattens to a line, then drops the beat like a live level meter." },
-  { id: "bass", label: "Bass", note: "A small woofer inside the logo's waves, blasting them outward on every kick." },
-  { id: "808", label: "808", note: "The logo turns on its side into one huge sine that kicks, flips and glides down." },
-  { id: "cassette", label: "Tape", note: "The crescents gather inside the shell, wind into reels and play." },
+  { id: "waveform", label: "Waveform", note: "Flattens to a line, then reads the beat like a spectrum analyser: quick rise, slow fall." },
+  { id: "bass", label: "Bass", note: "A woofer inside the logo's own waves, which ripple and push outward on every kick." },
+  { id: "808", label: "808", note: "A Siri-style voice wave: every 808 hit spikes it and glides its pitch down." },
+  { id: "cassette", label: "Tape", note: "The crescents close into a tape shell and head bridge, wind into reels and roll." },
 ];
 
 const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];

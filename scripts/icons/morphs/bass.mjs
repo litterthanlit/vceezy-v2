@@ -1,13 +1,12 @@
-import { CX, CY } from "../morph-kit.mjs";
+import { CX, CY, logoOutlines } from "../morph-kit.mjs";
 
 /**
  * Bass: a small woofer set inside the logo's waves — (( ◉ )).
  *
  * The logo's four pairs of crescents each close in turn:
- *   L0 R0, L1 R1  stay crescents: two waves per side. Deep brush crescents
- *                 with their own curvature, so they read as air pushed by a
- *                 driver rather than an echo of the mark. They hold their
- *                 slots and pulse outward on every kick.
+ *   L0 R0, L1 R1  stay exactly the logo's own crescents: two waves per side,
+ *                 curved like the mark. The runtime breathes them, ripples
+ *                 them and blasts them outward on every kick.
  *   L2 R2         curl shut into the ROLL: one brush stroke round the cone (an
  *                 ensō), a needle on the lit upper-left swelling to a fat
  *                 shadow belly lower-right, its end needle slipping inside the
@@ -22,7 +21,7 @@ import { CX, CY } from "../morph-kit.mjs";
  * pulse, wave weight, light swing), and owns the transit. Every
  * number it needs rides along in each piece's `meta`, so the look is tuned
  * here only. The runtime mirrors the few formulas marked below (stroke
- * envelope, ring weight, wave crescent) to map points, and checks in
+ * envelope, ring weight) to map points, and checks in
  * development that its mapping reproduces these outlines at rest.
  */
 
@@ -38,32 +37,20 @@ const smooth = (t) => {
 // ---- look ----------------------------------------------------------------
 
 const RING = {
-  R: 150, // outer edge radius (a true circle, except where the end needle slips inside)
-  w: [10, 46], // brush weight: lit side → shadow side (cosine blend)
+  R: 178, // outer edge radius (a true circle, except where the end needle slips inside)
+  w: [12, 54], // brush weight: lit side → shadow side (cosine blend)
   light: 225, // light direction (deg, screen space): upper-left
   ov: 44, // the two needles overlap this many degrees at the lit side
   tipLen: 74, // needle taper length (deg)
   tipPow: 0.9,
-  pass: 15, // the end needle runs this far inside the start needle...
+  pass: 18, // the end needle runs this far inside the start needle...
   passLead: 40, // ...starting to slip inward this many degrees before the overlap
   hov: 14, // hidden overlap of the two pieces at the shadow side (deg)
   htaper: 8, // ...over which each piece fades out under the other
 };
 
 /** Dust cap radius, how far it sits toward the light (× half the roll's weight range), chord overlap (deg). */
-const CAP = { r: 40, shift: 0.55, ov: 10 };
-
-/**
- * The two waves per side. Each is a brush crescent on its own circle: apex X
- * from the driver centre, radius of curvature rho, half-span a (deg) and belly
- * T. They hold their slots; the runtime pulses them outward on every kick,
- * the inner one first, so the blast ripples out from the cone.
- */
-const WAVE = {
-  inner: { X: 300, rho: 260, a: 44, T: 46 },
-  outer: { X: 430, rho: 330, a: 40, T: 40 },
-  pow: 0.75, // belly profile exponent (needle tips)
-};
+const CAP = { r: 48, shift: 0.55, ov: 10 };
 
 /**
  * The logo's own L2/R2 crescent as a half ellipse (measured): apex 326 from
@@ -76,20 +63,6 @@ const PROTO = { X: 326, rx: 224, ry: 113, h: 90, W: 87, pow: 0.7, reach: 14 };
 // ---- geometry -----------------------------------------------------------------
 
 const ringW = (deg, light, [w0, w1]) => w0 + ((w1 - w0) * (1 - Math.cos((deg - light) * D))) / 2;
-const prof = (s, pow) => Math.sin(Math.PI * clamp01(s)) ** pow;
-
-/** Brush crescent facing `side` (0 right, 180 left): outer edge a circle of radius rho, apex X from C. */
-function crescent({ X, rho, a, T }, side, pow, steps = 90) {
-  const k = polar(X - rho, side);
-  T = Math.max(T, 0.2);
-  const pts = [];
-  for (let i = 0; i <= steps; i++) pts.push(polar(rho, side - a + (2 * a * i) / steps, k));
-  for (let i = steps - 1; i >= 1; i--) {
-    const s = i / steps;
-    pts.push(polar(rho - T * prof(s, pow), side - a + 2 * a * s, k));
-  }
-  return pts;
-}
 
 /** The ensō stroke runs S → E = S + 360 + ov; M is the shadow side where the two pieces join. */
 const stroke = (rg) => ({ S: rg.light - rg.ov / 2, E: rg.light + 360 + rg.ov / 2, M: rg.light + 180 });
@@ -138,14 +111,8 @@ function capHalf(side, c, n = 200) {
 // ---- pieces ------------------------------------------------------------------------
 
 export default function bass() {
-  const wave = (slot, side) => {
-    const { X, rho, a, T } = WAVE[slot];
-    return {
-      outline: crescent(WAVE[slot], side, WAVE.pow),
-      origin: C,
-      meta: { role: "wave", side, slot: slot === "outer" ? 1 : 0, X, rho, a, T, pow: WAVE.pow },
-    };
-  };
+  const logo = logoOutlines();
+  const wave = (i) => ({ outline: logo[i], origin: C, meta: { role: "wave", slot: i < 2 ? 1 : 0 } });
 
   const { R, w, light, ov, tipLen, tipPow, pass, passLead, hov, htaper } = RING;
   const ringMeta = { R, w, light, ov, tipLen, tipPow, pass, passLead, hov, htaper };
@@ -165,10 +132,10 @@ export default function bass() {
   });
 
   return [
-    wave("outer", 180), // L0
-    wave("outer", 0), // R0
-    wave("inner", 180), // L1
-    wave("inner", 0), // R1
+    wave(0), // L0 — the outer waves
+    wave(1), // R0
+    wave(2), // L1 — the inner waves
+    wave(3), // R1
     roll("tail", 180), // L2 → lower-left (ends in the inner needle)
     roll("head", 0), // R2 → upper-right (starts with the outer needle)
     cap(-1), // L3

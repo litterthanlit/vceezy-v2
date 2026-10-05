@@ -52,11 +52,11 @@ type Keys = readonly (readonly number[])[];
  */
 const KEYS: Keys = [
   [0, 0, 1, 1, 0, 0], // rest
-  [0.2, -0.8, 0.955, 0.85, 0, 0], // inhale: cone sucked deep, the waves drawn in
-  [0.3, 1, 1.07, 1.4, -14, 1], // KICK: cap punches out, roll thins, the waves blast out fat
-  [0.46, -0.25, 0.985, 1, 6, 0], // rebound: rings back past rest
-  [0.64, 0.45, 1.03, 1.15, -6, 1], // push 2: smaller
-  [0.82, -0.08, 0.997, 1, 2, 0], // settle
+  [0.2, -0.85, 0.95, 0.8, 0, 0], // inhale: cone sucked deep, the waves drawn in thin
+  [0.3, 1, 1.09, 1.5, -16, 1], // KICK: cap punches out, roll thins, the waves blast out fat
+  [0.46, -0.35, 0.975, 0.9, 8, 0], // rebound: rings back past rest
+  [0.64, 0.55, 1.045, 1.25, -8, 1], // push 2: smaller
+  [0.82, -0.15, 0.99, 0.95, 3, 0], // settle
   [1, 0, 1, 1, 0, 0], // rest again
 ];
 const REST = [0, 1, 1, 0] as const;
@@ -78,24 +78,23 @@ const SNAP = KEYS[1][0];
 /** A natural exit hands over this much of a beat early, so the engine's first frame home lands on the snap. */
 const RELEASE_LEAD = 0.02;
 
-/** The waves move this many times as far as the driver's jolt, so the air visibly blasts off the cone. */
-const WAVE_PULSE = 2.4;
+/** The waves move this many times as far as the driver's jolt (inner, outer) — the outer ones have less room before the edge. */
+const WAVE_PULSE = [1, 0.85];
+/** Share of the beat's air weight the waves' bands take on: they swell a little, never into each other. */
+const WAVE_SWELL = 0.35;
+/** Ripple along each arc: logo units per unit of cone excursion, waves per radian, and speed (Hz). */
+const RIPPLE = 9;
+const RIPPLE_K = 5;
+const RIPPLE_HZ = 2.2;
 /** The outer waves follow the hold through a lag of this time constant (s): the hit ripples outward. */
 const RIPPLE_S = 0.05;
 
 /** Cone response: roll weight at full push / full suck, cap size at full push / full suck. */
 const ROLL_THIN = 0.3;
 const ROLL_FAT = 0.3;
-const CAP_PUNCH = 0.3;
+const CAP_PUNCH = 0.42;
 const CAP_SUCK = 0.24;
 
-/**
- * Below this belly (logo units, ≈1.4px at 640px) a wave fades out, so a
- * crescent squeezed to nothing mid-transit leaves no hairline. Only ever a
- * hairline: the fade follows the width actually drawn, so a crescent with real
- * body is always solid.
- */
-const WAVE_SEEN = 3;
 /** Seconds to cross-fade into a beat (or the held shot) from wherever the hold was. */
 const ARM_S = 0.12;
 /** Interrupted exit: the cone relaxes to rest with this time constant (s). */
@@ -128,7 +127,7 @@ const T = {
   bloom: [0.29, 0.98], // ...and the cap blooms out of it, through the closing roll
   draw: [0.15, 1], // the driver forms drawn in, then opens to full size
 } as const;
-const PART = 0.12;
+const PART = 0.03;
 const DRAW = 0.12;
 const BLOOM_OVER = 0.3;
 /**
@@ -230,24 +229,15 @@ function strokeAt(a: number, head: boolean, rg: Ring, out: Vec) {
 
 interface WaveData {
   role: "wave";
-  /** Rest crescent: apex distance, own radius, half-span (deg), belly, profile exponent. */
-  X: number;
-  rho: number;
-  a: number;
-  T: number;
-  pow: number;
-  side: number;
   /** 0 = inner wave (L1/R1), 1 = outer (L0/R0). */
   slot: number;
-  /** Rest-crescent coordinates per point: along (0..1), across (0 outer edge … 1 inner), belly profile. */
-  s: Float64Array;
-  f: Float64Array;
-  prof: Float64Array;
-  /** The logo point in polar form about the centre (radius, angle rad). */
-  lr: Float64Array;
-  la: Float64Array;
-  /** The logo arc's radial weight at its apex — what a wave's body blends toward on the way home. */
-  logoW: number;
+  /** Each rest point about the centre: angle (rad), radius, the middle of the band along its ray, angle from the apex (rad). */
+  th: Float64Array;
+  r: Float64Array;
+  mid: Float64Array;
+  off: Float64Array;
+  cs: Float64Array;
+  sn: Float64Array;
 }
 
 /** The logo's L2/R2 crescent as a half ellipse (see bass.mjs): apex distance, semi-axes, half-span, belly, profile, tip reach. */
@@ -308,7 +298,7 @@ function pieceData(piece: MorphPiece, logo: readonly number[]): PieceData {
   const m = piece.meta;
   const pts = piece.pts;
   const role = m?.role;
-  if (role === "wave") d = waveData(m, pts, logo);
+  if (role === "wave") d = waveData(m, pts);
   else if (role === "roll") d = rollData(m, pts);
   else if (role === "cap") d = capData(m, piece.origin, logo);
   else throw new Error(`bass: unknown piece role "${String(role)}" — run npm run icons`);
@@ -317,53 +307,57 @@ function pieceData(piece: MorphPiece, logo: readonly number[]): PieceData {
   return d;
 }
 
-function waveData(m: MorphMeta | undefined, pts: readonly number[], logo: readonly number[]): WaveData {
-  const X = need(m, "X");
-  const rho = need(m, "rho");
-  const a = need(m, "a");
-  const Tw = need(m, "T");
-  const pow = need(m, "pow");
-  const side = need(m, "side");
+function waveData(m: MorphMeta | undefined, pts: readonly number[]): WaveData {
   const N = pts.length >> 1;
-  const kx = CX + (X - rho) * Math.cos(side * D);
-  const ky = CY + (X - rho) * Math.sin(side * D);
   const d: WaveData = {
     role: "wave",
-    X,
-    rho,
-    a,
-    T: Tw,
-    pow,
-    side,
     slot: need(m, "slot"),
-    s: new Float64Array(N),
-    f: new Float64Array(N),
-    prof: new Float64Array(N),
-    lr: new Float64Array(N),
-    la: new Float64Array(N),
-    logoW: 0,
+    th: new Float64Array(N),
+    r: new Float64Array(N),
+    mid: new Float64Array(N),
+    off: new Float64Array(N),
+    cs: new Float64Array(N),
+    sn: new Float64Array(N),
   };
-  let lo = Infinity;
-  let hi = -Infinity;
+  // Which way the crescent bulges: its apex direction from the centre.
+  let mx = 0;
+  for (let k = 0; k < N; k++) mx += pts[2 * k] - CX;
+  const apex = mx < 0 ? Math.PI : 0;
   for (let k = 0; k < N; k++) {
-    const x = pts[2 * k];
-    const y = pts[2 * k + 1];
-    const th = wrap180(Math.atan2(y - ky, x - kx) / D - side);
-    const r = Math.hypot(x - kx, y - ky);
-    const s = clamp01((th + a) / (2 * a));
-    const pr = Math.sin(Math.PI * s) ** pow;
-    const belly = Tw * pr;
-    d.s[k] = s;
-    d.prof[k] = pr;
-    d.f[k] = belly > 1e-6 ? clamp01((rho - r) / belly) : 0;
-    d.lr[k] = Math.hypot(logo[2 * k] - CX, logo[2 * k + 1] - CY);
-    d.la[k] = Math.atan2(logo[2 * k + 1] - CY, logo[2 * k] - CX);
-    if (Math.abs(wrapPi(d.la[k] - side * D)) < 8 * D) {
-      lo = Math.min(lo, d.lr[k]);
-      hi = Math.max(hi, d.lr[k]);
+    const x = pts[2 * k] - CX;
+    const y = pts[2 * k + 1] - CY;
+    const th = Math.atan2(y, x);
+    const c = Math.cos(th);
+    const sn = Math.sin(th);
+    // The band's inner and outer edge along this ray: every crossing of the outline.
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let j = 0; j < N; j++) {
+      const j2 = (j + 1) % N;
+      const ax = pts[2 * j] - CX;
+      const ay = pts[2 * j + 1] - CY;
+      const bx = pts[2 * j2] - CX;
+      const by = pts[2 * j2 + 1] - CY;
+      // ray (c, sn)·t meets segment a + (b − a)·u
+      const ex = bx - ax;
+      const ey = by - ay;
+      const den = ex * sn - ey * c;
+      if (Math.abs(den) < 1e-9) continue;
+      const u = (ay * c - ax * sn) / den;
+      if (u < 0 || u > 1) continue;
+      const t = (ax + ex * u) * c + (ay + ey * u) * sn;
+      if (t <= 0) continue;
+      lo = Math.min(lo, t);
+      hi = Math.max(hi, t);
     }
+    const r = Math.hypot(x, y);
+    d.th[k] = th;
+    d.r[k] = r;
+    d.mid[k] = hi > lo ? (lo + hi) / 2 : r;
+    d.off[k] = Math.abs(wrapPi(th - apex));
+    d.cs[k] = c;
+    d.sn[k] = sn;
   }
-  d.logoW = hi > lo ? hi - lo : WAVE_SEEN;
   return d;
 }
 
@@ -543,15 +537,13 @@ interface State {
   out: boolean;
   // per piece, set in piece() for point() / blend()
   d: PieceData | null;
-  /** Wave: live crescent centre, radius, half-span (rad), belly, side (rad). */
-  wkx: number;
-  wky: number;
-  wrho: number;
-  wa: number;
-  wT: number;
-  wside: number;
-  /** Opacity of the current piece. */
-  alpha: number;
+  /** Seconds the woofer has been on screen (drives the ripple). */
+  time: number;
+  /** Wave: live radial scale, band weight, ripple height (logo units) and phase. */
+  wsc: number;
+  wth: number;
+  wrip: number;
+  wph: number;
   /** Roll: live light (deg), weights, jolt. */
   light: number;
   w0: number;
@@ -583,13 +575,11 @@ const initState = (): State => ({
   uv: 0,
   out: false,
   d: null,
-  wkx: CX,
-  wky: CY,
-  wrho: 1,
-  wa: 0,
-  wT: 0,
-  wside: 0,
-  alpha: 1,
+  time: 0,
+  wsc: 1,
+  wth: 1,
+  wrip: 0,
+  wph: 0,
   light: 0,
   w0: 0,
   w1: 0,
@@ -608,13 +598,11 @@ const initState = (): State => ({
 function live(s: State, d: PieceData, h: Float64Array) {
   if (d.role === "wave") {
     // The jolt carries the air with it, amplified: drawn in on the breath, blasted out on the kick.
-    const reach = d.X * (1 + WAVE_PULSE * (h[SCALE] - 1)) - d.rho;
-    s.wside = d.side * D;
-    s.wkx = CX + reach * Math.cos(s.wside);
-    s.wky = CY + reach * Math.sin(s.wside);
-    s.wrho = d.rho;
-    s.wa = d.a * D;
-    s.wT = d.T * h[AIR];
+    s.wsc = 1 + WAVE_PULSE[d.slot] * (h[SCALE] - 1);
+    s.wth = 1 + WAVE_SWELL * (h[AIR] - 1);
+    // The cone's excursion shivers along each arc, running from the apex out to the tips.
+    s.wrip = RIPPLE * Math.abs(h[PUSH]);
+    s.wph = s.time * RIPPLE_HZ * 2 * Math.PI + d.slot * 1.3;
     return;
   }
   const kick = Math.max(h[PUSH], 0);
@@ -640,11 +628,11 @@ function live(s: State, d: PieceData, h: Float64Array) {
 /** Rest point → live point, from the parameters live() stashed. */
 function livePoint(s: State, d: PieceData, x: number, y: number, k: number, out: Vec) {
   if (d.role === "wave") {
-    // Crescent-local coordinates are invariant; the crescent's own parameters follow its age.
-    const ang = s.wside - s.wa + 2 * s.wa * d.s[k];
-    const r = s.wrho - d.f[k] * s.wT * d.prof[k];
-    out[0] = s.wkx + r * Math.cos(ang);
-    out[1] = s.wky + r * Math.sin(ang);
+    // The logo's own arc, pushed out along its rays, its band swelled, a ripple running through it.
+    const mid = d.mid[k];
+    const r = mid * s.wsc + (d.r[k] - mid) * s.wth + s.wrip * Math.sin(RIPPLE_K * d.off[k] - s.wph);
+    out[0] = CX + r * d.cs[k];
+    out[1] = CY + r * d.sn[k];
   } else if (d.role === "roll") {
     // Same place across the stroke, live weight (light swung, cone pushed), whole driver jolted.
     const w = ringW(d.ang[k], s.light, s.w0, s.w1) * d.env[k];
@@ -722,6 +710,7 @@ export const bass = defineMorph<State>({
   },
 
   frame(s, _t, dt, ctx) {
+    s.time += dt;
     // ---- transit clock: real time, its pace eased through a turn-round and into either end ----
     const pace = Math.min(1, Math.max(0.25, (ctx.leaving ? s.u : 1 - s.u) / END_EASE));
     s.uv += ((ctx.leaving ? -pace / OUT_S : pace / IN_S) - s.uv) * (dt ? 1 - Math.exp(-dt / TURN_S) : 0);
@@ -791,11 +780,8 @@ export const bass = defineMorph<State>({
         s.g = win(u, T.waves);
         s.m = 1 + PART * hump(u, T.part);
       }
-      // Fade by the body actually drawn: only a (nearly) zero-width wave is ever see-through.
-      s.alpha = smooth((s.g * s.wT + (1 - s.g) * d.logoW) / WAVE_SEEN);
       return;
     }
-    s.alpha = 1;
 
     if (d.role === "roll") {
       const q = s.out ? outClock(u, OUT.roll) : u;
@@ -832,18 +818,9 @@ export const bass = defineMorph<State>({
       return;
     }
     if (d.role === "wave") {
-      // Polar sweep about the centre, so arcs glide round instead of cutting chords.
-      const lr = d.lr[k];
-      const la = d.la[k];
-      const dx = tx - CX;
-      const dy = ty - CY;
-      let da = Math.atan2(dy, dx) - la;
-      if (da > Math.PI) da -= 2 * Math.PI;
-      else if (da < -Math.PI) da += 2 * Math.PI;
-      const r = (lr + (Math.hypot(dx, dy) - lr) * s.g) * s.m;
-      const a = la + da * s.g;
-      out[0] = CX + r * Math.cos(a);
-      out[1] = CY + r * Math.sin(a);
+      // The waves are the logo's own arcs: they just pick up the live motion (and part a touch) as the woofer forms.
+      out[0] = CX + (lx - CX + (tx - lx) * s.g) * s.m;
+      out[1] = CY + (ly - CY + (ty - ly) * s.g) * s.m;
       return;
     }
     if (d.role === "roll") {
@@ -866,8 +843,6 @@ export const bass = defineMorph<State>({
     out[0] = s.ccx + (tx - s.ccx) * s.g;
     out[1] = s.ccy + (ty - s.ccy) * s.g;
   },
-
-  opacity: (s) => s.alpha,
 
   // Natural end: play on to the end of this beat, draw one last breath and fire —
   // the morph home starts on the snap of the kick.

@@ -2,37 +2,39 @@ import { animate, type AnimationPlaybackControls } from "framer-motion";
 import { defineMorph } from "./types";
 
 /**
- * Cassette: the logo's inner arcs gather inside a brush tape shell, the case
- * clacks shut, and they wind into two reels that play — fast, wobbling,
- * pumping on the beat. Then a tape stop lines every crescent back up, they
- * unwind into the logo's arcs inside the shell, and the case pops open home.
+ * Cassette: the logo's outer arcs close into a roomy brush tape shell and its
+ * head bridge, the inner arcs gather inside, the case clacks shut, and they
+ * wind into two small reels that play — an easy, unhurried roll with a little
+ * wow, leaning into the beat. Then a tape stop lines every crescent back up,
+ * they unwind into the logo's arcs inside the shell, and the case pops open
+ * home.
  *
  * Every reel crescent turns on its hub. One tape position `x` drives them all,
- * each layer at an integer multiple of it (outer 2×, middle 3×, inner 4×), so
- * the layers swirl apart into a vortex and keep clicking back into the logo
- * "C" — and when `x` lands on a whole turn they all line up at once.
+ * each layer at an integer multiple of it (outer 2×, inner 3×), so the layers
+ * swirl apart and keep clicking back into the logo "C" — and when `x` lands on
+ * a whole turn they all line up at once.
  */
 
 /** Turns of each reel layer per turn of the tape (layer 0 = outer, L1/R1). */
-const RATIO = [2, 3, 4];
+const RATIO = [2, 3];
 /**
  * Where each layer rests while unwound, as a fraction of the way from its logo
  * arc to its reel: the logo's arcs nested inside the shell.
  */
-const BLOOM = [0.78, 0.62, 0.46];
+const BLOOM = [0.6, 0.45];
 /** While unwound, the arcs also tuck this much toward the middle to clear the shell. */
 const TUCK = 0.12;
 /** Tape speed while playing, degrees of `x` per second. */
-const PLAY = 270;
+const PLAY = 150;
 /** The motor slams in this much faster, then settles to PLAY. */
-const KICK = 1.9;
+const KICK = 1.5;
 /** How quickly the motor settles to speed (1/s). */
-const MOTOR = 2.4;
+const MOTOR = 1.6;
 /** Wow (slow drift) and flutter (fast shimmer) on the tape speed. */
-const WOW = { amp: 0.18, hz: 0.6 };
-const FLUTTER = { amp: 0.06, hz: 6.5 };
+const WOW = { amp: 0.12, hz: 0.45 };
+const FLUTTER = { amp: 0.03, hz: 6.5 };
 /** Beat: reels surge and the shell thumps on every kick. */
-const BEAT = { period: 0.5, decay: 0.09, surge: 0.7, thump: 0.04 };
+const BEAT = { period: 0.75, decay: 0.16, surge: 0.35, thump: 0.018 };
 /** Tape stop: a planned slow-down that lands every layer on a whole turn. */
 const STOP_S = 0.85;
 /** How far into a natural stop the reels start unwinding into arcs. */
@@ -94,8 +96,8 @@ interface State {
 }
 
 const TAU = Math.PI * 2;
-/** Reel layer of a piece index (pieces 2..7), or -1 for the shell. */
-const layerOf = (i: number) => (i < 2 ? -1 : (i >> 1) - 1);
+/** Reel layer of a piece index (pieces 4..7), or -1 for the shell (0, 1) and the head bridge (2, 3). */
+const layerOf = (i: number) => (i < 4 ? -1 : (i >> 1) - 2);
 
 /**
  * Plan a stop from (x0, v0) that lands on a whole turn: cubic Hermite with
@@ -144,7 +146,7 @@ function stopTape(s: State, nominal: number) {
     s.phase = "stop";
     // Anchor every fully shown crescent to its own landing turn, so what is
     // left to turn only ever shrinks to zero — unwinding can't spin it back.
-    for (let i = 2; i < 8; i++) if (s.share[i] === 1) s.base[i] = RATIO[layerOf(i)] * s.stop.land;
+    for (let i = 4; i < 8; i++) if (s.share[i] === 1) s.base[i] = RATIO[layerOf(i)] * s.stop.land;
   } else if (s.phase === "load") {
     s.phase = "stopped";
   }
@@ -228,8 +230,10 @@ export const cassette = defineMorph<State>({
 
     const layer = layerOf(f.i);
     if (layer < 0) {
-      // Shell (rendered first): record progress, shut → press play, thump.
       s.reel = false;
+      // The head bridge rides the shell's thump.
+      if (f.i > 1) return;
+      // Shell (rendered first): record progress, shut → press play, thump.
       s.cx = f.piece.origin[0];
       s.shell = Math.min(Math.max(f.p, 0), 1.15);
       if (s.phase === "load" && !f.leaving && f.p >= SHUT) {

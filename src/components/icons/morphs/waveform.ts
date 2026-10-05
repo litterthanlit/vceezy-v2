@@ -1,33 +1,29 @@
 import { defineMorph } from "./types";
 
 // ---- groove -----------------------------------------------------------------
-// A tiny step sequencer drives the bars like a level meter on loud music.
-// Times are seconds on the pattern clock (0 = the morph started).
+// A small drum pattern feeds the bars, and each bar reads it like a spectrum
+// analyser does: a fast attack and a slow exponential release, no bounce
+// (see https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/smoothingTimeConstant).
+// The level is a smooth function of the bar's position, so neighbouring bars
+// move together the way adjacent frequency bands do. Times are seconds on the
+// pattern clock (0 = the morph started).
 
-const BEAT = 0.4; // 150 bpm
-const STEP = BEAT / 4; // sixteenths
-const DROP = 0.26; // first downbeat: lands as the outer ring reaches the line
-const PHRASE = 24; // steps per phrase (6 beats); the last beat is a fill
-const LOOKBACK = 10; // steps of history that still ring out
+const BEAT = 0.5; // 120 bpm
+const STEP = BEAT / 2; // eighths
+const DROP = 0.32; // first downbeat: lands as the outer ring reaches the line
+const PHRASE = 12; // steps per phrase (6 beats); the last beat is a fill
+const LOOKBACK = 8; // steps of history that still ring out
 const DOT = 0.07; // bar height in silence (fraction of full scale): a flat dash
-const RIPPLE = 0.018; // kicks travel outward from the centre, one ring per RIPPLE s
+const RIPPLE = 0.025; // kicks travel outward from the centre, one ring per RIPPLE s
 const CX = 667; // logo centre x
 
 // Logo piece order [L0, R0, L1, R1, L2, R2, L3, R3] → ring (0 = innermost), slot (left → right)
 const RING = [3, 3, 2, 2, 1, 1, 0, 0];
 const SLOT = [0, 7, 1, 6, 2, 5, 3, 4];
 
-// Per ring, innermost first
-const KICK = [1.2, 1, 0.72, 0.38];
-const CRASH = [1.15, 1.1, 1.04, 0.98];
-const SNARE = [0.4, 0.65, 0.95, 1.1];
-const PAD = [0.08, 0.12, 0.16, 0.2];
-const HIT = [0.34, 0.42, 0.5, 0.56]; // chance per sixteenth that a bar gets a hit of its own
-
-// Meter: a stiff, underdamped spring per bar — instant attack with overshoot, then release
-const K = 2400;
-const C = 40;
-const SUBSTEPS = 4;
+/** Meter ballistics: rise and fall time constants (s). */
+const ATTACK = 0.045;
+const RELEASE = 0.28;
 
 const hash = (a: number, b: number) => {
   let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x7f4a, 0xc2b2ae35);
@@ -72,6 +68,10 @@ function level(s: State, i: number, c: number) {
   if (c < DROP) return DOT * (DROP - c < 0.07 ? 0.6 : 1); // silence, with an inhale right before the drop
   const ring = RING[i];
   const slot = SLOT[i];
+  // −1 … 1 across the bars: the centre is the low end, where the kick lives
+  const u = (slot - 3.5) / 3.5;
+  const centre = 1 - 0.55 * u * u;
+  const edge = 0.35 + 0.65 * u * u;
   const n = Math.min(Math.floor((c - DROP) / STEP), s.stop);
   let kick = 0;
   let duck = 0;
@@ -79,41 +79,31 @@ function level(s: State, i: number, c: number) {
   for (let j = Math.max(0, n - LOOKBACK); j <= n; j++) {
     const age = c - (DROP + j * STEP);
     const b = j % PHRASE;
-    const r = hash(j, slot);
+    const a = age - ring * RIPPLE;
+    if (a < 0) continue;
     if (b === 0) {
-      // crash on the one: everything slams, rippling out from the centre
-      const a = age - ring * RIPPLE;
-      if (a >= 0) perc += CRASH[ring] * (0.9 + 0.15 * r) * Math.exp(-a / (j === s.stop ? 0.08 : 0.14));
+      // the one: a soft crash lifts every bar, rippling out from the centre
+      perc += 0.9 * (0.85 + 0.15 * centre) * Math.exp(-a / (j === s.stop ? 0.18 : 0.3));
+      duck += Math.exp(-a / 0.3);
       continue;
     }
-    if ((b & 3) === 0) {
-      const a = age - ring * RIPPLE;
-      if (a >= 0) {
-        kick += KICK[ring] * (0.85 + 0.25 * r) * Math.exp(-a / 0.08);
-        duck += Math.exp(-a / 0.16);
-      }
+    if (b % 2 === 0) {
+      kick += 0.95 * centre * (0.9 + 0.1 * hash(j, 0)) * Math.exp(-a / 0.14);
+      duck += Math.exp(-a / 0.25);
+    } else if (b >= PHRASE - 2) {
+      // fill: a sweep rising left → right into the next downbeat
+      perc += 0.55 * (0.4 + 0.6 * (slot / 7)) * Math.exp(-age / 0.12);
+    } else if (b % 4 === 3) {
+      // offbeat snare: the outer bars answer the kick
+      perc += 0.55 * edge * Math.exp(-age / 0.14);
     }
-    if (b >= PHRASE - 4) {
-      // fill: a roll sweeping left → right into the next downbeat
-      const at = (b - (PHRASE - 4)) * 2;
-      if (slot === at || slot === at + 1) perc += 1.05 * Math.exp(-age / 0.06);
-      continue;
-    }
-    if (b % 8 === 4) {
-      // backbeat snare, hitting from the outside in
-      const a = age - (3 - ring) * 0.02;
-      if (a >= 0) perc += SNARE[ring] * (0.6 + 0.4 * r) * Math.exp(-a / 0.07);
-    }
-    // every bar also bounces on its own: random sixteenth hits, full range, quick release
-    if (r < HIT[ring]) perc += (0.35 + 0.7 * hash(slot, j)) * Math.exp(-age / 0.055);
   }
-  // pads + a bassline drifting across the bars, ducking under every kick (sidechain pump)
-  const wob = 0.5 + 0.5 * Math.sin(c * 14 + slot * 1.7) * Math.sin(c * 8.3 + slot * 2.9);
-  const d = slot - (3.5 + 4 * Math.sin(c * Math.PI * 1.25));
-  const pad = (PAD[ring] * (0.3 + 1.1 * wob) + 0.18 * Math.exp(-d * d * 0.4)) * (1 - 0.95 * Math.min(duck, 1));
-  const bed = c < s.quietAt ? 1 : Math.exp(-(c - s.quietAt) / 0.07);
+  // the music between hits: a smooth spectrum drifting across the bars, ducking under every kick
+  const flow = 0.5 + 0.5 * Math.sin(c * 2.6 + slot * 0.75) * Math.sin(c * 1.7 - slot * 0.5);
+  const body = (0.05 + 0.32 * flow * flow) * (0.6 + 0.4 * centre) * (1 - 0.75 * Math.min(duck, 1));
+  const bed = c < s.quietAt ? 1 : Math.exp(-(c - s.quietAt) / 0.12);
   s.kick[i] = kick;
-  return DOT * (1 - 0.4 * bed) + bed * pad + kick + perc;
+  return DOT * (1 - 0.4 * bed) + bed * body + kick + perc;
 }
 
 /** Cut the music where it is: nothing new fires, everything rings out to the flat line. */
@@ -124,17 +114,19 @@ function cut(s: State) {
 
 /**
  * Waveform. The logo flattens onto its centre line like an oscilloscope at
- * rest, the line breaks into dashes, and on the downbeat they slam up into
- * thin bars riding a 150 bpm groove: kicks spike the centre and ripple outward
- * while the outer bars duck and swell back, snares pop the edges, every bar
- * flicks on its own sixteenths, and a fill sweeps across into a closing
- * crash. The bars ring out to the flat line and the logo opens back out of it.
+ * rest, the line breaks into dashes, and on the downbeat they rise into bars
+ * reading a 120 bpm groove like a spectrum analyser: kicks lift the centre and
+ * ripple outward while the music between them drifts across the bars and
+ * ducks under each kick, offbeat snares answer from the edges, and a fill
+ * sweeps across into a closing crash. Every bar rises fast and falls slowly,
+ * with no bounce. The bars ring out to the flat line and the logo opens back
+ * out of it.
  */
 export const waveform = defineMorph<State>({
-  spring: { stiffness: 640, damping: 40 },
+  spring: { stiffness: 380, damping: 34 },
   // the flattening logo melts into beads on a liquid trace, then snaps apart crisp
   fx: { goo: 0.7 },
-  stagger: 0.04,
+  stagger: 0.06,
   // Minimum hold; beforeLeave then plays on to the end of the phrase, so the exit lands on the beat.
   holdMs: 1600,
   init: () => ({
@@ -159,14 +151,13 @@ export const waveform = defineMorph<State>({
   frame(s, t, dt) {
     const c = (s.c = t - s.t0);
     s.dir += ((s.leaving ? 1 : 0) - s.dir) * (1 - Math.exp(-dt / 0.06));
-    const hs = dt / SUBSTEPS;
     for (let i = 0; i < 8; i++) {
       const e = level(s, i, c);
       const target = e < 0.85 ? e : 0.85 + 0.15 * Math.tanh((e - 0.85) / 0.15);
-      for (let k = 0; k < SUBSTEPS; k++) {
-        s.v[i] += (K * (target - s.h[i]) - C * s.v[i]) * hs;
-        s.h[i] += s.v[i] * hs;
-      }
+      const prev = s.h[i];
+      const tau = target > prev ? ATTACK : RELEASE;
+      s.h[i] += (target - prev) * (dt ? 1 - Math.exp(-dt / tau) : 0);
+      s.v[i] = dt ? (s.h[i] - prev) / dt : 0;
     }
     if (s.release && c >= s.releaseAt) {
       s.release();
@@ -193,7 +184,7 @@ export const waveform = defineMorph<State>({
     s.sy = h;
     // squash and stretch: short bars spread into dashes, tall or fast ones thin out
     const w = h < 1 ? 1 + 0.6 * (1 - h) ** 3 : 1 - 0.4 * (h - 1);
-    s.sx = w / (1 + 0.01 * Math.abs(s.v[f.i]) * gate);
+    s.sx = w / (1 + 0.04 * Math.abs(s.v[f.i]) * gate);
     // kicks shove the bars outward from the centre a touch
     s.dx = (f.piece.origin[0] - CX) * 0.035 * Math.min(s.kick[f.i], 1) * gate;
     // Arriving, the logo flattens onto the centre line first, then the line breaks into bars.
@@ -222,7 +213,7 @@ export const waveform = defineMorph<State>({
     const end = Math.max(PHRASE, Math.ceil((now + 1) / PHRASE) * PHRASE);
     s.stop = end;
     s.quietAt = DROP + end * STEP;
-    s.releaseAt = s.quietAt + 0.25;
+    s.releaseAt = s.quietAt + 0.45;
     return new Promise<void>((resolve) => (s.release = resolve));
   },
   // Interrupted (or after the crash): cut the music and fold straight back.
