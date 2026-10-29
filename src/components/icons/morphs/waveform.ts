@@ -1,44 +1,61 @@
 import type { MorphPiece } from "../logo-morph-data";
 import { bead, dotPose, dotRow, meltOf, need, needList, placeDot, type DotPose, type DotRow } from "./dots";
-import { CENTER } from "./fx";
 import { defineMorph } from "./types";
 
-const [CX] = CENTER;
-
 // ---- groove -----------------------------------------------------------------
-// A small drum pattern feeds the bars, and each bar reads it like a spectrum
-// analyser does: a fast attack and a slow exponential release, no bounce
-// (see https://developer.mozilla.org/en-US/docs/Web/API/AnalyserNode/smoothingTimeConstant).
-// The level is a smooth function of the bar's position, so neighbouring bars
-// move together the way adjacent frequency bands do, under a bell across the
-// cluster: the middle stands tall, the sides stay lower. Over it all runs a
-// voice: words of tall bars drifting across, with runs of dots between them.
-// Times are seconds on the pattern clock (0 = the morph started).
+// A small drum pattern plays the bars the way Siri's wave plays a voice. Every
+// hit launches lobes: sine crests a few bars wide, pinched to a point at each
+// end, that swell in about a tenth of a second and die away over a few
+// tenths. Most hits split into two lobes that run apart, so the lobes slide
+// sideways, bounce off the ends of the cluster and cross the lobes of other
+// hits, adding up where they meet. Under the hits two slow lobes wander back
+// and forth, so the wave keeps flowing between beats. A bar's level is the sum
+// of the lobes over it, under a bell across the cluster: the middle stands
+// tall and the ends pinch down toward dots. Every lobe is a closed-form
+// function of the pattern clock, so the motion is fast but can't jitter.
+// Times are seconds on the pattern clock (0 = the morph started); places are
+// u, −1 … 1 across the bars.
 
 const BEAT = 0.5; // 120 bpm
 const STEP = BEAT / 2; // eighths
 const DROP = 0.32; // first downbeat: lands as the outer ring reaches the line
-const PHRASE = 12; // steps per phrase (6 beats); the last beat is a fill
-const LOOKBACK = 8; // steps of history that still ring out
-const RIPPLE = 0.09; // s for a kick to travel from the centre bars out to the edges
+const PHRASE = 12; // steps per phrase (6 beats); the last eighth is a fill
 const BARS = 32; // four per piece; slot 0 … 31 left → right (see scripts/icons/morphs/waveform.mjs)
 const MID = (BARS - 1) / 2;
-/** Loudness across the cluster (u = −1 … 1): the centre bars stand tall, the sides stay lower. */
-const bell = (u: number) => 0.4 + 0.6 * Math.exp(-2.4 * u * u);
-/** Overall drive: the music sits high in the meter, so hits press into the soft clip. */
-const GAIN = 1.4;
 /** Levels soft-clip from here up toward full scale (1), which fits the viewBox. */
 const KNEE = 0.8;
-/** How much a hit can vary from band to band (fraction). */
-const GRAIN = 0.22;
+/** Levels are raised to this power, so the quiet between lobes sinks toward dots and each lobe stands apart. */
+const CONTRAST = 1.3;
+/** Meter smoothing, rise and fall (s): keeps the bars continuous when the clock restarts on re-entry. */
+const ATTACK = 0.03;
+const RELEASE = 0.07;
 
-/** Meter ballistics: rise and fall time constants (s). */
-const ATTACK = 0.045;
-const RELEASE = 0.28;
+/** Rise time constant of a lobe (s): it swells to its top in about a tenth of a second, starting flat so it never kicks. */
+const RISE = 0.045;
+/** How fast a split's two lobes run apart (u/s), and how much that varies from hit to hit. */
+const SPLIT = 1.7;
+const SPLIT_VARY = 0.5;
 
-/** Voice: bars per second the words drift (right → left), and their mean length in bars. */
-const DRIFT = 4;
-const WORD = 3;
+/** A voice of the pattern: what its hit launches. */
+interface Hit {
+  /** Height of the lobes together, before they part. */
+  a: number;
+  /** Half-width of each lobe (u). */
+  w: number;
+  /** How fast it dies away (s). */
+  fall: number;
+}
+const ONE: Hit = { a: 1.3, w: 0.5, fall: 0.42 };
+/** The closing crash dies faster, so the bars are dots again by the time the logo opens. */
+const LAST: Hit = { ...ONE, fall: 0.22 };
+const KICK: Hit = { a: 1.5, w: 0.3, fall: 0.36 };
+const SNARE: Hit = { a: 1.3, w: 0.26, fall: 0.3 };
+const HAT: Hit = { a: 0.7, w: 0.2, fall: 0.2 };
+/** The fill is one lobe that sweeps in from the left into the next downbeat, at FILL_V u/s. */
+const FILL: Hit = { a: 0.9, w: 0.3, fall: 0.3 };
+const FILL_V = 3;
+/** Steps of history that still ring out: by then even the longest fall has died to 0.2% of its top. */
+const LOOKBACK = 10;
 
 const hash = (a: number, b: number) => {
   let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x7f4a, 0xc2b2ae35);
@@ -51,19 +68,43 @@ const smooth = (p: number, a: number, b: number) => {
   return u * u * (3 - 2 * u);
 };
 
-/** Smooth 1-D value noise (0..1): continuous in z, so a bar sampling it as it drifts never jumps. */
-const noise = (z: number, seed: number) => {
-  const i = Math.floor(z);
-  const f = z - i;
-  return hash(i, seed) + (hash(i + 1, seed) - hash(i, seed)) * f * f * (3 - 2 * f);
+/** Siri's attenuation: flat through the middle, pinched to nothing by x = ±2. */
+const att = (x: number) => (4 / (4 + x ** 4)) ** 4;
+/** Loudness across the cluster: the middle stands tall, the ends pinch down toward dots. */
+const bell = (u: number) => 0.06 + 0.94 * att(1.5 * u);
+
+/** A lobe's profile across its width (d = −1 … 1): a sine crest, pinched to a point at each end. */
+const crest = (d: number) => (d > -1 && d < 1 ? Math.cos((Math.PI / 2) * d) : 0);
+
+/** A lobe's height `a` s after launch, peaking at 1: (1 − e^(−a/RISE))² e^(−a/fall), normalised. */
+function swell(a: number, fall: number) {
+  if (a <= 0) return 0;
+  const r = RISE / fall;
+  const x = r / (2 + r); // the envelope peaks where e^(−a/RISE) = x
+  return ((1 - Math.exp(-a / RISE)) ** 2 * Math.exp(-a / fall)) / ((1 - x) ** 2 * x ** r);
+}
+
+/** Folds a place onto −1 … 1 as if it bounced off both ends. */
+const fold = (p: number) => {
+  const q = (((p + 1) % 4) + 4) % 4;
+  return q < 2 ? q - 1 : 3 - q;
 };
 
-/** The voice at a bar (0..1): words of uneven syllables separated by silence, drifting across. */
-function voice(slot: number, c: number) {
-  const z = slot + c * DRIFT;
-  const word = smooth(noise(z / WORD, 1), 0.36, 0.52);
-  const syllable = smooth(0.6 * noise(z * 0.9, 2) + 0.4 * noise(z * 2.1, 3), 0.2, 0.8);
-  return word * (0.12 + 0.88 * syllable);
+/** One lobe: launched `at` at place x, sliding at v (u/s), with its hit's height, half-width and fall. */
+interface Lobe {
+  at: number;
+  x: number;
+  v: number;
+  a: number;
+  w: number;
+  fall: number;
+}
+
+/** The flow under the hits at u: two slow lobes wandering back and forth, breathing. */
+function flow(u: number, c: number) {
+  const a = (0.22 + 0.1 * Math.sin(2.3 * c + 1)) * crest((u - 0.48 * Math.sin(1.15 * c)) / 0.3);
+  const b = (0.18 + 0.1 * Math.sin(1.7 * c)) * crest((u + 0.52 * Math.sin(0.83 * c + 2)) / 0.26);
+  return a + b;
 }
 
 // ---- bars --------------------------------------------------------------------
@@ -99,9 +140,10 @@ interface State {
   dir: number;
   /** Meter level (0 = a dot, 1 = full scale) per bar, by slot. */
   h: Float64Array;
-  /** Kick envelope per bar. */
-  kick: Float64Array;
-  /** Last step allowed to fire, and when the sustained bed falls silent. */
+  /** The lobes still ringing this frame: the first `n` of a fixed pool, refilled in frame(). */
+  lobes: Lobe[];
+  n: number;
+  /** Last step allowed to fire, and when the flow falls silent. */
   stop: number;
   quietAt: number;
   release: (() => void) | null;
@@ -118,49 +160,48 @@ interface State {
   my: number;
 }
 
-/** The music's level for the bar in `slot` at pattern time c, before soft clipping and the voice. */
-function level(s: State, slot: number, c: number) {
-  s.kick[slot] = 0;
-  if (c < DROP) return 0; // silence: a row of dots
-  // −1 … 1 across the bars: the centre is the low end, where the kick lives
-  const u = (slot - MID) / MID;
-  const centre = 1 - 0.55 * u * u;
-  const edge = 0.35 + 0.65 * u * u;
-  const ring = Math.abs(u) * RIPPLE;
-  const n = Math.min(Math.floor((c - DROP) / STEP), s.stop);
-  let kick = 0;
-  let duck = 0;
-  let perc = 0;
-  for (let j = Math.max(0, n - LOOKBACK); j <= n; j++) {
-    const age = c - (DROP + j * STEP);
-    const b = j % PHRASE;
-    const a = age - ring;
-    if (a < 0) continue;
-    // every hit lands a little differently in each band, so the bars never line up into a clean outline
-    const g = 1 - GRAIN * hash(j, slot + 1);
-    if (b === 0) {
-      // the one: a soft crash lifts every bar, rippling out from the centre
-      perc += 0.9 * g * (0.85 + 0.15 * centre) * Math.exp(-a / (j === s.stop ? 0.18 : 0.3));
-      duck += Math.exp(-a / 0.3);
-      continue;
-    }
-    if (b % 2 === 0) {
-      kick += 0.95 * g * centre * (0.9 + 0.1 * hash(j, 0)) * Math.exp(-a / 0.14);
-      duck += Math.exp(-a / 0.25);
-    } else if (b >= PHRASE - 2) {
-      // fill: a sweep rising left → right into the next downbeat
-      perc += 0.55 * g * (0.4 + 0.6 * (slot / (BARS - 1))) * Math.exp(-age / 0.12);
-    } else if (b % 4 === 3) {
-      // offbeat snare: the outer bars answer the kick
-      perc += 0.55 * g * edge * Math.exp(-age / 0.14);
-    }
+function addLobe(s: State, at: number, x: number, v: number, a: number, h: Hit) {
+  const L = s.lobes[s.n++];
+  L.at = at;
+  L.x = x;
+  L.v = v;
+  L.a = a;
+  L.w = h.w;
+  L.fall = h.fall;
+}
+
+/** The lobes step j launched: its hit split into two that run apart, a little unevenly, or the fill's sweep. */
+function launch(s: State, j: number) {
+  const at = DROP + j * STEP;
+  const b = j % PHRASE;
+  const r = (n: number) => hash(j, n);
+  if (b === PHRASE - 1) return addLobe(s, at, -0.9, FILL_V, FILL.a, FILL);
+  // where it lands: the one in the middle, kicks near it, snares out to one side, hats anywhere
+  const side = r(0) < 0.5 ? -1 : 1;
+  const [hit, x] =
+    b === 0
+      ? [j === s.stop ? LAST : ONE, 0]
+      : b % 2 === 0
+        ? [KICK, 0.35 * side * r(1)]
+        : b % 4 === 3
+          ? [SNARE, 0.45 * side]
+          : [HAT, 1.4 * r(1) - 0.7];
+  const share = 0.5 + 0.16 * (2 * r(2) - 1);
+  const v = SPLIT + SPLIT_VARY * r(3);
+  addLobe(s, at, x, v * (1 + 0.15 * r(4)), hit.a * share, hit);
+  addLobe(s, at, x, -v * (1 + 0.15 * r(5)), hit.a * (1 - share), hit);
+}
+
+/** The wave's level at u, before the bell, contrast and soft clip: every ringing lobe there, plus the flow. */
+function level(s: State, u: number, c: number) {
+  let e = 0;
+  for (let i = 0; i < s.n; i++) {
+    const L = s.lobes[i];
+    const a = c - L.at;
+    e += L.a * swell(a, L.fall) * crest((u - fold(L.x + L.v * a)) / L.w);
   }
-  // the music between hits: a smooth spectrum drifting across the bars, ducking under every kick
-  const flow = 0.5 + 0.5 * Math.sin(c * 2.6 + u * 2.6) * Math.sin(c * 1.7 - u * 1.75);
-  const body = (0.3 + 0.5 * flow) * (0.6 + 0.4 * centre) * (1 - 0.6 * Math.min(duck, 1));
-  const bed = c < s.quietAt ? 1 : Math.exp(-(c - s.quietAt) / 0.12);
-  s.kick[slot] = kick;
-  return GAIN * bell(u) * (bed * body + kick + perc);
+  const quiet = c < s.quietAt ? 1 : Math.exp(-(c - s.quietAt) / 0.12);
+  return e + quiet * smooth(c, DROP, DROP + 0.3) * flow(u, c);
 }
 
 /** Cut the music where it is: nothing new fires, everything rings out to the row of dots. */
@@ -172,13 +213,12 @@ function cut(s: State) {
 /**
  * Waveform. The logo flattens onto its centre line like an oscilloscope at
  * rest, the line breaks into a row of dots (four per crescent), and on the
- * downbeat they rise into tall round-ended bars, highest in the middle,
- * reading a 120 bpm groove like a spectrum analyser: kicks lift the centre and
- * ripple outward while the music between them drifts across the bars as words
- * and gaps and ducks under each kick, offbeat snares answer from the edges,
- * and a fill sweeps across into a closing crash. Every bar rises fast and
- * falls slowly, with no bounce. The bars ring out to dots and the logo opens
- * back out of the line.
+ * downbeat they rise into tall round-ended bars, highest in the middle, and
+ * play a 120 bpm groove like Siri's wave seen as a bar meter: each hit swells
+ * a lobe of bars that splits in two, the halves sliding apart, bouncing off
+ * the ends and crossing the lobes of other hits, while a slow flow wanders
+ * underneath; a fill sweeps across into a closing crash. The bars ring out
+ * to dots and the logo opens back out of the line.
  */
 export const waveform = defineMorph<State>({
   spring: { stiffness: 380, damping: 34 },
@@ -193,7 +233,8 @@ export const waveform = defineMorph<State>({
     leaving: false,
     dir: 0,
     h: new Float64Array(BARS),
-    kick: new Float64Array(BARS),
+    lobes: Array.from({ length: 2 * (LOOKBACK + 1) }, () => ({ at: 0, x: 0, v: 0, a: 0, w: 1, fall: 1 })),
+    n: 0,
     stop: Infinity,
     quietAt: Infinity,
     release: null,
@@ -210,10 +251,13 @@ export const waveform = defineMorph<State>({
     const c = (s.c = t - s.t0);
     s.melt = meltOf(ctx.progress);
     s.dir += ((s.leaving ? 1 : 0) - s.dir) * (1 - Math.exp(-dt / 0.06));
+    s.n = 0;
+    const now = Math.min(Math.floor((c - DROP) / STEP), s.stop);
+    for (let j = Math.max(0, now - LOOKBACK); j <= now; j++) launch(s, j);
     for (let i = 0; i < BARS; i++) {
-      const e = level(s, i, c);
-      // the voice shapes the soft-clipped level, so loud passages still read as words and gaps
-      const target = (e < KNEE ? e : KNEE + (1 - KNEE) * Math.tanh((e - KNEE) / (1 - KNEE))) * voice(i, c);
+      const u = (i - MID) / MID;
+      const e = c < DROP ? 0 : (bell(u) * level(s, u, c)) ** CONTRAST; // silence before the drop: a row of dots
+      const target = e < KNEE ? e : KNEE + (1 - KNEE) * Math.tanh((e - KNEE) / (1 - KNEE));
       const tau = target > s.h[i] ? ATTACK : RELEASE;
       s.h[i] += (target - s.h[i]) * (dt ? 1 - Math.exp(-dt / tau) : 0);
     }
@@ -239,12 +283,9 @@ export const waveform = defineMorph<State>({
     const bars = (s.bars = barsOf(f.piece));
     const pose = s.pose;
     for (let j = 0; j < bars.slot.length; j++) {
-      const slot = bars.slot[j];
-      const x = bars.row.x[j];
-      pose.h[j] = bars.reach * s.h[slot] * gate;
+      pose.x[j] = bars.row.x[j];
+      pose.h[j] = bars.reach * s.h[bars.slot[j]] * gate;
       pose.s[j] = bead(s.melt, pose.h[j]);
-      // kicks shove the bars outward from the centre a touch
-      pose.x[j] = x + (x - CX) * 0.035 * Math.min(s.kick[slot], 1) * gate;
     }
     // Arriving, the logo flattens onto the centre line first, then the line breaks into dots.
     // Leaving, the bars drop to dots on the line, then each crescent grows out of it as it
