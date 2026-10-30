@@ -1,111 +1,201 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useReducedMotion } from "framer-motion";
+import { LOGO_PATHS, LOGO_VIEWBOX } from "@/components/icons/logo-paths";
+import { GOO_REST, LogoMorph, loadMorphData, type GooFilter } from "@/components/icons/logo-morph";
+import type { MorphName } from "@/components/icons/logo-morph-data";
 
 /**
- * VCEEZY logo — vectorized concentric arcs.
- * On hover, arcs reveal sequentially from innermost outward.
- * Uses framer-motion springs (Emil Kowalski style) for smooth physics.
+ * VCEEZY logo — the exact vector crescents.
+ *
+ * It can morph into music shapes and back: a dancing waveform, a thumping
+ * woofer, an 808 sub wave, a cassette with spinning reels. Each change starts at the innermost
+ * ring and travels outward, and pieces can melt together mid-flight (a goo
+ * filter the engine attaches only while they move). At rest it always
+ * renders the original paths.
+ *
+ *   morph="hover"  (default) plays while hovered, settles back on leave
+ *   morph="loop"   plays continuously while on screen (heroes, loaders)
+ *   morph="click"  each click / tap / Enter steps logo → shape → shape … → logo
+ *   morph={false}  static
+ *
+ * Or drive it from anywhere with `shape`: the logo morphs to that shape and
+ * holds it (live) until `shape` changes; `null` = the logo. For example
+ * `<VceezyLogo shape={isPlaying ? "waveform" : null} />`. A controlled
+ * `shape` overrides the hover/loop behaviour; with morph="click" it reports
+ * clicks through `onShapeChange` and you decide what to show.
+ *
+ * Reduced-motion users always get the static logo.
  */
 
-const ARC_PAIRS = [
-  {
-    left: "M378.102 91.8577C387.247 90.3928 395.239 94.0897 403.124 98.3326C407.955 100.933 418.405 104.504 419.139 110.475C415.442 115.66 384.103 120.854 376.35 122.869C352.039 129.402 327.988 136.869 304.253 145.255C250.361 164.253 167.338 201.393 140.782 255.282C130.333 276.485 128.396 297.107 136.915 319.127C143.371 335.816 151.14 345.62 163.855 358.215C214.343 407.5 286.572 430.59 352.827 450.153C371.027 455.527 389.639 458.021 407.567 463.885C410.675 464.902 410.854 467.938 408.965 470.441C400.911 474.703 376.255 469.844 366.942 468.195C349.906 465.448 333.089 461.625 316.244 457.929C255.058 444.503 180.674 424.925 126.474 393.051C94.3463 374.157 54.5646 344.703 44.8509 306.769C38.1874 280.746 42.376 254.141 56.0414 231.17C101.311 155.073 240.276 120.939 321.522 103.015C340.205 98.8923 359.602 96.5437 378.102 91.8577Z",
-    right: "M946.335 91.1852C959.241 89.5174 984.07 95.9753 997.821 98.7671C1069.11 113.243 1145.62 132.636 1209.59 167.974C1244.83 188.266 1279.54 215.708 1290.52 256.544C1302.03 299.321 1282.26 335.73 1250.01 362.651C1190.72 412.148 1110.14 435.028 1036.37 452.952C1025.23 455.552 1014.06 458.028 1002.86 460.38C995.142 461.936 989.001 462.755 981.333 464.843C971.361 467.325 934.817 472.896 925.847 468.69C925.166 467.916 924.602 467.623 924.766 466.504C924.884 465.715 925.722 463.588 926.318 463.118C929.769 460.377 943.323 458.412 948.207 457.355C1013.03 443.328 1098.11 415.312 1150.64 375.016C1174.09 357.028 1198.6 333.04 1202.57 302.247C1203.9 291.909 1203.66 280.215 1200.95 270.104C1178.92 187.582 1029.52 140.89 955.836 120.684C949.478 118.94 918.932 113.396 916.594 110.386C916.319 108.682 916.424 107.83 917.406 106.352C920.242 102.09 942.072 92.0303 946.335 91.1852Z",
-  },
-  {
-    left: "M465.585 134.469C470.715 134.14 485.611 135.216 484.312 142.875C483.145 144.108 480.221 145.266 478.563 145.816C457.202 152.903 435.051 159.546 414.055 167.611C392.219 176.032 371.556 186.179 351.454 198.01C311.685 221.416 260.875 269.932 295.351 318.444C326.395 362.127 379.175 385.692 427.648 404.963C438.678 408.846 449.563 412.425 460.645 416.222C465.907 418.025 492.958 423.104 477.704 432.036C460.557 442.075 439.574 435.089 421.797 430.174C361.658 414.07 298.165 396.538 246.773 360.388C225.844 345.171 201.698 323.19 197.428 296.601C187.048 231.966 262.361 196.371 312.715 176.765C362.097 157.498 413.32 143.326 465.585 134.469Z",
-    right: "M863.216 132.988C876.58 133.804 895.077 137.98 908.422 141.016C945.948 149.301 982.792 160.409 1018.65 174.246C1036.5 181.1 1054.31 188.366 1071.04 197.722C1098.6 213.144 1128.05 234.775 1136.96 266.77C1141.71 283.864 1138.67 300.648 1130.02 315.894C1094.75 378.033 987.461 408.857 922.48 426.839C917.117 428.702 911.932 429.074 907.184 430.621C890.599 436.025 871.767 438.989 855.862 429.879C853.656 428.612 852.975 427.735 852.385 425.252C853.525 421.538 858.796 419.936 862.174 418.91C922.971 400.465 1089.06 340.607 1042.5 252.405C1016.63 203.407 932.309 167.644 881 152.056C876.272 150.62 852.896 144.253 850.663 141.18C850.231 136.213 859.28 133.712 863.216 132.988Z",
-  },
-  {
-    left: "M543.308 171.602C549.26 171.121 562.014 172.02 565.397 177.656C564.681 180.131 560.783 181.982 558.505 182.74C434.971 223.887 359.561 299.321 518.555 373.307C529.034 378.183 543.66 381.056 553.125 387.497C554.291 388.29 553.933 390.094 553.756 391.17C545.104 404.408 510.853 394.096 498.807 390.38C470.577 384.365 427.549 368.195 402.346 355.203C378.769 342.318 351.748 325.969 342.901 299.211C336.421 279.611 347.054 254.428 362.087 241.771C397.024 212.354 453.355 192.429 497.553 181.44C507.213 179.06 516.926 176.898 526.683 174.955C532.151 173.864 538.077 173.195 543.308 171.602Z",
-    right: "M782.738 170.45C815.078 170.147 892.342 196.07 921.899 209.328C947.396 220.596 982.814 240.682 991.673 268.997C1010.23 328.308 919.784 361.124 878.048 377.12C867.696 381.087 855.438 383.512 844.903 387.355C825.764 393.202 798.557 401.256 780.616 390.921C781.467 388.74 782.842 386.401 783.988 384.323C797.732 378.471 811.437 375.147 825.613 367.907C853.808 353.499 894.699 328.524 905.359 297.258C919.863 249.9 855.484 214.89 820.656 198.852C805.91 192.065 791.577 186.833 776.439 181.456C773.302 180.34 769.485 178.168 770.742 174.545C773.571 172.112 779.091 170.904 782.738 170.45Z",
-  },
-  {
-    left: "M615.528 202.518C633.22 201.672 634.911 208.312 647.291 209.629L643.619 215.885C564.631 237.281 495.223 290.012 608.073 338.222C612.732 340.212 629.177 346.752 631.602 350.136C630.391 354.949 612.844 362.871 607.445 362.922C603.226 362.963 598.39 361.888 594.235 360.983C555.35 351.25 487.818 335.465 476.703 289.632C472.482 272.229 485.447 251.547 499.504 242.432C531.692 221.557 578.09 208.29 615.528 202.518Z",
-    right: "M710.134 201.014C731.965 199.141 797.712 220.552 818.462 231.074C832.605 237.703 852.236 252.506 857.055 268.056C870.111 310.216 818.848 335.733 786.901 346.964C776.359 350.669 764.062 353.864 752.852 357.518C741.066 358.291 732.083 364.472 720.054 359.71C713.002 356.919 708.916 354.465 703.403 349.303C711.241 342.815 726.746 337.588 735.631 333.38C830.012 288.678 775.678 240.776 706.402 219.362C701.308 217.787 691.669 215.503 689.744 209.964C691.551 207.498 706.572 201.912 710.134 201.014Z",
-  },
-];
+const DEFAULT_SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
 
-function ArcPair({
-  pair,
-  index,
-  pulsing,
-  reduced,
-}: {
-  pair: typeof ARC_PAIRS[0];
-  index: number;
-  pulsing: boolean;
-  reduced: boolean | null;
-}) {
-  // Innermost = index 3, outermost = index 0
-  // Delay from innermost outward
-  const delay = (3 - index) * 0.12;
-
-  return (
-    <>
-      <motion.path
-        d={pair.left}
-        fill="currentColor"
-        animate={pulsing ? { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] } : { opacity: 1, filter: "blur(0px)" }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { type: "spring", stiffness: 100, damping: 30, delay }
-        }
-      />
-      <motion.path
-        d={pair.right}
-        fill="currentColor"
-        animate={pulsing ? { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] } : { opacity: 1, filter: "blur(0px)" }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { type: "spring", stiffness: 100, damping: 30, delay }
-        }
-      />
-    </>
-  );
+/** The shape after `current` in click order: logo → each of `sequence` → logo. */
+function nextShape(sequence: readonly MorphName[], current: MorphName | null) {
+  const i = current ? sequence.indexOf(current) : -1;
+  return i + 1 < sequence.length ? sequence[i + 1] : null;
 }
 
-export default function VceezyLogo({ className }: { className?: string }) {
-  const [animKey, setAnimKey] = useState(0);
-  const [pulsing, setPulsing] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+export default function VceezyLogo({
+  className,
+  morph = "hover",
+  sequence = DEFAULT_SEQUENCE,
+  shape,
+  onShapeChange,
+}: {
+  className?: string;
+  morph?: "hover" | "loop" | "click" | false;
+  sequence?: readonly MorphName[];
+  /** Controlled shape to morph to and hold; `null` = the logo. Leave undefined for `morph` behaviour. */
+  shape?: MorphName | null;
+  /** Called with the next shape when the logo is clicked in morph="click" mode. */
+  onShapeChange?: (shape: MorphName | null) => void;
+}) {
   const reduced = useReducedMotion();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pathRefs = useRef<(SVGPathElement | null)[]>([]);
+  const groupRef = useRef<SVGGElement>(null);
+  const blurRef = useRef<SVGFEGaussianBlurElement>(null);
+  const matrixRef = useRef<SVGFEColorMatrixElement>(null);
+  const engineRef = useRef<LogoMorph | null>(null);
+  const wantPlay = useRef(false);
+  const [clicked, setClicked] = useState<MorphName | null>(null);
+  const enabled = (!!morph || shape !== undefined) && !reduced;
+  // What the logo should be showing when it is told rather than left to hover/loop.
+  const current = shape !== undefined ? shape : morph === "click" ? clicked : undefined;
+  const controlled = current !== undefined;
+  const gooId = `vz-goo-${useId().replace(/[^\w-]/g, "")}`;
 
-  const handleMouseEnter = useCallback(() => {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setAnimKey((k) => k + 1);
-    setPulsing(true);
+  const getEngine = useCallback(async () => {
+    if (engineRef.current) return engineRef.current;
+    const data = await loadMorphData();
+    const goo = (): GooFilter | null =>
+      groupRef.current && blurRef.current && matrixRef.current
+        ? { group: groupRef.current, blur: blurRef.current, matrix: matrixRef.current, url: `url(#${gooId})` }
+        : null;
+    engineRef.current ??= new LogoMorph(() => pathRefs.current, data, goo);
+    return engineRef.current;
+  }, [gooId]);
 
-    // Reset after animation completes
-    timeoutRef.current = setTimeout(() => {
-      setPulsing(false);
-    }, 1500);
+  const start = useCallback(async () => {
+    wantPlay.current = true;
+    const engine = await getEngine();
+    if (wantPlay.current) engine.play(sequence, { loop: true, leadIn: morph === "loop" });
+  }, [getEngine, sequence, morph]);
+
+  const settle = useCallback(() => {
+    wantPlay.current = false;
+    engineRef.current?.stop();
   }, []);
+
+  // Controlled / click mode: morph to the requested shape and hold it.
+  const requested = useRef<MorphName | null | undefined>(undefined);
+  useEffect(() => {
+    if (!enabled || current === undefined) return;
+    requested.current = current;
+    // Nothing to do until the first real shape is asked for.
+    if (current === null && !engineRef.current) return;
+    void getEngine().then((engine) => {
+      if (requested.current === current) void engine.show(current);
+    });
+  }, [enabled, current, getEngine]);
+
+  const step = useCallback(() => {
+    const next = nextShape(sequence, current ?? null);
+    if (shape === undefined) setClicked(next);
+    onShapeChange?.(next);
+  }, [sequence, current, shape, onShapeChange]);
+
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent<SVGSVGElement>) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      step();
+    },
+    [step]
+  );
+
+  // Hover / click modes: fetch the shapes when the browser is idle so the
+  // first interaction morphs instantly.
+  useEffect(() => {
+    if (!enabled || morph === "loop") return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => void loadMorphData());
+    return () => cancel(handle);
+  }, [enabled, morph]);
+
+  // Loop mode: play only while on screen.
+  useEffect(() => {
+    if (!enabled || morph !== "loop" || controlled || !svgRef.current) return;
+    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : settle()));
+    io.observe(svgRef.current);
+    return () => io.disconnect();
+  }, [enabled, morph, controlled, start, settle]);
+
+  // Settle and release on unmount or when motion gets disabled.
+  useEffect(() => {
+    if (enabled) return;
+    wantPlay.current = false;
+    engineRef.current?.destroy();
+    engineRef.current = null;
+    pathRefs.current.forEach((el, i) => {
+      el?.setAttribute("d", LOGO_PATHS[i]);
+      el?.removeAttribute("opacity");
+    });
+    groupRef.current?.removeAttribute("filter");
+  }, [enabled]);
+
+  useEffect(
+    () => () => {
+      wantPlay.current = false;
+      engineRef.current?.destroy();
+    },
+    []
+  );
+
+  const hover = enabled && morph === "hover" && !controlled;
+  const clickable = morph === "click";
 
   return (
     <svg
+      ref={svgRef}
       width="90"
       height="40"
-      viewBox="0 0 1341 595"
+      viewBox={LOGO_VIEWBOX}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className ?? ""}
-      onMouseEnter={handleMouseEnter}
-      aria-label="VCEEZY"
-      role="img"
+      onPointerEnter={hover ? start : undefined}
+      onPointerLeave={hover ? settle : undefined}
+      onClick={clickable ? step : undefined}
+      onKeyDown={clickable ? onKeyDown : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      role={clickable ? "button" : "img"}
+      aria-label={clickable ? `VCEEZY — ${current ? `playing ${current}` : "logo"}. Activate for the next animation.` : "VCEEZY"}
+      style={clickable ? { cursor: "pointer" } : undefined}
     >
-      <g key={animKey}>
-        {ARC_PAIRS.map((pair, i) => (
-          <ArcPair
+      {/* Keyed on the props, not reduced motion, so server and client markup match. */}
+      {(morph || shape !== undefined) && (
+        <defs>
+          {/* Liquid-metal melt: blur, then re-harden the alpha edge. The engine
+              animates both and attaches it to the group only mid-flight. */}
+          <filter id={gooId} x="-10%" y="-20%" width="120%" height="140%" colorInterpolationFilters="sRGB">
+            <feGaussianBlur ref={blurRef} in="SourceGraphic" stdDeviation={GOO_REST.stdDeviation} />
+            <feColorMatrix ref={matrixRef} type="matrix" values={GOO_REST.values} />
+          </filter>
+        </defs>
+      )}
+      <g ref={groupRef}>
+        {LOGO_PATHS.map((d, i) => (
+          <path
             key={i}
-            pair={pair}
-            index={i}
-            pulsing={pulsing}
-            reduced={reduced}
+            ref={(el) => {
+              pathRefs.current[i] = el;
+            }}
+            d={d}
+            fill="currentColor"
           />
         ))}
       </g>

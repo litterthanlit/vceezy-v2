@@ -1,0 +1,14 @@
+/**
+ * Registry of logo morph targets. Each module default-exports a function
+ * returning 8 pieces: { outline: [x, y][], origin: [x, y], meta?: {...},
+ * alignBy?: (pts) => [x, y][], sampled?: true } (see ../logo-morph.mjs for
+ * alignBy and sampled).
+ * The runtime behaviour for each lives in src/components/icons/morphs/.
+ */
+import waveform from "./waveform.mjs";
+import bass from "./bass.mjs";
+import sub808 from "./sub808.mjs";
+import cassette from "./cassette.mjs";
+import subwoofer from "./subwoofer.mjs";
+
+export const morphs = { waveform, bass, 808: sub808, cassette, subwoofer };

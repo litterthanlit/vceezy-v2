@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import ConnectButton from "@/components/wallet/ConnectButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { Icon } from "@/components/icons";
 
 const NAV_LINKS = [
   { label: "Lost Tapes", darkLabel: "LOST_TAPES", href: "/lost-tapes" },
@@ -135,29 +136,7 @@ export default function Navbar() {
                 : "text-text-secondary hover:text-text-primary hover:bg-accent-soft"
             )}
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-            >
-              {menuOpen ? (
-                <path
-                  d="M4 4l10 10M14 4L4 14"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              ) : (
-                <path
-                  d="M2 4.5h14M2 9h14M2 13.5h14"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              )}
-            </svg>
+            <Icon name={menuOpen ? "close" : "menu"} size={18} />
           </button>
         </div>
       </div>
