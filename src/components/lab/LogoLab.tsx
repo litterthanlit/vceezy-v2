@@ -11,7 +11,7 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "waveform", label: "Waveform", note: "Flattens to a line, then plays the beat like Siri's wave: lobes swell, split, slide and cross." },
   { id: "bass", label: "Bass", note: "The rings collapse into a drop that bursts into a line of beads; every kick pumps it out to the logo's outer crescents." },
   { id: "808", label: "808", note: "The Siri wave in ink: filled waves swell on every hit, slide apart and cross, deepening where they overlap." },
-  { id: "cassette", label: "Tape", note: "The crescents close into a tape shell and head bridge, wind into reels and roll." },
+  { id: "cassette", label: "Tape", note: "A flat cassette icon: the crescents curl into toothed reels inside the window and spin with a little wow." },
   { id: "subwoofer", label: "Subwoofer", note: "A speaker cabinet icon: the cone snaps on every beat and sound arcs glide out from it." },
 ];
 
