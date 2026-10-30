@@ -12,7 +12,7 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "bass", label: "Bass", note: "The rings collapse into a drop that bursts into a line of beads; every kick pumps it out to the logo's outer crescents." },
   { id: "808", label: "808", note: "The Siri wave in ink: filled waves swell on every hit, slide apart and cross, deepening where they overlap." },
   { id: "cassette", label: "Tape", note: "The crescents close into a tape shell and head bridge, wind into reels and roll." },
-  { id: "subwoofer", label: "Subwoofer", note: "A speaker in 3/4 view: the cone punches on every kick and throws heavy fronts of air that thin as they fly." },
+  { id: "subwoofer", label: "Subwoofer", note: "A speaker cabinet icon: the cone snaps on every beat and sound arcs glide out from it." },
 ];
 
 const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
