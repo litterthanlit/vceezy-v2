@@ -175,6 +175,10 @@ function ring(c, rx, W, a0, a1, tip = [1, 1], n = 160) {
 }
 const seg = (a, b, W, n = 20) => ({ pts: Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]), w: new Array(n + 1).fill(W) });
 const join = (...parts) => ({ pts: parts.flatMap((p, i) => (i ? p.pts.slice(1) : p.pts)), w: parts.flatMap((p, i) => (i ? p.w.slice(1) : p.w)) });
+/** Width from direction of travel: wV where the stroke runs up/down the page, wH where it runs across (edges seen nearly edge-on). */
+function byHeading(pts) { const [, wV, wH] = arguments, w = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return wH + (wV - wH) * (Math.abs(b[1] - a[1]) / d) ** 1.5; }); return { pts, w }; }
+/** Thin one end of a stroke to a crescent tip. */
+const taper = (p, to) => ({ pts: p.pts, w: p.w.map((x, i) => x * (to + (1 - to) * Math.min(1, i / (p.w.length * 0.3)) ** 0.7)) });
 const make = (p, right) => strokeW(p.pts, p.w, right);
 /** Left half of a closed ring centred on the mirror line. */
 const halfRing = (dy, rx, W, right) => { const e = J / rx; return make(ring([CX, CY + dy], rx, W, TOP + e, TOP - PI - e), right); };
@@ -196,20 +200,36 @@ const ICONS = [
     build: (right) => Object.fromEntries([[578, 94], [422, 86], [276, 74], [136, 60]].map(([rx, W], r) => { const g = 34 / rx; return [r, make(ring([CX, CY], rx, W, TOP - g, TOP - PI + g, [0.45, 0.45]), right)]; })) },
   { id: "speaker", name: "Speaker", line: "The same rings, but each one sits a little lower than the last, so the cone sinks into the page. The innermost pair is the dust cap.",
     build: (right) => ({ 0: halfRing(-14, 578, 94, right), 1: halfRing(14, 370, 66, right), 2: halfRing(40, 200, 60, right), 3: dome(56, 86, 34, right) }) },
-  { id: "drum", name: "808 drum", line: "A drum on the same plane: two rings for the head, one pair for the shell, and the innermost pair as a crescent band round the front.",
-    build: (right) => { const top = [CX, CY - 44], bot = [CX, CY + 44], rx = 500; return {
-      0: halfRing(-44, rx, 90, right), 1: halfRing(-44, 318, 76, right),
-      2: make(join(seg([CX - rx, top[1]], [CX - rx, bot[1]], 90), ring(bot, rx, 90, PI, PI / 2 - J / rx)), right),
-      3: make(band([CX, CY + 2], rx - 6, 40, PI - 0.5, PI / 2 - J / rx), right),
+  { id: "drumA", name: "808 drum · A: drum and shockwave", line: "One taller drum in the middle. The outermost crescents stay on the floor as the boom leaving it.",
+    build: (right) => { const top = [CX, CY - 80], bot = [CX, CY + 50], rx = 300; return {
+      0: make(ring([CX, CY], 578, 94, PI + 0.9, PI - 0.9, [0.25, 0.25]), right),
+      1: halfRing(-80, rx, 84, right),
+      2: make(join(seg([CX - rx, top[1]], [CX - rx, bot[1]], 84), ring(bot, rx, 84, PI, PI / 2 - J / rx)), right),
+      3: make(band([CX, CY - 15], rx - 6, 46, PI - 0.5, PI / 2 - J / rx), right),
     }; } },
-  { id: "tape", name: "Tape reels", line: "Each half of the logo becomes one spool: a flange, a solid hub, the shell, and a band of wound tape.",
-    build: (right) => { const cx = CX - 318, rx = 284, top = [cx, CY - 52], bot = [cx, CY + 52]; return {
-      0: make(ring(top, rx, 78, TOP, TOP - 2 * PI * 1.005), right),
-      1: make(join(seg([cx - rx, top[1]], [cx - rx, bot[1]], 78), ring(bot, rx, 78, PI, 0), seg([cx + rx, bot[1]], [cx + rx, top[1]], 78)), right),
-      2: dome(-52, 118, 118 * K, right, cx),
-      3: make(band([cx, CY + 2], rx - 6, 52, PI - 0.45, 0.45), right),
+  { id: "drumB", name: "808 drum · B: pair of drums (not recommended)", line: "Each half of the logo becomes one tall drum: rim, shell, a band round the front, and a mark where it is struck.",
+    build: (right) => { const cx = CX - 318, rx = 268, top = [cx, CY - 75], bot = [cx, CY + 75]; return {
+      0: make(ring(top, rx, 76, TOP, TOP - 2 * PI * 1.005), right),
+      1: make(join(seg([cx - rx, top[1]], [cx - rx, bot[1]], 76), ring(bot, rx, 76, PI, 0), seg([cx + rx, bot[1]], [cx + rx, top[1]], 76)), right),
+      2: dome(-75, 96, 96 * K, right, cx),
+      3: make(band([cx, CY + 2], rx - 6, 46, PI - 0.45, 0.45), right),
+    }; } },
+  { id: "tapeA", name: "Tape · A: cassette lying flat", line: "The outermost pair closes into the cassette's top face, heavy at the sides and thin front and back like the logo. Then its front edge, two reels and the label stripe.",
+    build: (right) => { const cy = CY - 24, X = 592, D = 132, T = 54; return {
+      0: make(byHeading(rounded([[CX + J, cy - D], [CX - X, cy - D], [CX - X, cy + D], [CX + J, cy + D]], 60), 92, 30), right),
+      1: make(byHeading(rounded([[CX - X, cy + D - 50], [CX - X, cy + D + T], [CX + J, cy + D + T]], 50), 92, 30), right),
+      2: make(ring([CX - 262, cy + 14], 150, 72, TOP, TOP - 2 * PI * 1.005), right),
+      3: make(taper(seg([CX - 430, cy - 78], [CX + J, cy - 78], 36, 40), 0.3), right),
+    }; } },
+  { id: "tapeB", name: "Tape · B: reels with tape running (not recommended)", line: "Each half becomes a flat reel: flange, wound tape, hub. The innermost pair is the tape running between them along the front.",
+    build: (right) => { const c = [CX - 318, CY - 14], rx = 284; return {
+      0: make(ring(c, rx, 72, TOP, TOP - 2 * PI * 1.005), right),
+      1: make(ring(c, 158, 72, TOP, TOP - 2 * PI * 1.005), right),
+      2: dome(-14, 58, 58 * K, right, c[0]),
+      3: make(seg([c[0], c[1] + rx * K + 14], [CX + J, c[1] + rx * K + 14], 44, 40), right),
     }; } },
 ];
+const ORDER = ["disc", "speaker", "drumA", "tapeA", "drumB", "tapeB"]; ICONS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 const CONCEPTS = ICONS.map((c) => Object.assign(c, { keep: [], shape: "icon" }));
 
 function outline(t) {
