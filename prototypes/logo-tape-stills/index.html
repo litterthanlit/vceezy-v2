@@ -36,7 +36,7 @@
   <header>
     <span class="eyebrow">Stills only · no animation yet</span>
     <h1>The tape, front-on</h1>
-    <p>Your box cassette first, then the three flat takes, drawn with the logo's brush. No tilt. Stills only; check the 90px and 56px rows beside the plain logo.</p>
+    <p>Your sketch first, in light strokes at full height; the earlier, heavier takes follow, drawn with the logo's brush. No tilt. Stills only; check the 90px and 56px rows beside the plain logo.</p>
   </header>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
   <div id="sheet" style="display:flex;flex-direction:column;gap:24px"></div>
@@ -187,6 +187,25 @@ const shellPart = (pts, right) => { const poly = rounded(pts, 96); return target
 const reelAndTape = (c, r, wide, thin, right) => target([...ell(c, r, r, Math.PI / 2, Math.PI / 2 - TAU), ...line([c[0], c[1] + r], [CX + J, c[1] + r], 30).slice(1)], swell(wide, thin, 0.5), right, { role: "reel" });
 
 const CONCEPTS = [
+  ...[true, false].map((seeThrough) => ({ id: seeThrough ? "E" : "E2", shape: "tape", tag: "From your sketch", verdict: "", keep: [],
+    name: seeThrough ? "Open box, as drawn" : "Open box, solid",
+    line: seeThrough ? "Your sketch line for line: both the front and the back of the box, the head block with its top and side, and three dashes for each reel. Light strokes, full height of the canvas." : "The same, with the edges you could not see through a real cassette left out.",
+    strokes: () => { const W = 28, f = { x0: 318, x1: 1078, y0: 96, y1: 560 }, d = [-62, -62], w = f.x1 - f.x0, hh = f.y1 - f.y0;
+      const pen = swell(W, W * 0.8, 0.6), dash = swell(W, 8, 0.8), S = (pts, r = 26, width = pen) => target(pts.length > 2 ? rounded(pts, r) : line(pts[0], pts[1], 40), width, false);
+      const back = (p) => [p[0] + d[0], p[1] + d[1]], TL = [f.x0, f.y0], TR = [f.x1, f.y0], BL = [f.x0, f.y1], BR = [f.x1, f.y1];
+      const b = { x0: f.x0 + 0.16 * w, x1: f.x0 + 0.82 * w, y: f.y0 + 0.79 * hh, d: [-50, -50] }, bb = (p) => [p[0] + b.d[0], p[1] + b.d[1]];
+      const out = [
+        S([[(f.x0 + f.x1) / 2, f.y0], TL, BL, BR, TR, [(f.x0 + f.x1) / 2 - 2, f.y0]]),                 // front face
+        S([TR, back(TR), back(TL), back(BL), BL], 20),                                               // top and left side
+        S([TL, back(TL)]),
+        S([[b.x0, f.y1], [b.x0, b.y], [b.x1, b.y], [b.x1, f.y1]], 14),                                // head block, front
+        S([[b.x0, f.y1], bb([b.x0, f.y1]), bb([b.x0, b.y]), bb([b.x1, b.y]), [b.x1, b.y]], 12),        // its side and top
+        S([[b.x0, b.y], bb([b.x0, b.y])]),
+      ];
+      if (seeThrough) out.push(S([back(TR), back(BR), BR], 20), S([back(BL), [bb([b.x0, f.y1])[0], back(BL)[1]]]), S([[b.x1, back(BR)[1]], back(BR)]));
+      for (const cx of [f.x0 + 0.21 * w, f.x0 + 0.71 * w]) for (const [dx, dy] of [[-34, -26], [26, -34], [12, 26]])
+        out.push(S([[cx + dx - 17, f.y0 + 0.39 * hh + dy - 21], [cx + dx + 17, f.y0 + 0.39 * hh + dy + 21]], 0, dash)); // reels: three dashes each
+      return out; } })),
   { id: "D", shape: "tape", tag: "From your sketch", name: "Box cassette, full width", verdict: "", line: "Your drawing in the logo's brush: a box seen from up and to the left, so its top and left side show, two reels on the face, and the head block standing on the bottom edge with its own top face.", keep: [],
     build: (right) => { const f = { x0: 130, x1: 1250, y0: 160, y1: 455 }, mx = (f.x0 + f.x1) / 2, d = [-80, -72], face = byHeading(72, 44);
       const bracket = (x) => { const poly = rounded([[mx + (x < mx ? J : -J), f.y0], [x, f.y0], [x, f.y1], [mx + (x < mx ? J : -J), f.y1]], 46); return target(poly, face(poly), false, { role: "shell" }); };
@@ -241,6 +260,7 @@ function outline(t) {
   return "M" + A.join("L") + "L" + B.reverse().join("L") + "Z";
 }
 function paths(concept) {
+  if (concept && concept.strokes) return concept.strokes().map((t) => `<path d="${outline(t)}"/>`).join("");
   return LOGO.map((d, i) => { const t = concept && !concept.keep.includes(i >> 1) ? concept.build(i % 2 === 1)[i >> 1] : null; return `<path d="${t ? outline(t) : d}"/>`; }).join("");
 }
 
