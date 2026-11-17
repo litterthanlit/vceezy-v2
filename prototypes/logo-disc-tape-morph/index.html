@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VCEEZY logo morph — disc and tape</title>
+<style>
+  :root { --bg:#FCFCFC; --surface:#FFFFFF; --text:#1A1A1A; --text2:#6B6B6B; --muted:#ABABAB; --border:rgba(0,0,0,.10); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font: 16px/1.6 Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 16px 80px; display:flex; flex-direction:column; gap:32px; }
+  .eyebrow { font: 12px/1 ui-monospace, "Geist Mono", SFMono-Regular, Menlo, monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-size: clamp(28px, 4vw, 36px); font-weight:500; letter-spacing:-.02em; margin:12px 0 8px; line-height:1.15; }
+  p { color:var(--text2); margin:0; max-width: 60ch; }
+  .card { background:var(--surface); border:1px solid rgba(0,0,0,.04); border-radius:24px; box-shadow:0 1px 2px rgba(0,0,0,.03); overflow:hidden; }
+  .stage { display:flex; align-items:center; justify-content:center; aspect-ratio: 2/1; padding: 24px clamp(16px, 8vw, 96px); }
+  .stage svg { width:100%; max-width:640px; height:auto; display:block; }
+  .bar { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; justify-content:space-between; border-top:1px solid var(--border); padding:16px 20px; }
+  .group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .label { font-size:13px; color:var(--muted); margin-right:6px; }
+  button { font: inherit; font-size:14px; font-weight:500; color:var(--text2); background:transparent; border:1px solid var(--border); border-radius:999px; padding:6px 14px; cursor:pointer; transition: background .15s, color .15s, border-color .15s; }
+  button:hover { color:var(--text); border-color:rgba(0,0,0,.25); }
+  button[aria-pressed="true"] { background:var(--text); color:#fff; border-color:var(--text); }
+  button:focus-visible { outline:2px solid rgba(26,26,26,.35); outline-offset:2px; }
+  .sizes { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+  .chip { display:flex; align-items:center; gap:28px; padding:22px 24px; border-radius:16px; border:1px solid var(--border); }
+  .chip.dark { background:#111; color:#fff; border-color:#111; }
+  .chip figure { margin:0; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  .chip figcaption { font: 11px/1 ui-monospace, Menlo, monospace; color:var(--muted); }
+  .chip svg { display:block; height:auto; }
+  .note { font-size:14px; }
+  #live path { stroke: currentColor; stroke-width: 0; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="eyebrow">Throwaway prototype</span>
+    <h1>The logo is the object</h1>
+    <p>Disc: every pair of crescents closes into a ring of a disc seen at an angle, and the gaps between them sweep round as it spins. Tape: the outer waves stay, the inner crescents curl into two reels. Judge it in the small sizes below, not on the big stage.</p>
+  </header>
+
+  <section class="card" aria-label="Logo stage">
+    <div class="stage">
+      <svg id="stage" viewBox="0 0 1341 595" role="img" aria-label="VCEEZY logo"><g id="live" fill="currentColor"></g></svg>
+    </div>
+    <div class="bar">
+      <div class="group" role="group" aria-label="Shape">
+        <span class="label">Shape</span>
+        <button data-shape="logo" aria-pressed="true">Logo</button>
+        <button data-shape="tape" aria-pressed="false">Tape</button>
+        <button data-shape="disc" aria-pressed="false">Disc</button>
+      </div>
+      <div class="group" role="group" aria-label="Speed">
+        <button data-slow aria-pressed="false">Slow motion</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sizes" aria-label="Small sizes">
+    <div class="chip" id="chipLight"></div>
+    <div class="chip dark" id="chipDark"></div>
+  </section>
+
+  <p class="note" id="note"></p>
+</main>
+
+<script>
+"use strict";
+const LOGO = [
+"M378.102 91.8577C387.247 90.3928 395.239 94.0897 403.124 98.3326C407.955 100.933 418.405 104.504 419.139 110.475C415.442 115.66 384.103 120.854 376.35 122.869C352.039 129.402 327.988 136.869 304.253 145.255C250.361 164.253 167.338 201.393 140.782 255.282C130.333 276.485 128.396 297.107 136.915 319.127C143.371 335.816 151.14 345.62 163.855 358.215C214.343 407.5 286.572 430.59 352.827 450.153C371.027 455.527 389.639 458.021 407.567 463.885C410.675 464.902 410.854 467.938 408.965 470.441C400.911 474.703 376.255 469.844 366.942 468.195C349.906 465.448 333.089 461.625 316.244 457.929C255.058 444.503 180.674 424.925 126.474 393.051C94.3463 374.157 54.5646 344.703 44.8509 306.769C38.1874 280.746 42.376 254.141 56.0414 231.17C101.311 155.073 240.276 120.939 321.522 103.015C340.205 98.8923 359.602 96.5437 378.102 91.8577Z",
+"M946.335 91.1852C959.241 89.5174 984.07 95.9753 997.821 98.7671C1069.11 113.243 1145.62 132.636 1209.59 167.974C1244.83 188.266 1279.54 215.708 1290.52 256.544C1302.03 299.321 1282.26 335.73 1250.01 362.651C1190.72 412.148 1110.14 435.028 1036.37 452.952C1025.23 455.552 1014.06 458.028 1002.86 460.38C995.142 461.936 989.001 462.755 981.333 464.843C971.361 467.325 934.817 472.896 925.847 468.69C925.166 467.916 924.602 467.623 924.766 466.504C924.884 465.715 925.722 463.588 926.318 463.118C929.769 460.377 943.323 458.412 948.207 457.355C1013.03 443.328 1098.11 415.312 1150.64 375.016C1174.09 357.028 1198.6 333.04 1202.57 302.247C1203.9 291.909 1203.66 280.215 1200.95 270.104C1178.92 187.582 1029.52 140.89 955.836 120.684C949.478 118.94 918.932 113.396 916.594 110.386C916.319 108.682 916.424 107.83 917.406 106.352C920.242 102.09 942.072 92.0303 946.335 91.1852Z",
+"M465.585 134.469C470.715 134.14 485.611 135.216 484.312 142.875C483.145 144.108 480.221 145.266 478.563 145.816C457.202 152.903 435.051 159.546 414.055 167.611C392.219 176.032 371.556 186.179 351.454 198.01C311.685 221.416 260.875 269.932 295.351 318.444C326.395 362.127 379.175 385.692 427.648 404.963C438.678 408.846 449.563 412.425 460.645 416.222C465.907 418.025 492.958 423.104 477.704 432.036C460.557 442.075 439.574 435.089 421.797 430.174C361.658 414.07 298.165 396.538 246.773 360.388C225.844 345.171 201.698 323.19 197.428 296.601C187.048 231.966 262.361 196.371 312.715 176.765C362.097 157.498 413.32 143.326 465.585 134.469Z",
+"M863.216 132.988C876.58 133.804 895.077 137.98 908.422 141.016C945.948 149.301 982.792 160.409 1018.65 174.246C1036.5 181.1 1054.31 188.366 1071.04 197.722C1098.6 213.144 1128.05 234.775 1136.96 266.77C1141.71 283.864 1138.67 300.648 1130.02 315.894C1094.75 378.033 987.461 408.857 922.48 426.839C917.117 428.702 911.932 429.074 907.184 430.621C890.599 436.025 871.767 438.989 855.862 429.879C853.656 428.612 852.975 427.735 852.385 425.252C853.525 421.538 858.796 419.936 862.174 418.91C922.971 400.465 1089.06 340.607 1042.5 252.405C1016.63 203.407 932.309 167.644 881 152.056C876.272 150.62 852.896 144.253 850.663 141.18C850.231 136.213 859.28 133.712 863.216 132.988Z",
+"M543.308 171.602C549.26 171.121 562.014 172.02 565.397 177.656C564.681 180.131 560.783 181.982 558.505 182.74C434.971 223.887 359.561 299.321 518.555 373.307C529.034 378.183 543.66 381.056 553.125 387.497C554.291 388.29 553.933 390.094 553.756 391.17C545.104 404.408 510.853 394.096 498.807 390.38C470.577 384.365 427.549 368.195 402.346 355.203C378.769 342.318 351.748 325.969 342.901 299.211C336.421 279.611 347.054 254.428 362.087 241.771C397.024 212.354 453.355 192.429 497.553 181.44C507.213 179.06 516.926 176.898 526.683 174.955C532.151 173.864 538.077 173.195 543.308 171.602Z",
+"M782.738 170.45C815.078 170.147 892.342 196.07 921.899 209.328C947.396 220.596 982.814 240.682 991.673 268.997C1010.23 328.308 919.784 361.124 878.048 377.12C867.696 381.087 855.438 383.512 844.903 387.355C825.764 393.202 798.557 401.256 780.616 390.921C781.467 388.74 782.842 386.401 783.988 384.323C797.732 378.471 811.437 375.147 825.613 367.907C853.808 353.499 894.699 328.524 905.359 297.258C919.863 249.9 855.484 214.89 820.656 198.852C805.91 192.065 791.577 186.833 776.439 181.456C773.302 180.34 769.485 178.168 770.742 174.545C773.571 172.112 779.091 170.904 782.738 170.45Z",
+"M615.528 202.518C633.22 201.672 634.911 208.312 647.291 209.629L643.619 215.885C564.631 237.281 495.223 290.012 608.073 338.222C612.732 340.212 629.177 346.752 631.602 350.136C630.391 354.949 612.844 362.871 607.445 362.922C603.226 362.963 598.39 361.888 594.235 360.983C555.35 351.25 487.818 335.465 476.703 289.632C472.482 272.229 485.447 251.547 499.504 242.432C531.692 221.557 578.09 208.29 615.528 202.518Z",
+"M710.134 201.014C731.965 199.141 797.712 220.552 818.462 231.074C832.605 237.703 852.236 252.506 857.055 268.056C870.111 310.216 818.848 335.733 786.901 346.964C776.359 350.669 764.062 353.864 752.852 357.518C741.066 358.291 732.083 364.472 720.054 359.71C713.002 356.919 708.916 354.465 703.403 349.303C711.241 342.815 726.746 337.588 735.631 333.38C830.012 288.678 775.678 240.776 706.402 219.362C701.308 217.787 691.669 215.503 689.744 209.964C691.551 207.498 706.572 201.912 710.134 201.014Z"
+];
+const CX = 667, CY = 281.5, M = 64, TAU = Math.PI * 2;
+
+// ---------- geometry ----------
+function flatten(d) {
+  const tok = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi); const pts = []; let i = 0, cur = [0, 0], cmd = "";
+  const num = () => parseFloat(tok[i++]);
+  while (i < tok.length) {
+    if (/[MLCZ]/i.test(tok[i])) cmd = tok[i++];
+    if (cmd === "M") { cur = [num(), num()]; pts.push(cur); cmd = "L"; }
+    else if (cmd === "L") { const p = [num(), num()]; for (let k = 1; k <= 12; k++) pts.push([cur[0] + (p[0] - cur[0]) * k / 12, cur[1] + (p[1] - cur[1]) * k / 12]); cur = p; }
+    else if (cmd === "C") { const a = [num(), num()], b = [num(), num()], p = [num(), num()];
+      for (let k = 1; k <= 40; k++) { const t = k / 40, u = 1 - t;
+        pts.push([u*u*u*cur[0] + 3*u*u*t*a[0] + 3*u*t*t*b[0] + t*t*t*p[0], u*u*u*cur[1] + 3*u*u*t*a[1] + 3*u*t*t*b[1] + t*t*t*p[1]]); }
+      cur = p; }
+  }
+  return pts;
+}
+function resample(poly, n, closed) {
+  const loop = closed ? [...poly, poly[0]] : poly; const cum = [0];
+  for (let i = 1; i < loop.length; i++) cum.push(cum[i - 1] + Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]));
+  const total = cum[cum.length - 1], out = []; let j = 1;
+  for (let k = 0; k < n; k++) {
+    const target = (closed ? k / n : k / (n - 1)) * total;
+    while (j < cum.length - 1 && cum[j] < target) j++;
+    const seg = cum[j] - cum[j - 1] || 1, t = (target - cum[j - 1]) / seg;
+    out.push([loop[j - 1][0] + (loop[j][0] - loop[j - 1][0]) * t, loop[j - 1][1] + (loop[j][1] - loop[j - 1][1]) * t]);
+  }
+  return out;
+}
+/** A stroke as data: segment headings + lengths along its spine, half-widths, centroid. */
+function stroke(spine, half) {
+  const th = [], len = []; let prev = 0;
+  for (let j = 0; j < M - 1; j++) {
+    let a = Math.atan2(spine[j + 1][1] - spine[j][1], spine[j + 1][0] - spine[j][0]);
+    if (j) { while (a - prev > Math.PI) a -= TAU; while (a - prev < -Math.PI) a += TAU; }
+    th.push(a); prev = a; len.push(Math.hypot(spine[j + 1][0] - spine[j][0], spine[j + 1][1] - spine[j][1]));
+  }
+  let cx = 0, cy = 0; for (const p of spine) { cx += p[0]; cy += p[1]; }
+  return { th, len, half, c: [cx / M, cy / M] };
+}
+/** Split a logo crescent into its spine and width, plus what the brush model misses (so p = 0 is exact). */
+function crescent(d) {
+  const P = resample(flatten(d), 600, true), n = P.length, w = 12;
+  const turn = P.map((p, i) => { const a = P[(i - w + n) % n], b = P[(i + w) % n];
+    const u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]];
+    return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); });
+  let i1 = turn.indexOf(Math.max(...turn)), i2 = -1, best = -1;
+  turn.forEach((t, i) => { const dist = Math.min((i - i1 + n) % n, (i1 - i + n) % n); if (dist > 150 && t > best) { best = t; i2 = i; } });
+  if (P[i1][1] > P[i2][1]) [i1, i2] = [i2, i1];
+  const fwd = [], back = [];
+  for (let i = i1; ; i = (i + 1) % n) { fwd.push(P[i]); if (i === i2) break; }
+  for (let i = i1; ; i = (i - 1 + n) % n) { back.push(P[i]); if (i === i2) break; }
+  const A = resample(fwd, M, false), B = resample(back, M, false);
+  const spine = A.map((a, j) => [(a[0] + B[j][0]) / 2, (a[1] + B[j][1]) / 2]);
+  const half = A.map((a, j) => Math.hypot(a[0] - B[j][0], a[1] - B[j][1]) / 2);
+  const s = stroke(spine, half);
+  // Which side of travel A is on, and the local-frame residual of each real outline point.
+  const frames = nodeFrames(s.th);
+  let side = 0; A.forEach((a, j) => { side += (a[0] - spine[j][0]) * frames[j][2] + (a[1] - spine[j][1]) * frames[j][3]; });
+  s.side = Math.sign(side) || 1;
+  const res = (Q, sg) => Q.map((q, j) => { const [tx, ty, nx, ny] = frames[j];
+    const ex = q[0] - (spine[j][0] + sg * half[j] * nx), ey = q[1] - (spine[j][1] + sg * half[j] * ny);
+    return [ex * tx + ey * ty, ex * nx + ey * ny]; });
+  s.resA = res(A, s.side); s.resB = res(B, -s.side);
+  return s;
+}
+function nodeFrames(th) {
+  const out = [];
+  for (let j = 0; j < M; j++) { const a = j === 0 ? th[0] : j === M - 1 ? th[M - 2] : (th[j - 1] + th[j]) / 2;
+    const tx = Math.cos(a), ty = Math.sin(a); out.push([tx, ty, -ty, tx]); }
+  return out;
+}
+// ---------- drawing targets (authored for the left side, mirrored for the right) ----------
+const line = (a, b, steps = 30) => Array.from({ length: steps + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps]);
+function rounded(points, r) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [p0, p1, p2] = [points[i - 1], points[i], points[i + 1]];
+    const d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const rr = Math.min(r, d0 / 2, d2 / 2);
+    const a = [p1[0] + (p0[0] - p1[0]) / d0 * rr, p1[1] + (p0[1] - p1[1]) / d0 * rr], b = [p1[0] + (p2[0] - p1[0]) / d2 * rr, p1[1] + (p2[1] - p1[1]) / d2 * rr];
+    out.push(...line(out[out.length - 1], a).slice(1));
+    for (let k = 1; k <= 20; k++) { const t = k / 20, u = 1 - t; out.push([u*u*a[0] + 2*u*t*p1[0] + t*t*b[0], u*u*a[1] + 2*u*t*p1[1] + t*t*b[1]]); }
+  }
+  out.push(...line(out[out.length - 1], points[points.length - 1]).slice(1));
+  return out;
+}
+/** Arc on screen starting at the top of the circle and running down its left side (the way a left crescent runs). */
+const arcLeft = (c, r, sweep) => Array.from({ length: 161 }, (_, i) => { const a = -Math.PI / 2 - sweep * i / 160; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+/** The logo's taper: thin at both ends, full in the belly. */
+const swell = (max, min, pow = 0.7) => (s) => min + (max - min) * Math.sin(Math.PI * s) ** pow;
+const mirror = (pts) => pts.map(([x, y]) => [2 * CX - x, y]);
+
+function target(poly, width, right, extra = {}) {
+  const spine = resample(right ? mirror(poly) : poly, M, false);
+  const s = stroke(spine, spine.map((_, j) => width(j / (M - 1)) / 2));
+  return Object.assign(s, extra);
+}
+const J = 1.5; // halves overlap the centre line by this much so no seam shows
+
+/** Ellipse arc in screen space. -PI/2 is the top; decreasing angles run down the left side like a left crescent. */
+const ell = (c, rx, ry, a0, a1, n = 200) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)]; });
+const TOP = -Math.PI / 2;
+const fullRing = (c, r) => ell(c, r, r, TOP, TOP - TAU * 1.01);
+/** Whole-ring taper: thick on the outer side, thin where the ends meet. */
+const lean = (max, min) => (s) => min + (max - min) * (1 + Math.cos(TAU * (s - 0.25))) / 2;
+
+// The disc: four rings of a flat disc seen at an angle (every ring is the same oval, scaled).
+// Each ring is two crescents with a gap between their tips; turning the disc slides the gaps round.
+const DISC = { tilt: 0.3, rx: [578, 422, 276, 136], w: [94, 86, 74, 60], gap: 34 };
+function discPiece(r, right, turn) {
+  const rx = DISC.rx[r], k = DISC.tilt, g = DISC.gap / rx;
+  const a0 = right ? TOP + g - turn : TOP - g - turn, a1 = right ? TOP + Math.PI - g - turn : TOP - Math.PI + g - turn;
+  const spine = resample(ell([CX, CY], rx, rx * k, a0, a1), M, false);
+  const half = spine.map((p, j) => { const a = Math.atan2((p[1] - CY) / k, p[0] - CX), s = j / (M - 1);
+    const tip = 0.45 + 0.55 * Math.min(1, Math.min(s, 1 - s) / 0.14) ** 0.7; // crescent tips at the gaps
+    return DISC.w[r] * k / Math.hypot(k * Math.cos(a), Math.sin(a)) * tip / 2; }); // flat-on thickness, squashed by the tilt
+  return stroke(spine, half);
+}
+
+// Each design: which rings stay as waves, and the strokes the other pieces become.
+const DESIGNS = {
+  tape: {
+    A: { keep: [0, 1], build: (right) => { const c = [CX - 156, CY - 6], r = 84; return {
+      2: target(fullRing(c, r), lean(64, 46), right, { role: "reel", pivot: [right ? 2 * CX - c[0] : c[0], c[1]] }),
+      3: target(line([c[0], c[1] + r + 4], [CX + J, c[1] + r + 4], 60), swell(52, 42, 1), right, { role: "tape" }),
+    }; } },
+  },
+  disc: {
+    A: { keep: [], build: (right) => Object.fromEntries([0, 1, 2, 3].map((r) => [r, Object.assign(discPiece(r, right, 0), { role: "disc", live: (turn) => discPiece(r, right, turn) })])) },
+  },
+};
+
+// ---------- runtime ----------
+const live = document.getElementById("live");
+const logo = LOGO.map(crescent);
+const els = LOGO.map((d) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); live.appendChild(p); return p; });
+const ring = (i) => i >> 1, isRight = (i) => i % 2 === 1;
+
+let shape = "logo", variant = "A", wanted = { shape: "logo", variant: "A" };
+let targets = new Array(8).fill(null), keep = new Set();
+const p = new Array(8).fill(0), v = new Array(8).fill(0), goal = new Array(8).fill(0), wait = new Array(8).fill(0);
+let slow = false, clock = 0, arrived = 0, spin = 0, turn = 0;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SPRING = { k: 150, c: 24 }; // critically damped: no bounce
+const STAGGER = 0.06;
+
+function load(name, vr) {
+  shape = name; variant = vr; targets.fill(null); keep = new Set(); clock = 0; arrived = 0; spin = 0; turn = 0;
+  if (name === "logo") return;
+  const d = DESIGNS[name][vr]; d.keep.forEach((r) => keep.add(r));
+  for (let i = 0; i < 8; i++) {
+    const t = d.build(isRight(i))[ring(i)]; if (!t) continue;
+    // Take the turn the short way round.
+    const a = logo[i].th, mean = (x) => x.reduce((s, y) => s + y, 0) / x.length;
+    const k = Math.round((mean(a) - mean(t.th)) / TAU); t.th = t.th.map((x) => x + k * TAU);
+    t.home = mean(a); targets[i] = t;
+  }
+}
+function go(to) {
+  for (let i = 0; i < 8; i++) { goal[i] = to; wait[i] = Math.abs(p[i] - to) < 1e-3 || v[i] !== 0 ? 0 : (3 - ring(i)) * STAGGER; }
+}
+function request(next) {
+  Object.assign(wanted, next);
+  if (wanted.shape === shape && wanted.variant === variant) return go(shape === "logo" ? 0 : 1);
+  go(0); // always travel through the logo
+}
+const pulse = (a) => (a <= 0 ? 0 : a < 0.035 ? a / 0.035 : Math.exp(-(a - 0.035) * 11));
+const BEAT = 0.5;
+const kick = (delay) => { const a = ((clock - delay) % BEAT + BEAT) % BEAT; return clock < delay ? 0 : pulse(a) * arrived; };
+
+function draw(i) {
+  const el = els[i], L = logo[i], dir = isRight(i) ? 1 : -1; let t = targets[i];
+  if (!t) { // a wave that stays: the exact crescent, nudged outward by the beat
+    const push = shape === "speaker" && keep.has(ring(i)) ? kick(0.05 + (1 - ring(i)) * 0.07 + (keep.size === 1 ? 0.03 : 0)) * 20 : 0;
+    if (push > 0.05) el.setAttribute("transform", `translate(${(dir * push).toFixed(2)} 0)`); else el.removeAttribute("transform");
+    if (el.dataset.exact !== "1") { el.setAttribute("d", LOGO[i]); el.dataset.exact = "1"; el.style.strokeWidth = "0"; }
+    return;
+  }
+  const q = p[i];
+  if (q === 0) { if (el.dataset.exact !== "1") { el.setAttribute("d", LOGO[i]); el.dataset.exact = "1"; el.style.strokeWidth = "0"; } return; }
+  if (t.live && turn) { // the disc has turned: same ring, crescents slid round it. Fades out with q so it settles home on the way back.
+    const a = turn * Math.min(1, Math.max(0, (q - 0.55) / 0.45)) ** 2, n = t.live(a), m = n.th.reduce((x, y) => x + y, 0) / n.th.length, k = Math.round((t.home - a - m) / TAU);
+    n.th = n.th.map((x) => x + k * TAU); t = n;
+  }
+  // Live target: reels turn.
+  let rot = 0, sc = 1, c1 = t.c;
+  if (t.role === "reel") rot = spin;
+  if (t.role === "cone") sc = 1 + 0.05 * kick(0);
+  if (t.role === "cap") sc = 1 + 0.4 * kick(0);
+  if (rot || sc !== 1) { const dx = t.c[0] - t.pivot[0], dy = t.c[1] - t.pivot[1], cs = Math.cos(rot), sn = Math.sin(rot);
+    c1 = [t.pivot[0] + (dx * cs - dy * sn) * sc, t.pivot[1] + (dx * sn + dy * cs) * sc]; }
+  const th = new Array(M - 1), xs = new Array(M), ys = new Array(M); let x = 0, y = 0, sx = 0, sy = 0;
+  xs[0] = 0; ys[0] = 0;
+  for (let j = 0; j < M - 1; j++) {
+    th[j] = L.th[j] + (t.th[j] + rot - L.th[j]) * q;
+    const len = L.len[j] + (t.len[j] * sc - L.len[j]) * q;
+    x += Math.cos(th[j]) * len; y += Math.sin(th[j]) * len; xs[j + 1] = x; ys[j + 1] = y; sx += x; sy += y;
+  }
+  const ox = L.c[0] + (c1[0] - L.c[0]) * q - sx / M, oy = L.c[1] + (c1[1] - L.c[1]) * q - sy / M;
+  const fr = nodeFrames(th), keepRes = Math.max(0, 1 - q) ** 2, A = [], B = [];
+  for (let j = 0; j < M; j++) {
+    const [tx, ty, nx, ny] = fr[j], h = Math.max(0, L.half[j] + (t.half[j] * sc - L.half[j]) * q) * L.side;
+    const px = xs[j] + ox, py = ys[j] + oy, a = L.resA[j], b = L.resB[j];
+    A.push((px + h * nx + keepRes * (a[0] * tx + a[1] * nx)).toFixed(1) + " " + (py + h * ny + keepRes * (a[0] * ty + a[1] * ny)).toFixed(1));
+    B.push((px - h * nx + keepRes * (b[0] * tx + b[1] * nx)).toFixed(1) + " " + (py - h * ny + keepRes * (b[0] * ty + b[1] * ny)).toFixed(1));
+  }
+  el.setAttribute("d", "M" + A.join("L") + "L" + B.reverse().join("L") + "Z"); el.dataset.exact = "0"; el.removeAttribute("transform");
+  // The sharp ends of a flat ring leave pin-holes in the outline; a hairline of the same ink closes them. It grows with q, so nothing pops.
+  el.style.strokeWidth = t.role === "disc" ? (7 * q).toFixed(2) : "0";
+}
+
+let last = 0, manual = false;
+function frame(now) {
+  let dt = last ? Math.min((now - last) / 1000, 0.05) : 0; last = now; if (slow) dt *= 0.2;
+  if (!manual) advance(dt);
+  requestAnimationFrame(frame);
+}
+function advance(dt) {
+  for (let n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n, s = 0; s < n; s++) {
+    for (let i = 0; i < 8; i++) {
+      if (wait[i] > 0) { wait[i] -= h; continue; }
+      if (reduced) { p[i] = goal[i]; v[i] = 0; continue; }
+      v[i] += (SPRING.k * (goal[i] - p[i]) - SPRING.c * v[i]) * h; p[i] += v[i] * h;
+      if (Math.abs(goal[i] - p[i]) < 4e-4 && Math.abs(v[i]) < 4e-3) { p[i] = goal[i]; v[i] = 0; }
+    }
+  }
+  const home = p.every((x, i) => x === 0 && wait[i] <= 0);
+  if (home && (wanted.shape !== shape || wanted.variant !== variant)) { load(wanted.shape, wanted.variant); if (shape !== "logo") go(1); }
+  const least = Math.min(...p.filter((_, i) => targets[i]), 1);
+  arrived += ((least > 0.9 && goal[0] === 1 ? 1 : 0) - arrived) * (1 - Math.exp(-dt * 10));
+  if (shape !== "logo" && least > 0.9) clock += dt;
+  if (!reduced) spin -= dt * 2.4 * Math.min(1, Math.max(0, least));
+  if (least > 0.9995 && spin < -Math.PI) spin += TAU; // a whole turn is invisible once the ring is closed
+  if (shape === "disc" && !reduced) {
+    if (goal[0] === 1) turn += dt * 2.2 * arrived;
+    else turn -= Math.PI * Math.round(turn / Math.PI); // leaving: half a turn looks the same (the two crescents swap places), so home is never more than a quarter turn away
+  }
+  for (let i = 0; i < 8; i++) draw(i);
+}
+requestAnimationFrame(frame);
+
+// ---------- controls ----------
+const press = (sel, on) => document.querySelectorAll(sel).forEach((b) => b.setAttribute("aria-pressed", String(on(b))));
+const NOTES = {
+  logo: "At rest: the exact vector logo, untouched.",
+  tape: "Tape: the outer two pairs never move. The third pair closes into two reels that keep turning; the innermost pair lies flat as the tape between them.",
+  disc: "Disc: each pair of crescents closes round into one ring of a tilted disc. It is thin at top and bottom for the same reason the logo is. The gaps between the tips sweep round as it spins.",
+};
+function sync() {
+  press("[data-shape]", (b) => b.dataset.shape === wanted.shape);
+  press("[data-variant]", (b) => b.dataset.variant === wanted.variant);
+  press("[data-slow]", () => slow);
+  document.getElementById("note").textContent = NOTES[wanted.shape];
+  document.getElementById("stage").setAttribute("aria-label", "VCEEZY logo" + (wanted.shape === "logo" ? "" : " as a " + wanted.shape));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.shape) request({ shape: b.dataset.shape });
+  else if (b.dataset.variant) request({ variant: b.dataset.variant });
+  else if ("slow" in b.dataset) slow = !slow;
+  sync();
+});
+for (const id of ["chipLight", "chipDark"]) {
+  document.getElementById(id).innerHTML = [90, 56, 32].map((w) =>
+    `<figure><svg viewBox="0 0 1341 595" width="${w}" aria-hidden="true"><use href="#live"/></svg><figcaption>${w}px</figcaption></figure>`).join("");
+}
+sync();
+window.__proto = { request, state: () => ({ shape, variant, p: p.slice(), turn }), manual: (on) => { manual = on; }, advance };
+</script>
+</body>
+</html>
