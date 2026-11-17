@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VCEEZY logo — tape stills</title>
+<style>
+  :root { --bg:#FCFCFC; --surface:#FFFFFF; --text:#1A1A1A; --text2:#6B6B6B; --muted:#ABABAB; --border:rgba(0,0,0,.10); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font: 16px/1.6 Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 1400px; margin: 0 auto; padding: 48px 16px 96px; display:flex; flex-direction:column; gap:40px; }
+  .eyebrow { font: 12px/1 ui-monospace, "Geist Mono", SFMono-Regular, Menlo, monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-size: clamp(28px, 4vw, 36px); font-weight:500; letter-spacing:-.02em; margin:12px 0 8px; line-height:1.15; }
+  h2 { font-size: 24px; font-weight:500; letter-spacing:-.02em; margin:24px 0 0; }
+  h3 { font-size: 18px; font-weight:500; letter-spacing:-.01em; margin:0; }
+  p { color:var(--text2); margin:0; max-width: 64ch; }
+  .card { background:var(--surface); border:1px solid rgba(0,0,0,.04); border-radius:24px; box-shadow:0 1px 2px rgba(0,0,0,.03); overflow:hidden; }
+  .head { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:baseline; padding:20px 24px; border-bottom:1px solid var(--border); }
+  .head .eyebrow { color:var(--text); }
+  .head p { font-size:14px; flex: 1 1 320px; }
+  .pair { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .panel { padding: 28px 24px 24px; display:flex; flex-direction:column; gap:24px; align-items:center; min-width:0; }
+  .panel.dark { background:#111; color:#fff; }
+  .panel svg { display:block; height:auto; max-width:100%; }
+  .small { display:flex; flex-wrap:wrap; gap:20px 28px; align-items:flex-end; justify-content:center; width:100%; padding-top:20px; border-top:1px solid var(--border); }
+  .panel.dark .small { border-color: rgba(255,255,255,.14); }
+  .tag { font-size:12px; font-weight:500; line-height:1; padding:5px 10px; border-radius:999px; background:var(--text); color:#fff; }
+  .tag.off { background:transparent; color:var(--text2); border:1px solid var(--border); }
+  .head strong { font-weight:500; color:var(--text); }
+  figure { margin:0; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  figcaption { font: 11px/1 ui-monospace, Menlo, monospace; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="eyebrow">Stills only · no animation yet</span>
+    <h1>The tape, front-on</h1>
+    <p>Three flat takes on the tape, drawn with the logo's brush. No tilt. Stills only; check the 90px and 56px rows beside the plain logo.</p>
+  </header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+  <div id="sheet" style="display:flex;flex-direction:column;gap:24px"></div>
+</main>
+<script>
+"use strict";
+const LOGO = [
+"M378.102 91.8577C387.247 90.3928 395.239 94.0897 403.124 98.3326C407.955 100.933 418.405 104.504 419.139 110.475C415.442 115.66 384.103 120.854 376.35 122.869C352.039 129.402 327.988 136.869 304.253 145.255C250.361 164.253 167.338 201.393 140.782 255.282C130.333 276.485 128.396 297.107 136.915 319.127C143.371 335.816 151.14 345.62 163.855 358.215C214.343 407.5 286.572 430.59 352.827 450.153C371.027 455.527 389.639 458.021 407.567 463.885C410.675 464.902 410.854 467.938 408.965 470.441C400.911 474.703 376.255 469.844 366.942 468.195C349.906 465.448 333.089 461.625 316.244 457.929C255.058 444.503 180.674 424.925 126.474 393.051C94.3463 374.157 54.5646 344.703 44.8509 306.769C38.1874 280.746 42.376 254.141 56.0414 231.17C101.311 155.073 240.276 120.939 321.522 103.015C340.205 98.8923 359.602 96.5437 378.102 91.8577Z",
+"M946.335 91.1852C959.241 89.5174 984.07 95.9753 997.821 98.7671C1069.11 113.243 1145.62 132.636 1209.59 167.974C1244.83 188.266 1279.54 215.708 1290.52 256.544C1302.03 299.321 1282.26 335.73 1250.01 362.651C1190.72 412.148 1110.14 435.028 1036.37 452.952C1025.23 455.552 1014.06 458.028 1002.86 460.38C995.142 461.936 989.001 462.755 981.333 464.843C971.361 467.325 934.817 472.896 925.847 468.69C925.166 467.916 924.602 467.623 924.766 466.504C924.884 465.715 925.722 463.588 926.318 463.118C929.769 460.377 943.323 458.412 948.207 457.355C1013.03 443.328 1098.11 415.312 1150.64 375.016C1174.09 357.028 1198.6 333.04 1202.57 302.247C1203.9 291.909 1203.66 280.215 1200.95 270.104C1178.92 187.582 1029.52 140.89 955.836 120.684C949.478 118.94 918.932 113.396 916.594 110.386C916.319 108.682 916.424 107.83 917.406 106.352C920.242 102.09 942.072 92.0303 946.335 91.1852Z",
+"M465.585 134.469C470.715 134.14 485.611 135.216 484.312 142.875C483.145 144.108 480.221 145.266 478.563 145.816C457.202 152.903 435.051 159.546 414.055 167.611C392.219 176.032 371.556 186.179 351.454 198.01C311.685 221.416 260.875 269.932 295.351 318.444C326.395 362.127 379.175 385.692 427.648 404.963C438.678 408.846 449.563 412.425 460.645 416.222C465.907 418.025 492.958 423.104 477.704 432.036C460.557 442.075 439.574 435.089 421.797 430.174C361.658 414.07 298.165 396.538 246.773 360.388C225.844 345.171 201.698 323.19 197.428 296.601C187.048 231.966 262.361 196.371 312.715 176.765C362.097 157.498 413.32 143.326 465.585 134.469Z",
+"M863.216 132.988C876.58 133.804 895.077 137.98 908.422 141.016C945.948 149.301 982.792 160.409 1018.65 174.246C1036.5 181.1 1054.31 188.366 1071.04 197.722C1098.6 213.144 1128.05 234.775 1136.96 266.77C1141.71 283.864 1138.67 300.648 1130.02 315.894C1094.75 378.033 987.461 408.857 922.48 426.839C917.117 428.702 911.932 429.074 907.184 430.621C890.599 436.025 871.767 438.989 855.862 429.879C853.656 428.612 852.975 427.735 852.385 425.252C853.525 421.538 858.796 419.936 862.174 418.91C922.971 400.465 1089.06 340.607 1042.5 252.405C1016.63 203.407 932.309 167.644 881 152.056C876.272 150.62 852.896 144.253 850.663 141.18C850.231 136.213 859.28 133.712 863.216 132.988Z",
+"M543.308 171.602C549.26 171.121 562.014 172.02 565.397 177.656C564.681 180.131 560.783 181.982 558.505 182.74C434.971 223.887 359.561 299.321 518.555 373.307C529.034 378.183 543.66 381.056 553.125 387.497C554.291 388.29 553.933 390.094 553.756 391.17C545.104 404.408 510.853 394.096 498.807 390.38C470.577 384.365 427.549 368.195 402.346 355.203C378.769 342.318 351.748 325.969 342.901 299.211C336.421 279.611 347.054 254.428 362.087 241.771C397.024 212.354 453.355 192.429 497.553 181.44C507.213 179.06 516.926 176.898 526.683 174.955C532.151 173.864 538.077 173.195 543.308 171.602Z",
+"M782.738 170.45C815.078 170.147 892.342 196.07 921.899 209.328C947.396 220.596 982.814 240.682 991.673 268.997C1010.23 328.308 919.784 361.124 878.048 377.12C867.696 381.087 855.438 383.512 844.903 387.355C825.764 393.202 798.557 401.256 780.616 390.921C781.467 388.74 782.842 386.401 783.988 384.323C797.732 378.471 811.437 375.147 825.613 367.907C853.808 353.499 894.699 328.524 905.359 297.258C919.863 249.9 855.484 214.89 820.656 198.852C805.91 192.065 791.577 186.833 776.439 181.456C773.302 180.34 769.485 178.168 770.742 174.545C773.571 172.112 779.091 170.904 782.738 170.45Z",
+"M615.528 202.518C633.22 201.672 634.911 208.312 647.291 209.629L643.619 215.885C564.631 237.281 495.223 290.012 608.073 338.222C612.732 340.212 629.177 346.752 631.602 350.136C630.391 354.949 612.844 362.871 607.445 362.922C603.226 362.963 598.39 361.888 594.235 360.983C555.35 351.25 487.818 335.465 476.703 289.632C472.482 272.229 485.447 251.547 499.504 242.432C531.692 221.557 578.09 208.29 615.528 202.518Z",
+"M710.134 201.014C731.965 199.141 797.712 220.552 818.462 231.074C832.605 237.703 852.236 252.506 857.055 268.056C870.111 310.216 818.848 335.733 786.901 346.964C776.359 350.669 764.062 353.864 752.852 357.518C741.066 358.291 732.083 364.472 720.054 359.71C713.002 356.919 708.916 354.465 703.403 349.303C711.241 342.815 726.746 337.588 735.631 333.38C830.012 288.678 775.678 240.776 706.402 219.362C701.308 217.787 691.669 215.503 689.744 209.964C691.551 207.498 706.572 201.912 710.134 201.014Z"
+];
+const CX = 667, CY = 281.5, M = 64, TAU = Math.PI * 2;
+
+// ---------- geometry ----------
+function flatten(d) {
+  const tok = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi); const pts = []; let i = 0, cur = [0, 0], cmd = "";
+  const num = () => parseFloat(tok[i++]);
+  while (i < tok.length) {
+    if (/[MLCZ]/i.test(tok[i])) cmd = tok[i++];
+    if (cmd === "M") { cur = [num(), num()]; pts.push(cur); cmd = "L"; }
+    else if (cmd === "L") { const p = [num(), num()]; for (let k = 1; k <= 12; k++) pts.push([cur[0] + (p[0] - cur[0]) * k / 12, cur[1] + (p[1] - cur[1]) * k / 12]); cur = p; }
+    else if (cmd === "C") { const a = [num(), num()], b = [num(), num()], p = [num(), num()];
+      for (let k = 1; k <= 40; k++) { const t = k / 40, u = 1 - t;
+        pts.push([u*u*u*cur[0] + 3*u*u*t*a[0] + 3*u*t*t*b[0] + t*t*t*p[0], u*u*u*cur[1] + 3*u*u*t*a[1] + 3*u*t*t*b[1] + t*t*t*p[1]]); }
+      cur = p; }
+  }
+  return pts;
+}
+function resample(poly, n, closed) {
+  const loop = closed ? [...poly, poly[0]] : poly; const cum = [0];
+  for (let i = 1; i < loop.length; i++) cum.push(cum[i - 1] + Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]));
+  const total = cum[cum.length - 1], out = []; let j = 1;
+  for (let k = 0; k < n; k++) {
+    const target = (closed ? k / n : k / (n - 1)) * total;
+    while (j < cum.length - 1 && cum[j] < target) j++;
+    const seg = cum[j] - cum[j - 1] || 1, t = (target - cum[j - 1]) / seg;
+    out.push([loop[j - 1][0] + (loop[j][0] - loop[j - 1][0]) * t, loop[j - 1][1] + (loop[j][1] - loop[j - 1][1]) * t]);
+  }
+  return out;
+}
+/** A stroke as data: segment headings + lengths along its spine, half-widths, centroid. */
+function stroke(spine, half) {
+  const th = [], len = []; let prev = 0;
+  for (let j = 0; j < M - 1; j++) {
+    let a = Math.atan2(spine[j + 1][1] - spine[j][1], spine[j + 1][0] - spine[j][0]);
+    if (j) { while (a - prev > Math.PI) a -= TAU; while (a - prev < -Math.PI) a += TAU; }
+    th.push(a); prev = a; len.push(Math.hypot(spine[j + 1][0] - spine[j][0], spine[j + 1][1] - spine[j][1]));
+  }
+  let cx = 0, cy = 0; for (const p of spine) { cx += p[0]; cy += p[1]; }
+  return { th, len, half, c: [cx / M, cy / M] };
+}
+/** Split a logo crescent into its spine and width, plus what the brush model misses (so p = 0 is exact). */
+function crescent(d) {
+  const P = resample(flatten(d), 600, true), n = P.length, w = 12;
+  const turn = P.map((p, i) => { const a = P[(i - w + n) % n], b = P[(i + w) % n];
+    const u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]];
+    return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])); });
+  let i1 = turn.indexOf(Math.max(...turn)), i2 = -1, best = -1;
+  turn.forEach((t, i) => { const dist = Math.min((i - i1 + n) % n, (i1 - i + n) % n); if (dist > 150 && t > best) { best = t; i2 = i; } });
+  if (P[i1][1] > P[i2][1]) [i1, i2] = [i2, i1];
+  const fwd = [], back = [];
+  for (let i = i1; ; i = (i + 1) % n) { fwd.push(P[i]); if (i === i2) break; }
+  for (let i = i1; ; i = (i - 1 + n) % n) { back.push(P[i]); if (i === i2) break; }
+  const A = resample(fwd, M, false), B = resample(back, M, false);
+  const spine = A.map((a, j) => [(a[0] + B[j][0]) / 2, (a[1] + B[j][1]) / 2]);
+  const half = A.map((a, j) => Math.hypot(a[0] - B[j][0], a[1] - B[j][1]) / 2);
+  const s = stroke(spine, half); s.spine = spine;
+  // Which side of travel A is on, and the local-frame residual of each real outline point.
+  const frames = nodeFrames(s.th);
+  let side = 0; A.forEach((a, j) => { side += (a[0] - spine[j][0]) * frames[j][2] + (a[1] - spine[j][1]) * frames[j][3]; });
+  s.side = Math.sign(side) || 1;
+  const res = (Q, sg) => Q.map((q, j) => { const [tx, ty, nx, ny] = frames[j];
+    const ex = q[0] - (spine[j][0] + sg * half[j] * nx), ey = q[1] - (spine[j][1] + sg * half[j] * ny);
+    return [ex * tx + ey * ty, ex * nx + ey * ny]; });
+  s.resA = res(A, s.side); s.resB = res(B, -s.side);
+  return s;
+}
+function nodeFrames(th) {
+  const out = [];
+  for (let j = 0; j < M; j++) { const a = j === 0 ? th[0] : j === M - 1 ? th[M - 2] : (th[j - 1] + th[j]) / 2;
+    const tx = Math.cos(a), ty = Math.sin(a); out.push([tx, ty, -ty, tx]); }
+  return out;
+}
+const line = (a, b, steps = 30) => Array.from({ length: steps + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps]);
+function rounded(points, r) {
+  const out = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [p0, p1, p2] = [points[i - 1], points[i], points[i + 1]];
+    const d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), d2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const rr = Math.min(r, d0 / 2, d2 / 2);
+    const a = [p1[0] + (p0[0] - p1[0]) / d0 * rr, p1[1] + (p0[1] - p1[1]) / d0 * rr], b = [p1[0] + (p2[0] - p1[0]) / d2 * rr, p1[1] + (p2[1] - p1[1]) / d2 * rr];
+    out.push(...line(out[out.length - 1], a).slice(1));
+    for (let k = 1; k <= 20; k++) { const t = k / 20, u = 1 - t; out.push([u*u*a[0] + 2*u*t*p1[0] + t*t*b[0], u*u*a[1] + 2*u*t*p1[1] + t*t*b[1]]); }
+  }
+  out.push(...line(out[out.length - 1], points[points.length - 1]).slice(1));
+  return out;
+}
+/** Arc on screen starting at the top of the circle and running down its left side (the way a left crescent runs). */
+const arcLeft = (c, r, sweep) => Array.from({ length: 161 }, (_, i) => { const a = -Math.PI / 2 - sweep * i / 160; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
+/** The logo's taper: thin at both ends, full in the belly. */
+const swell = (max, min, pow = 0.7) => (s) => min + (max - min) * Math.sin(Math.PI * s) ** pow;
+const mirror = (pts) => pts.map(([x, y]) => [2 * CX - x, y]);
+
+function target(poly, width, right, extra = {}) {
+  const spine = resample(right ? mirror(poly) : poly, M, false);
+  const s = stroke(spine, spine.map((_, j) => width(j / (M - 1)) / 2));
+  return Object.assign(s, extra);
+}
+
+const J = 1.5; // halves overlap the centre line by this much so no seam shows
+const logo = LOGO.map(crescent);
+// Where each left crescent's belly and tips sit, read from the vector itself.
+const meta = [0, 2, 4, 6].map((i) => { const sp = logo[i].spine; let b = 0; sp.forEach((p, j) => { if (p[0] < sp[b][0]) b = j; });
+  return { x: sp[b][0], w: logo[i].half[b] * 2, top: sp[0], bot: sp[M - 1], spine: sp }; });
+
+/** Ellipse arc in screen space. -PI/2 is the top; decreasing angles run down the left side like a left crescent. */
+const ell = (c, rx, ry, a0, a1, n = 200) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)]; });
+const TOP = -Math.PI / 2;
+/** Left half of a ring that the mirrored piece completes. */
+const halfRing = (rx, ry, c = [CX, CY]) => { const e = J / rx; return ell(c, rx, ry, TOP + e, TOP - Math.PI - e); };
+/** A whole ring drawn by one piece, starting at the top and running down its left side. */
+const fullRing = (c, rx, ry) => ell(c, rx, ry, TOP, TOP - TAU * 1.01);
+/** Whole-ring taper: thick on the outer (left) side, thin where the ends meet on the inner side. */
+const lean = (max, min, pow = 1) => (s) => min + (max - min) * ((1 + Math.cos(TAU * (s - 0.25))) / 2) ** pow;
+/** The crescent's own curve with its tips carried on to meet the mirror piece at the centre line. */
+function closed(k, lift) {
+  const m = meta[k], sp = m.spine.slice(4, M - 4), a = sp[0], b = sp[sp.length - 1];
+  const bez = (p0, p1, p2) => Array.from({ length: 40 }, (_, i) => { const t = i / 40, u = 1 - t; return [u*u*p0[0] + 2*u*t*p1[0] + t*t*p2[0], u*u*p0[1] + 2*u*t*p1[1] + t*t*p2[1]]; });
+  const yT = a[1] - lift, yB = b[1] + lift;
+  return [...bez([CX + J, yT], [(a[0] + CX) / 2, yT], a), ...sp, ...bez(b, [(b[0] + CX) / 2, yB], [CX + J, yB]).slice(1), [CX + J, yB]];
+}
+/** Left half of the solid dust cap: a straight, very fat stroke. The two halves overlap heavily, so no seam or notch shows. */
+function capHalf(rx, ry) {
+  const n = 120, sp = [], hw = [];
+  for (let i = 0; i <= n; i++) { const y = -ry + 2 * ry * i / n; sp.push([CX - rx * 0.15, CY + y]); hw.push(Math.max(6, 1.7 * rx * (1 - Math.abs(y / ry) ** 2.6) ** (1 / 2.6))); }
+  return { poly: sp, width: (s) => hw[Math.min(n, Math.round(s * n))] };
+}
+const cap = (rx, ry, right, extra) => { const c = capHalf(rx, ry); return target(c.poly, c.width, right, extra); };
+
+/** Width from direction of travel: wV where the stroke runs up/down, wH where it runs across. Heavy sides, lighter top and bottom, like the logo. */
+const byHeading = (wV, wH) => (poly) => { const sp = resample(poly, M, false); return (s) => { const j = Math.round(s * (M - 1)), p = sp[Math.max(0, j - 1)], q = sp[Math.min(M - 1, j + 1)], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return wH + (wV - wH) * (Math.abs(q[1] - p[1]) / d) ** 1.5; }; };
+const shellPart = (pts, right) => { const poly = rounded(pts, 96); return target(poly, byHeading(96, 46)(right ? mirror(poly) : poly), right, { role: "shell" }); };
+const reelAndTape = (c, r, wide, thin, right) => target([...ell(c, r, r, Math.PI / 2, Math.PI / 2 - TAU), ...line([c[0], c[1] + r], [CX + J, c[1] + r], 30).slice(1)], swell(wide, thin, 0.5), right, { role: "reel" });
+
+const CONCEPTS = [
+  { id: "A", shape: "tape", tag: "Recommended", name: "Reels in the waves", verdict: "Logo first: four of the eight crescents never move. The joined reels are the tape and voicemail sign.", line: "Outer two pairs untouched. The third pair closes into two reels, the innermost pair lies flat as the tape between them.", keep: [0, 1],
+    build: (right) => { const c = [CX - 156, CY - 6], r = 84; return {
+      2: target(fullRing(c, r, r), lean(64, 46), right, { role: "reel" }),
+      3: target(line([c[0] + 30, c[1] + r + 2], [CX + J, c[1] + r + 2], 60), swell(56, 50, 1), right, { role: "tape" }),
+    }; } },
+  { id: "B", shape: "tape", tag: "Alternate", name: "Cassette", verdict: "Object first: unmistakably a cassette, and it keeps the logo's weight and footprint, but none of the crescents survive and the reels in a box can read as a face.", line: "The outer two pairs close into the shell, heavy at the sides and lighter top and bottom like the logo. Each inner crescent curls into a reel and runs on as the tape.", keep: [],
+    build: (right) => ({
+      0: shellPart([[CX + J, 106], [72, 106], [72, CY + 30]], right),
+      1: shellPart([[72, CY - 30], [72, 457], [CX + J, 457]], right),
+      2: target(fullRing([CX - 228, CY - 12], 88, 88), lean(66, 48), right, { role: "reel" }),
+      3: target(line([CX - 198, CY + 78], [CX + J, CY + 78], 60), swell(56, 50, 1), right, { role: "tape" }),
+    }) },
+  { id: "C", shape: "tape", tag: "Alternate", name: "Small reels", verdict: "The most logo of the three: six crescents never move. The reels are small and begin to fill in at 56px.", line: "Three pairs untouched. Each innermost crescent curls into a reel and its lower tip runs on to the centre as the tape.", keep: [0, 1, 2],
+    build: (right) => ({ 3: reelAndTape([CX - 112, CY - 8], 50, 54, 40, right) }) },
+];
+function outline(t) {
+  const xs = [0], ys = [0]; let x = 0, y = 0, sx = 0, sy = 0;
+  for (let j = 0; j < M - 1; j++) { x += Math.cos(t.th[j]) * t.len[j]; y += Math.sin(t.th[j]) * t.len[j]; xs.push(x); ys.push(y); sx += x; sy += y; }
+  const ox = t.c[0] - sx / M, oy = t.c[1] - sy / M, fr = nodeFrames(t.th), A = [], B = [];
+  for (let j = 0; j < M; j++) { const [, , nx, ny] = fr[j], h = t.half[j], px = xs[j] + ox, py = ys[j] + oy;
+    A.push((px + h * nx).toFixed(1) + " " + (py + h * ny).toFixed(1)); B.push((px - h * nx).toFixed(1) + " " + (py - h * ny).toFixed(1)); }
+  return "M" + A.join("L") + "L" + B.reverse().join("L") + "Z";
+}
+function paths(concept) {
+  return LOGO.map((d, i) => { const t = concept && !concept.keep.includes(i >> 1) ? concept.build(i % 2 === 1)[i >> 1] : null; return `<path d="${t ? outline(t) : d}"/>`; }).join("");
+}
+
+document.getElementById("defs").innerHTML = `<g id="c-logo">${paths(null)}</g>` + CONCEPTS.map((c) => `<g id="c-${c.id}">${paths(c)}</g>`).join("");
+const use = (id, w, label) => `<svg viewBox="0 0 1341 595" width="${w}" fill="currentColor" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><use href="#c-${id}"/></svg>`;
+const fig = (id, w, cap) => `<figure>${use(id, w)}<figcaption>${cap}</figcaption></figure>`;
+const panel = (c, dark) => `<div class="panel${dark ? " dark" : ""}">${use(c.id, 640, `${c.name} ${c.shape} concept on ${dark ? "dark" : "light"}`)}
+  <div class="small">${fig("logo", 90, "logo 90")}${fig(c.id, 90, c.id + " 90")}${fig("logo", 56, "logo 56")}${fig(c.id, 56, c.id + " 56")}</div></div>`;
+let html = "";
+for (const shape of ["tape"]) {
+  for (const c of CONCEPTS.filter((x) => x.shape === shape))
+    html += `<section class="card" id="${c.id}" aria-label="${c.name}"><div class="head"><span class="eyebrow">${c.id}</span><h3>${c.name}</h3><span class="tag${c.tag !== "Recommended" ? " off" : ""}">${c.tag}</span><p>${c.line} <strong>${c.verdict}</strong></p></div><div class="pair">${panel(c, false)}${panel(c, true)}</div></section>`;
+}
+document.getElementById("sheet").innerHTML = html;
+</script>
+</body>
+</html>
