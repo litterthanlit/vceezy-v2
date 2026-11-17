@@ -36,7 +36,7 @@
   <header>
     <span class="eyebrow">Stills only · no animation yet</span>
     <h1>The tape, front-on</h1>
-    <p>Three flat takes on the tape, drawn with the logo's brush. No tilt. Stills only; check the 90px and 56px rows beside the plain logo.</p>
+    <p>Your box cassette first, then the three flat takes, drawn with the logo's brush. No tilt. Stills only; check the 90px and 56px rows beside the plain logo.</p>
   </header>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
   <div id="sheet" style="display:flex;flex-direction:column;gap:24px"></div>
@@ -187,6 +187,36 @@ const shellPart = (pts, right) => { const poly = rounded(pts, 96); return target
 const reelAndTape = (c, r, wide, thin, right) => target([...ell(c, r, r, Math.PI / 2, Math.PI / 2 - TAU), ...line([c[0], c[1] + r], [CX + J, c[1] + r], 30).slice(1)], swell(wide, thin, 0.5), right, { role: "reel" });
 
 const CONCEPTS = [
+  { id: "D", shape: "tape", tag: "From your sketch", name: "Box cassette, full width", verdict: "", line: "Your drawing in the logo's brush: a box seen from up and to the left, so its top and left side show, two reels on the face, and the head block standing on the bottom edge with its own top face.", keep: [],
+    build: (right) => { const f = { x0: 130, x1: 1250, y0: 160, y1: 455 }, mx = (f.x0 + f.x1) / 2, d = [-80, -72], face = byHeading(72, 44);
+      const bracket = (x) => { const poly = rounded([[mx + (x < mx ? J : -J), f.y0], [x, f.y0], [x, f.y1], [mx + (x < mx ? J : -J), f.y1]], 46); return target(poly, face(poly), false, { role: "shell" }); };
+      const b = { x0: mx - 250, x1: mx + 250, y: 426, d: [-52, -52] };
+      return right ? {
+        0: bracket(f.x1),
+        1: target(line([f.x0, f.y0], [f.x0 + d[0], f.y0 + d[1]]), swell(44, 40, 1), false, { role: "edge" }),
+        2: target(fullRing([mx + 275, 256], 44, 44), lean(48, 40), false, { role: "reel" }),
+        3: target(line([b.x0, b.y], [b.x1, b.y], 60), () => 62, false, { role: "head" }),
+      } : {
+        0: bracket(f.x0),
+        1: target(rounded([[f.x1, f.y0], [f.x1 + d[0], f.y0 + d[1]], [f.x0 + d[0], f.y0 + d[1]], [f.x0 + d[0], f.y1 + d[1]], [f.x0, f.y1]], 30), swell(46, 40, 1), false, { role: "depth" }),
+        2: target(fullRing([mx - 275, 256], 44, 44), lean(48, 40), false, { role: "reel" }),
+        3: target(rounded([[b.x0, b.y - 28], [b.x0 + b.d[0], b.y - 28 + b.d[1]], [b.x1 + b.d[0], b.y - 28 + b.d[1]], [b.x1, b.y - 28]], 16), swell(42, 38, 1), false, { role: "head-top" }),
+      }; } },
+  { id: "D2", shape: "tape", tag: "From your sketch", name: "Box cassette, squarer", verdict: "", line: "The same drawing at proportions closer to your sketch. It is about two thirds of the logo's width.", keep: [],
+    build: (right) => { const f = { x0: 330, x1: 1090, y0: 160, y1: 455 }, mx = (f.x0 + f.x1) / 2, d = [-80, -72], face = byHeading(72, 44);
+      const bracket = (x) => { const poly = rounded([[mx + (x < mx ? J : -J), f.y0], [x, f.y0], [x, f.y1], [mx + (x < mx ? J : -J), f.y1]], 46); return target(poly, face(poly), false, { role: "shell" }); };
+      const b = { x0: mx - 180, x1: mx + 180, y: 426, d: [-52, -52] };
+      return right ? {
+        0: bracket(f.x1),
+        1: target(line([f.x0, f.y0], [f.x0 + d[0], f.y0 + d[1]]), swell(44, 40, 1), false, { role: "edge" }),
+        2: target(fullRing([mx + 190, 256], 44, 44), lean(48, 40), false, { role: "reel" }),
+        3: target(line([b.x0, b.y], [b.x1, b.y], 60), () => 62, false, { role: "head" }),
+      } : {
+        0: bracket(f.x0),
+        1: target(rounded([[f.x1, f.y0], [f.x1 + d[0], f.y0 + d[1]], [f.x0 + d[0], f.y0 + d[1]], [f.x0 + d[0], f.y1 + d[1]], [f.x0, f.y1]], 30), swell(46, 40, 1), false, { role: "depth" }),
+        2: target(fullRing([mx - 190, 256], 44, 44), lean(48, 40), false, { role: "reel" }),
+        3: target(rounded([[b.x0, b.y - 28], [b.x0 + b.d[0], b.y - 28 + b.d[1]], [b.x1 + b.d[0], b.y - 28 + b.d[1]], [b.x1, b.y - 28]], 16), swell(42, 38, 1), false, { role: "head-top" }),
+      }; } },
   { id: "A", shape: "tape", tag: "Recommended", name: "Reels in the waves", verdict: "Logo first: four of the eight crescents never move. The joined reels are the tape and voicemail sign.", line: "Outer two pairs untouched. The third pair closes into two reels, the innermost pair lies flat as the tape between them.", keep: [0, 1],
     build: (right) => { const c = [CX - 156, CY - 6], r = 84; return {
       2: target(fullRing(c, r, r), lean(64, 46), right, { role: "reel" }),
@@ -222,7 +252,7 @@ const panel = (c, dark) => `<div class="panel${dark ? " dark" : ""}">${use(c.id,
 let html = "";
 for (const shape of ["tape"]) {
   for (const c of CONCEPTS.filter((x) => x.shape === shape))
-    html += `<section class="card" id="${c.id}" aria-label="${c.name}"><div class="head"><span class="eyebrow">${c.id}</span><h3>${c.name}</h3><span class="tag${c.tag !== "Recommended" ? " off" : ""}">${c.tag}</span><p>${c.line} <strong>${c.verdict}</strong></p></div><div class="pair">${panel(c, false)}${panel(c, true)}</div></section>`;
+    html += `<section class="card" id="${c.id}" aria-label="${c.name}"><div class="head"><span class="eyebrow">${c.id}</span><h3>${c.name}</h3><span class="tag${c.tag !== "Recommended" ? " off" : ""}">${c.tag}</span><p>${c.line} <strong>${c.verdict || ""}</strong></p></div><div class="pair">${panel(c, false)}${panel(c, true)}</div></section>`;
 }
 document.getElementById("sheet").innerHTML = html;
 </script>
