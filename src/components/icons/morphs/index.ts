@@ -8,7 +8,9 @@ import { subwoofer } from "./subwoofer";
 import { feedback } from "./feedback";
 import { fork } from "./fork";
 import { headphones } from "./headphones";
+import { disc } from "./disc";
+import { speaker } from "./speaker";
 
 /** Runtime behaviour per morph target. Shapes live in scripts/icons/morphs/. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const behaviors: Record<MorphName, MorphBehavior<any>> = { waveform, bass, 808: sub808, cassette, subwoofer, feedback, fork, headphones };
+export const behaviors: Record<MorphName, MorphBehavior<any>> = { waveform, bass, 808: sub808, cassette, subwoofer, feedback, fork, headphones, disc, speaker };
