@@ -159,8 +159,8 @@ function settle(s: State) {
  * is playing rings out as it opens.
  */
 export const speaker = defineMorph<State>({
-  // Bloom without the twist: the rings lie on a tilted plane, so a swirl would tip them off it mid-flight.
-  fx: { swirl: 0 },
+  // Straight travel: the crescents close into rings and the inner pair folds into the cap; any melt or swirl reads as blobs next to the still.
+  fx: false,
   // Minimum hold; beforeLeave then plays on to the next kick and lets it ring out.
   holdMs: 2400,
 
