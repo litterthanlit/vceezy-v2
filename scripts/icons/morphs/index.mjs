@@ -10,5 +10,10 @@ import bass from "./bass.mjs";
 import sub808 from "./sub808.mjs";
 import cassette from "./cassette.mjs";
 import subwoofer from "./subwoofer.mjs";
+import feedback from "./feedback.mjs";
+import fork from "./fork.mjs";
+import headphones from "./headphones.mjs";
+import disc from "./disc.mjs";
+import speaker from "./speaker.mjs";
 
-export const morphs = { waveform, bass, 808: sub808, cassette, subwoofer };
+export const morphs = { waveform, bass, 808: sub808, cassette, subwoofer, feedback, fork, headphones, disc, speaker };

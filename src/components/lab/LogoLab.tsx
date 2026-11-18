@@ -13,6 +13,11 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "808", label: "808", note: "The Siri wave in ink: filled waves swell on every hit, slide apart and cross, deepening where they overlap." },
   { id: "cassette", label: "Tape", note: "A flat cassette icon: the crescents curl into toothed reels inside the window and spin with a little wow." },
   { id: "subwoofer", label: "Subwoofer", note: "A speaker cabinet icon: the cone snaps on every beat and sound arcs glide out from it." },
+  { id: "disc", label: "Disc", note: "Each pair of crescents closes into a ring of a flat disc on the logo's own tilt; the gaps sweep round as it spins." },
+  { id: "speaker", label: "Speaker", note: "The same rings, each a little lower, so the cone sinks into the page around a dust cap; it pumps on the beat." },
+  { id: "feedback", label: "Feedback", note: "The crescents chain into one spiral that spins like a tilted disc and swells louder each time round." },
+  { id: "fork", label: "Tuning fork", note: "The inner pair closes into a fork; struck, it shivers at A 440 and the logo's rings pulse out from it." },
+  { id: "headphones", label: "Headphones", note: "The outer crescents arch into a headband and cups, with a small logo playing between them." },
 ];
 
 const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
