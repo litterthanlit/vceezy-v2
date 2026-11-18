@@ -9,8 +9,9 @@ import { CX, CY, arc, brush, roundedPath, logoOutlines, transform } from "../mor
  *   L1 R1        the ear cups.
  *   L2 R2 L3 R3  the logo's inner crescents at SMALL scale, between the cups.
  *
- * Each piece's `meta` carries its role and side; the small crescents also
- * their ring (2 or 3) and the scale they were drawn at.
+ * Each piece's `meta` carries its role and side; the headband halves also
+ * the arch's centre (cx, cy) and radii (rx, ry), which they travel round; the
+ * small crescents their ring (2 or 3) and the scale they were drawn at.
  */
 export const LOOK = {
   rx: 300, // headband: horizontal radius
@@ -50,7 +51,8 @@ function cup(side) {
 }
 
 export default function headphones() {
-  const { small } = LOOK;
+  const { small, rx, ry, bandY } = LOOK;
+  const band = (side) => ({ outline: headband(side), origin: [CX, CY], meta: { role: "band", side, cx: CX, cy: bandY, rx, ry } });
   const logo = logoOutlines();
   const mini = (i) => ({
     outline: transform(logo[i], { scale: small, dy: 52 }),
@@ -58,8 +60,8 @@ export default function headphones() {
     meta: { role: "note", side: i % 2 ? 1 : -1, ring: i >> 1, small },
   });
   return [
-    { outline: headband(-1), origin: [CX, CY], meta: { role: "band", side: -1 } },
-    { outline: headband(1), origin: [CX, CY], meta: { role: "band", side: 1 } },
+    band(-1),
+    band(1),
     { outline: cup(-1), origin: [CX, CY], meta: { role: "cup", side: -1 } },
     { outline: cup(1), origin: [CX, CY], meta: { role: "cup", side: 1 } },
     mini(4),
