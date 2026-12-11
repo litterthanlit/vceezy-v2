@@ -8,19 +8,26 @@ import { cn } from "@/lib/cn";
 
 const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: null, label: "Logo", note: "Eight brush strokes at rest — always the exact vector logo." },
+  { id: "turntable", label: "Turntable", note: "Outer crescents cradle a tilted vinyl platter spinning at 33⅓ rpm beneath a razor tonearm slice." },
+  { id: "woofer", label: "Woofer", note: "Stepped speaker cone cradled by the outer arcs around a gloss-cut dome, pumping on a 115 bpm kick." },
+  { id: "tape", label: "Tape", note: "Chunky tilted cassette nestled inside the outer crescents with negative-space window and spinning hubs." },
+  { id: "knob", label: "Knob", note: "Faceted tilted rotary synth dial whose wedge pointer sweeps a filter cutoff while the cradle breathes." },
+  { id: "scratch", label: "Scratch", note: "Tilted vinyl disc sheared clean across a diagonal seam, rocking through a DJ baby-scratch groove." },
+  { id: "play", label: "Play", note: "Eight crescents magnetically fuse into three wave-cut play slices pulsing forward on the beat." },
+  { id: "loop", label: "Loop", note: "Twin fused stereo spools / infinity monolith with counter-orbiting lunar crescent cuts." },
+  { id: "disc", label: "Disc", note: "Each pair of crescents closes into a ring of a flat disc on the logo's own tilt; the gaps sweep round as it spins." },
+  { id: "speaker", label: "Speaker", note: "The same rings, each a little lower, so the cone sinks into the page around a dust cap; it pumps on the beat." },
   { id: "waveform", label: "Waveform", note: "Flattens to a line, then plays the beat like Siri's wave: lobes swell, split, slide and cross." },
   { id: "bass", label: "Bass", note: "The rings collapse into a drop that bursts into a line of beads; every kick pumps it out to the logo's outer crescents." },
   { id: "808", label: "808", note: "The Siri wave in ink: filled waves swell on every hit, slide apart and cross, deepening where they overlap." },
-  { id: "cassette", label: "Tape", note: "A flat cassette icon: the crescents curl into toothed reels inside the window and spin with a little wow." },
-  { id: "subwoofer", label: "Subwoofer", note: "A speaker cabinet icon: the cone snaps on every beat and sound arcs glide out from it." },
-  { id: "disc", label: "Disc", note: "Each pair of crescents closes into a ring of a flat disc on the logo's own tilt; the gaps sweep round as it spins." },
-  { id: "speaker", label: "Speaker", note: "The same rings, each a little lower, so the cone sinks into the page around a dust cap; it pumps on the beat." },
+  { id: "cassette", label: "Tape (legacy)", note: "A flat cassette icon: the crescents curl into toothed reels inside the window and spin with a little wow." },
+  { id: "subwoofer", label: "Subwoofer (legacy)", note: "A speaker cabinet icon: the cone snaps on every beat and sound arcs glide out from it." },
   { id: "feedback", label: "Feedback", note: "The crescents chain into one spiral that spins like a tilted disc and swells louder each time round." },
   { id: "fork", label: "Tuning fork", note: "The inner pair closes into a fork; struck, it shivers at A 440 and the logo's rings pulse out from it." },
   { id: "headphones", label: "Headphones", note: "The outer crescents arch into a headband and cups, with a small logo playing between them." },
 ];
 
-const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
+const SEQUENCE: readonly MorphName[] = ["turntable", "woofer", "tape", "knob", "scratch", "play", "loop"];
 
 const fadeUp = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
