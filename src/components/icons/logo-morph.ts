@@ -8,7 +8,7 @@ import type { FrameContext, MorphBehavior, PieceFrame, SpringConfig, Vec } from 
 type MorphData = typeof import("./logo-morph-data");
 
 let dataPromise: Promise<MorphData> | null = null;
-/** Morph shapes are ~19kB gzipped, so they load on demand and are shared. */
+/** Morph shapes are ~87kB gzipped, so they load on demand and are shared. */
 export function loadMorphData() {
   dataPromise ??= import("./logo-morph-data");
   return dataPromise;

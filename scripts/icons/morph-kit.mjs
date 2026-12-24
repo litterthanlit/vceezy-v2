@@ -202,3 +202,35 @@ export function transform(pts, { origin = [CX, CY], scale = 1, scaleX = scale, s
     return [origin[0] + u * c - v * s + dx, origin[1] + u * s + v * c + dy];
   });
 }
+
+/**
+ * Exactly n points round a closed outline given as open polylines joined at
+ * its corners. Every corner lands on a point, so cut edges stay crisp where
+ * resampleClosed would round them off. Use with a piece's `sampled` flag.
+ */
+export function sampleEdges(edges, n = N) {
+  const lengths = edges.map((e) => e.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - e[i][0], p[1] - e[i][1]), 0));
+  const total = lengths.reduce((a, b) => a + b, 0);
+  const counts = lengths.map((l) => Math.max(1, Math.round((l / total) * n)));
+  counts[lengths.indexOf(Math.max(...lengths))] += n - counts.reduce((a, b) => a + b, 0);
+  return edges.flatMap((edge, i) => {
+    const out = [];
+    let j = 1;
+    let before = 0;
+    for (let k = 0; k < counts[i]; k++) {
+      const at = (k / counts[i]) * lengths[i];
+      let seg = Math.hypot(edge[j][0] - edge[j - 1][0], edge[j][1] - edge[j - 1][1]);
+      while (before + seg < at && j < edge.length - 1) {
+        before += seg;
+        j++;
+        seg = Math.hypot(edge[j][0] - edge[j - 1][0], edge[j][1] - edge[j - 1][1]);
+      }
+      const t = seg ? (at - before) / seg : 0;
+      out.push([edge[j - 1][0] + (edge[j][0] - edge[j - 1][0]) * t, edge[j - 1][1] + (edge[j][1] - edge[j - 1][1]) * t]);
+    }
+    return out;
+  });
+}
+
+/** Polyline of f(u) for u from a to b. */
+export const curve = (f, a = 0, b = 1, steps = 160) => Array.from({ length: steps + 1 }, (_, i) => f(a + ((b - a) * i) / steps));

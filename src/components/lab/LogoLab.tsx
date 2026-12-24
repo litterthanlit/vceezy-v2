@@ -6,8 +6,22 @@ import VceezyLogo from "@/components/layout/VceezyLogo";
 import type { MorphName } from "@/components/icons/logo-morph-data";
 import { cn } from "@/lib/cn";
 
-const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
-  { id: null, label: "Logo", note: "Eight brush strokes at rest — always the exact vector logo." },
+interface Shape {
+  id: MorphName;
+  label: string;
+  note: string;
+}
+
+const SOUNDS: Shape[] = [
+  { id: "kick", label: "Kick", note: "Attack and decay. One 808 hit in time: the pitch falls, so each wave is wider and lower than the last." },
+  { id: "sidechain", label: "Sidechain", note: "Pressure. Every kick presses into a held chord; the layers crowd, thin and swell back. The eighth beat never lands." },
+  { id: "detune", label: "Detune", note: "Interference. Two tones drift apart and their bands sweep from one to the other, then lock still when they agree." },
+  { id: "hall", label: "Hall", note: "Space. A hit lights each wall on its way to the back of the room and returns weaker, until only thin lines are left." },
+  { id: "scratch", label: "Scratch", note: "Displacement. Each slice is where the hand was a moment before; when the hand stops, the disc is whole." },
+  { id: "reverse", label: "Reverse", note: "Silence. A swell that opens faster and faster, is cut dead at its loudest, and leaves the page empty." },
+];
+
+const INSTRUMENTS: Shape[] = [
   { id: "waveform", label: "Waveform", note: "Flattens to a line, then plays the beat like Siri's wave: lobes swell, split, slide and cross." },
   { id: "bass", label: "Bass", note: "The rings collapse into a drop that bursts into a line of beads; every kick pumps it out to the logo's outer crescents." },
   { id: "808", label: "808", note: "The Siri wave in ink: filled waves swell on every hit, slide apart and cross, deepening where they overlap." },
@@ -20,7 +34,10 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "headphones", label: "Headphones", note: "The outer crescents arch into a headband and cups, with a small logo playing between them." },
 ];
 
-const SEQUENCE: readonly MorphName[] = ["waveform", "bass", "808", "cassette"];
+const GROUPS = [
+  { label: "Sounds", shapes: SOUNDS, sequence: SOUNDS.map((s) => s.id) },
+  { label: "Instruments", shapes: INSTRUMENTS, sequence: INSTRUMENTS.map((s) => s.id) },
+];
 
 const fadeUp = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },
@@ -37,11 +54,31 @@ const USAGE = [
   ['<VceezyLogo shape={isPlaying ? "waveform" : null} />', "drive it from state"],
 ] as const;
 
+function ShapePill({ label, on, onPick }: { label: string; on: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onPick}
+      className={cn(
+        "h-9 px-4 rounded-[var(--radius-button)] text-sm font-medium transition-colors duration-150",
+        "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-text-primary/40",
+        on ? "bg-text-primary text-bg" : "text-text-secondary hover:text-text-primary hover:bg-accent-soft border border-border"
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
 export default function LogoLab() {
   const reduced = useReducedMotion();
   const [shape, setShape] = useState<MorphName | null>(null);
   const [autoplay, setAutoplay] = useState(false);
-  const active = SHAPES.find((s) => s.id === shape) ?? SHAPES[0];
+  // Tapping the logo and autoplay both stay within the group last picked from.
+  const [group, setGroup] = useState(GROUPS[0]);
+  const active = group.shapes.find((s) => s.id === shape);
 
   const pick = (id: MorphName | null) => {
     setAutoplay(false);
@@ -54,8 +91,8 @@ export default function LogoLab() {
         <span className="font-mono text-xs tracking-[0.12em] uppercase text-text-muted">Brand lab</span>
         <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-text-primary">The logo, in motion</h1>
         <p className="text-base text-text-secondary leading-relaxed">
-          The same eight brush strokes become a waveform, a speaker and a tape. Pick a shape, tap the logo to step
-          through them, or let it play on its own.
+          The same eight brush strokes, bent by what a sound does: how it hits, presses, cancels, echoes, slips and
+          stops. Pick one, tap the logo to step through, or let it play on its own.
         </p>
       </motion.header>
 
@@ -69,36 +106,36 @@ export default function LogoLab() {
         <div className="relative flex items-center justify-center aspect-[16/10] sm:aspect-[2/1] px-6 sm:px-16">
           <VceezyLogo
             morph={autoplay ? "loop" : "click"}
-            sequence={SEQUENCE}
+            sequence={group.sequence}
             shape={autoplay ? undefined : shape}
             onShapeChange={pick}
             className="w-full max-w-[640px] h-auto text-text-primary rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-text-primary/30 focus-visible:ring-offset-8 focus-visible:ring-offset-surface"
           />
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-border px-5 py-4 sm:px-6">
-          <div role="radiogroup" aria-label="Shape" className="flex flex-wrap gap-1.5">
-            {SHAPES.map((s) => {
-              const on = !autoplay && s.id === shape;
-              return (
-                <button
-                  key={s.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => pick(s.id)}
-                  className={cn(
-                    "h-9 px-4 rounded-[var(--radius-button)] text-sm font-medium transition-colors duration-150",
-                    "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-text-primary/40",
-                    on
-                      ? "bg-text-primary text-bg"
-                      : "text-text-secondary hover:text-text-primary hover:bg-accent-soft border border-border"
-                  )}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-t border-border px-5 py-4 sm:px-6">
+          <div role="radiogroup" aria-label="Shape" className="flex flex-col items-start gap-4">
+            <ShapePill label="Logo" on={!autoplay && shape === null} onPick={() => pick(null)} />
+            {GROUPS.map((g) => (
+              <div key={g.label} role="group" aria-label={g.label} className="flex flex-col gap-2">
+                <span aria-hidden="true" className="text-xs text-text-secondary">
+                  {g.label}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {g.shapes.map((s) => (
+                    <ShapePill
+                      key={s.id}
+                      label={s.label}
+                      on={!autoplay && s.id === shape}
+                      onPick={() => {
+                        setGroup(g);
+                        pick(s.id);
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           <button
@@ -106,7 +143,7 @@ export default function LogoLab() {
             aria-pressed={autoplay}
             onClick={() => setAutoplay((v) => !v)}
             className={cn(
-              "h-9 px-4 inline-flex items-center gap-2.5 rounded-[var(--radius-button)] text-sm font-medium transition-colors duration-150 border border-border",
+              "h-9 px-4 shrink-0 self-start inline-flex items-center gap-2.5 rounded-[var(--radius-button)] text-sm font-medium transition-colors duration-150 border border-border",
               "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-text-primary/40",
               autoplay ? "text-text-primary bg-accent-soft" : "text-text-secondary hover:text-text-primary"
             )}
@@ -139,10 +176,11 @@ export default function LogoLab() {
         {reduced ? (
           "Animation is off because Reduce Motion is on in your system settings."
         ) : autoplay ? (
-          "Autoplay: waveform → bass → 808 → tape, looping while the logo is on screen."
+          `Autoplay: ${group.shapes.map((s) => s.label.toLowerCase()).join(" → ")}, looping while the logo is on screen.`
         ) : (
           <>
-            <span className="text-text-primary font-medium">{active.label}.</span> {active.note} Tap the logo for the
+            <span className="text-text-primary font-medium">{active?.label ?? "Logo"}.</span>{" "}
+            {active?.note ?? "Eight brush strokes at rest — always the exact vector logo."} Tap the logo for the
             next one.
           </>
         )}
@@ -179,7 +217,7 @@ export default function LogoLab() {
             <VceezyLogo
               shape={autoplay ? undefined : shape}
               morph={autoplay ? "loop" : false}
-              sequence={SEQUENCE}
+              sequence={group.sequence}
               className="w-[200px] h-auto text-[#85FF89]"
             />
           </div>
