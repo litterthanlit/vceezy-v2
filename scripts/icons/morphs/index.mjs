@@ -15,11 +15,5 @@ import fork from "./fork.mjs";
 import headphones from "./headphones.mjs";
 import disc from "./disc.mjs";
 import speaker from "./speaker.mjs";
-import kick from "./kick.mjs";
-import sidechain from "./sidechain.mjs";
-import detune from "./detune.mjs";
-import hall from "./hall.mjs";
-import scratch from "./scratch.mjs";
-import reverse from "./reverse.mjs";
 
-export const morphs = { waveform, bass, 808: sub808, cassette, subwoofer, feedback, fork, headphones, disc, speaker, kick, sidechain, detune, hall, scratch, reverse };
+export const morphs = { waveform, bass, 808: sub808, cassette, subwoofer, feedback, fork, headphones, disc, speaker };
