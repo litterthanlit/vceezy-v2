@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import VceezyLogo from "@/components/layout/VceezyLogo";
 import type { MorphName } from "@/components/icons/logo-morph-data";
 import { cn } from "@/lib/cn";
+import { useCalm } from "@/lib/useCalm";
 
 const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: null, label: "Logo", note: "Eight brush strokes at rest — always the exact vector logo." },
@@ -38,7 +39,7 @@ const USAGE = [
 ] as const;
 
 export default function LogoLab() {
-  const reduced = useReducedMotion();
+  const reduced = useCalm();
   const [shape, setShape] = useState<MorphName | null>(null);
   const [autoplay, setAutoplay] = useState(false);
   const active = SHAPES.find((s) => s.id === shape) ?? SHAPES[0];
