@@ -16,6 +16,12 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "scratch", label: "Scratch", note: "Tilted vinyl disc sheared clean across a diagonal seam, rocking through a DJ baby-scratch groove." },
   { id: "play", label: "Play", note: "Eight crescents magnetically fuse into three wave-cut play slices pulsing forward on the beat." },
   { id: "loop", label: "Loop", note: "Twin fused stereo spools / infinity monolith with counter-orbiting lunar crescent cuts." },
+  { id: "pads", label: "Pads", note: "A drum machine's grid lying on the table; the pads dip as a beat is tapped in." },
+  { id: "keys", label: "Keys", note: "Seven piano keys running to the back of the room, pressed one by one through a slow arpeggio." },
+  { id: "faders", label: "Faders", note: "Five mixer channels cut into one solid floor, each cap riding its own level." },
+  { id: "drum", label: "Drum", note: "A roped drum seen from above; the sticks lift and strike in turn and the skin gives under them." },
+  { id: "mic", label: "Mic", note: "A studio condenser hung in the crescents, which open and close with the voice." },
+  { id: "note", label: "Note", note: "Two quavers under one arched beam, rocking from foot to foot on the beat." },
   { id: "disc", label: "Disc", note: "Each pair of crescents closes into a ring of a flat disc on the logo's own tilt; the gaps sweep round as it spins." },
   { id: "speaker", label: "Speaker", note: "The same rings, each a little lower, so the cone sinks into the page around a dust cap; it pumps on the beat." },
   { id: "waveform", label: "Waveform", note: "Flattens to a line, then plays the beat like Siri's wave: lobes swell, split, slide and cross." },
@@ -28,7 +34,7 @@ const SHAPES: { id: MorphName | null; label: string; note: string }[] = [
   { id: "headphones", label: "Headphones", note: "The outer crescents arch into a headband and cups, with a small logo playing between them." },
 ];
 
-const SEQUENCE: readonly MorphName[] = ["turntable", "woofer", "tape", "knob", "scratch", "play", "loop"];
+const SEQUENCE: readonly MorphName[] = ["turntable", "woofer", "tape", "knob", "scratch", "play", "loop", "pads", "keys", "faders", "drum", "mic", "note"];
 
 const fadeUp = {
   initial: { opacity: 0, y: 20, filter: "blur(4px)" },

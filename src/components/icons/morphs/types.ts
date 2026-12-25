@@ -125,6 +125,8 @@ export interface MorphBehavior<S = unknown> {
    * `<mask>` over the 8 morphed paths. Return "" when no cutout is needed.
    */
   cutout?(s: S, ctx: FrameContext): string;
+  /** How overlapping cut-outs combine: "evenodd" (default) lets one refill another, "nonzero" merges them. */
+  cutoutRule?: "evenodd" | "nonzero";
   /**
    * Optional unmasked foreground SVG path (`d`) rendered in `currentColor` on
    * top of the masked paths (e.g. a turntable tonearm or spindle dot sitting

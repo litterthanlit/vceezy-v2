@@ -17,6 +17,7 @@ import { knob } from "./knob";
 import { scratch } from "./scratch";
 import { play } from "./play";
 import { loop } from "./loop";
+import { drum, faders, keys, mic, note, pads } from "./cradled-gear";
 
 /** Runtime behaviour per morph target. Shapes live in scripts/icons/morphs/. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,4 +39,10 @@ export const behaviors: Record<MorphName, MorphBehavior<any>> = {
   scratch,
   play,
   loop,
+  pads,
+  keys,
+  faders,
+  drum,
+  mic,
+  note,
 };

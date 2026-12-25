@@ -22,6 +22,12 @@ import knob from "./knob.mjs";
 import scratch from "./scratch.mjs";
 import play from "./play.mjs";
 import loop from "./loop.mjs";
+import pads from "./pads.mjs";
+import keys from "./keys.mjs";
+import faders from "./faders.mjs";
+import drum from "./drum.mjs";
+import mic from "./mic.mjs";
+import note from "./note.mjs";
 
 export const morphs = {
   waveform,
@@ -41,4 +47,10 @@ export const morphs = {
   scratch,
   play,
   loop,
+  pads,
+  keys,
+  faders,
+  drum,
+  mic,
+  note,
 };

@@ -383,17 +383,18 @@ export class LogoMorph {
     const cutoutD = activeMorph && b?.cutout ? b.cutout(s, this.ctx) : "";
     const detailD = activeMorph && b?.detail ? b.detail(s, this.ctx) : "";
     const detailOp = activeMorph && b?.detailOpacity ? clamp01(b.detailOpacity(s, this.ctx)) : 1;
-    this.setLayers(cutoutD, detailD, detailOp);
+    this.setLayers(cutoutD, detailD, detailOp, b?.cutoutRule);
   }
 
   /** Drive the transparent cutout mask and unmasked foreground detail path. */
-  private setLayers(cutoutD: string, detailD: string, detailOp: number) {
+  private setLayers(cutoutD: string, detailD: string, detailOp: number, cutoutRule = "evenodd") {
     const layers = this.layers();
     if (!layers) return;
 
     if (cutoutD !== this.cutoutD) {
       this.cutoutD = cutoutD;
       layers.cutoutPath.setAttribute("d", cutoutD);
+      layers.cutoutPath.setAttribute("fill-rule", cutoutRule);
     }
     const wantMask = cutoutD.length > 0;
     if (wantMask !== this.maskOn) {
