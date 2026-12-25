@@ -45,6 +45,18 @@ export interface GooFilter {
   url: string;
 }
 
+/** Optional SVG mask + unmasked foreground detail nodes for negative-space morphs. */
+export interface MorphLayers {
+  /** Group wrapping the 8 paths; gets `mask` only while a cutout is active. */
+  maskedGroup: SVGGElement;
+  /** `url(#id)` of the cutout mask. */
+  maskUrl: string;
+  /** Black path inside the `<mask>` that punches transparent holes through the 8 pieces. */
+  cutoutPath: SVGPathElement;
+  /** Unmasked `currentColor` path drawn over the masked group (e.g. tonearm, spindle dot). */
+  detailPath: SVGPathElement;
+}
+
 interface Transit {
   /** Blend used when the behaviour has none. */
   blend: BlendFn | null;
@@ -75,7 +87,7 @@ function transitFor(b: MorphBehavior): Transit {
  * Drives the 8 logo paths between the exact logo and the morph shapes.
  * Writes `d` straight to the DOM each frame — no React renders — and only
  * runs a frame loop while something is moving. At rest every path holds the
- * original logo data byte-for-byte, with no filter or opacity left behind.
+ * original logo data byte-for-byte, with no filter, mask or opacity left behind.
  *
  * What a target does on screen lives in its behaviour (./morphs/*); how
  * pieces travel defaults to the transit effects in ./morphs/fx.
@@ -103,13 +115,18 @@ export class LogoMorph {
   private out: Vec = [0, 0];
   private gooOn = false;
   private gooKey = "";
+  private maskOn = false;
+  private cutoutD = "";
+  private detailD = "";
+  private detailOp = 1;
   private pxPerUnit = 0.5;
   private ctx: FrameContext = { leaving: false, leave: 0, progress: this.progress };
 
   constructor(
     private paths: () => (SVGPathElement | null)[],
     private data: MorphData,
-    private goo: () => GooFilter | null = () => null
+    private goo: () => GooFilter | null = () => null,
+    private layers: () => MorphLayers | null = () => null
   ) {}
 
   /**
@@ -176,6 +193,7 @@ export class LogoMorph {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.setGoo(0);
+    this.setLayers("", "", 1);
   }
 
   private moving() {
@@ -360,6 +378,40 @@ export class LogoMorph {
 
     const tr = this.transit;
     this.setGoo(tr ? goo * tr.goo * (1 + (tr.gooOut - 1) * this.leave) : 0);
+
+    const activeMorph = Boolean(b && target && this.progress.some((p) => p !== 0));
+    const cutoutD = activeMorph && b?.cutout ? b.cutout(s, this.ctx) : "";
+    const detailD = activeMorph && b?.detail ? b.detail(s, this.ctx) : "";
+    const detailOp = activeMorph && b?.detailOpacity ? clamp01(b.detailOpacity(s, this.ctx)) : 1;
+    this.setLayers(cutoutD, detailD, detailOp, b?.cutoutRule);
+  }
+
+  /** Drive the transparent cutout mask and unmasked foreground detail path. */
+  private setLayers(cutoutD: string, detailD: string, detailOp: number, cutoutRule = "evenodd") {
+    const layers = this.layers();
+    if (!layers) return;
+
+    if (cutoutD !== this.cutoutD) {
+      this.cutoutD = cutoutD;
+      layers.cutoutPath.setAttribute("d", cutoutD);
+      layers.cutoutPath.setAttribute("fill-rule", cutoutRule);
+    }
+    const wantMask = cutoutD.length > 0;
+    if (wantMask !== this.maskOn) {
+      this.maskOn = wantMask;
+      if (wantMask) layers.maskedGroup.setAttribute("mask", layers.maskUrl);
+      else layers.maskedGroup.removeAttribute("mask");
+    }
+
+    if (detailD !== this.detailD) {
+      this.detailD = detailD;
+      layers.detailPath.setAttribute("d", detailD);
+    }
+    if (detailOp !== this.detailOp) {
+      this.detailOp = detailOp;
+      if (detailOp === 1) layers.detailPath.removeAttribute("opacity");
+      else layers.detailPath.setAttribute("opacity", detailOp.toFixed(3));
+    }
   }
 
   /** Drive the melt filter; fully removed whenever it would be (almost) invisible. */

@@ -120,6 +120,22 @@ export interface MorphBehavior<S = unknown> {
   /** Opacity for the whole piece this frame (0..1). Default 1. Reset to 1 at rest. */
   opacity?(s: S, f: PieceFrame): number;
 
+  /**
+   * Optional negative-space cutout SVG path (`d`) applied via a transparent SVG
+   * `<mask>` over the 8 morphed paths. Return "" when no cutout is needed.
+   */
+  cutout?(s: S, ctx: FrameContext): string;
+  /** How overlapping cut-outs combine: "evenodd" (default) lets one refill another, "nonzero" merges them. */
+  cutoutRule?: "evenodd" | "nonzero";
+  /**
+   * Optional unmasked foreground SVG path (`d`) rendered in `currentColor` on
+   * top of the masked paths (e.g. a turntable tonearm or spindle dot sitting
+   * inside a negative-space halo). Return "" when unused.
+   */
+  detail?(s: S, ctx: FrameContext): string;
+  /** Opacity for the foreground `detail` path (0..1). Default 1. */
+  detailOpacity?(s: S, ctx: FrameContext): number;
+
   /** Called the moment a morph back to the logo begins (natural or interrupted). */
   onLeave?(s: S): void;
   /** Awaited before a natural (non-interrupted) morph back, e.g. reels coasting to a stop. */
