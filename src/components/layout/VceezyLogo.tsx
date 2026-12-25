@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useReducedMotion } from "framer-motion";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "@/components/icons/logo-paths";
-import { GOO_REST, LogoMorph, loadMorphData, type GooFilter } from "@/components/icons/logo-morph";
+import { GOO_REST, LogoMorph, loadMorphData, type GooFilter, type MorphLayers } from "@/components/icons/logo-morph";
 import type { MorphName } from "@/components/icons/logo-morph-data";
 
 /**
@@ -56,6 +56,9 @@ export default function VceezyLogo({
   const svgRef = useRef<SVGSVGElement>(null);
   const pathRefs = useRef<(SVGPathElement | null)[]>([]);
   const groupRef = useRef<SVGGElement>(null);
+  const maskedGroupRef = useRef<SVGGElement>(null);
+  const cutoutRef = useRef<SVGPathElement>(null);
+  const detailRef = useRef<SVGPathElement>(null);
   const blurRef = useRef<SVGFEGaussianBlurElement>(null);
   const matrixRef = useRef<SVGFEColorMatrixElement>(null);
   const engineRef = useRef<LogoMorph | null>(null);
@@ -65,7 +68,9 @@ export default function VceezyLogo({
   // What the logo should be showing when it is told rather than left to hover/loop.
   const current = shape !== undefined ? shape : morph === "click" ? clicked : undefined;
   const controlled = current !== undefined;
-  const gooId = `vz-goo-${useId().replace(/[^\w-]/g, "")}`;
+  const uid = useId().replace(/[^\w-]/g, "");
+  const gooId = `vz-goo-${uid}`;
+  const maskId = `vz-mask-${uid}`;
 
   const getEngine = useCallback(async () => {
     if (engineRef.current) return engineRef.current;
@@ -74,9 +79,18 @@ export default function VceezyLogo({
       groupRef.current && blurRef.current && matrixRef.current
         ? { group: groupRef.current, blur: blurRef.current, matrix: matrixRef.current, url: `url(#${gooId})` }
         : null;
-    engineRef.current ??= new LogoMorph(() => pathRefs.current, data, goo);
+    const layers = (): MorphLayers | null =>
+      maskedGroupRef.current && cutoutRef.current && detailRef.current
+        ? {
+            maskedGroup: maskedGroupRef.current,
+            maskUrl: `url(#${maskId})`,
+            cutoutPath: cutoutRef.current,
+            detailPath: detailRef.current,
+          }
+        : null;
+    engineRef.current ??= new LogoMorph(() => pathRefs.current, data, goo, layers);
     return engineRef.current;
-  }, [gooId]);
+  }, [gooId, maskId]);
 
   const start = useCallback(async () => {
     wantPlay.current = true;
@@ -145,6 +159,10 @@ export default function VceezyLogo({
       el?.removeAttribute("opacity");
     });
     groupRef.current?.removeAttribute("filter");
+    maskedGroupRef.current?.removeAttribute("mask");
+    cutoutRef.current?.setAttribute("d", "");
+    detailRef.current?.setAttribute("d", "");
+    detailRef.current?.removeAttribute("opacity");
   }, [enabled]);
 
   useEffect(
@@ -185,19 +203,28 @@ export default function VceezyLogo({
             <feGaussianBlur ref={blurRef} in="SourceGraphic" stdDeviation={GOO_REST.stdDeviation} />
             <feColorMatrix ref={matrixRef} type="matrix" values={GOO_REST.values} />
           </filter>
+          {/* Transparent negative-space cutout mask. Attached only while a morph
+              returns non-empty cutout geometry. */}
+          <mask id={maskId} maskUnits="userSpaceOnUse" x="-160" y="-160" width="1661" height="915">
+            <rect x="-160" y="-160" width="1661" height="915" fill="white" />
+            <path ref={cutoutRef} d="" fill="black" fillRule="evenodd" />
+          </mask>
         </defs>
       )}
       <g ref={groupRef}>
-        {LOGO_PATHS.map((d, i) => (
-          <path
-            key={i}
-            ref={(el) => {
-              pathRefs.current[i] = el;
-            }}
-            d={d}
-            fill="currentColor"
-          />
-        ))}
+        <g ref={maskedGroupRef}>
+          {LOGO_PATHS.map((d, i) => (
+            <path
+              key={i}
+              ref={(el) => {
+                pathRefs.current[i] = el;
+              }}
+              d={d}
+              fill="currentColor"
+            />
+          ))}
+        </g>
+        <path ref={detailRef} d="" fill="currentColor" fillRule="evenodd" />
       </g>
     </svg>
   );
